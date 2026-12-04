@@ -1,0 +1,25 @@
+@model web_tcg.Data.Entities.Announcement
+@using web_tcg.Data.Entities
+@{
+    var editing = Model.Id != 0;
+    ViewData["Title"] = editing ? "Modifier l’annonce" : "Nouvelle annonce";
+}
+<link rel="stylesheet" href="~/css/admin-political-parties.css" asp-append-version="true" />
+<div class="party-admin">
+    <a asp-action="Index" class="party-back">Retour aux annonces</a>
+    <header><h1>@ViewData["Title"]</h1></header>
+    <form action="@(editing ? Url.Action("Save", "Announcements", new { id = Model.Id }) : Url.Action("Save", "Announcements"))" method="post" class="party-form">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="All" class="party-error" role="alert"></div>
+        <div class="party-fields">
+            <label>Titre<input asp-for="Title" maxlength="120" required /></label>
+            <label>Type<select asp-for="Type" asp-items="Html.GetEnumSelectList<AnnouncementType>()"></select></label>
+            <label class="party-wide">Texte<textarea asp-for="Body" maxlength="4000" rows="8"></textarea>
+                <small>Feuille de route : une étape par ligne, précédée de [x] (terminée), [~] (en cours) ou [ ] (prévue).</small></label>
+            <label class="party-wide">Lien (facultatif)<input asp-for="LinkUrl" maxlength="500" placeholder="/Booster ou https://…" /></label>
+            <label class="party-check"><input asp-for="IsPublished" /> Visible par les joueurs</label>
+            <label class="party-check"><input asp-for="IsPinned" /> Épingler en haut de l’accueil</label>
+        </div>
+        <footer><a asp-action="Index" class="party-button">Annuler</a><button type="submit" class="party-button party-primary">Enregistrer l’annonce</button></footer>
+    </form>
+</div>

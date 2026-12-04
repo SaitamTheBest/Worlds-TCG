@@ -1,249 +1,100 @@
-﻿@model web_tcg.Models.BoosterShop.BoosterShopViewModel
+﻿@using System.Globalization
+@model web_tcg.Models.BoosterShop.BoosterShopViewModel
 
 @{
     ViewData["Title"] = "Boosters";
     Layout = "_Layout";
 
     var cardSets = Model.CardSets;
+    var fr = CultureInfo.GetCultureInfo("fr-FR");
+    var error = TempData["BoosterError"] as string;
 }
 
+<link rel="stylesheet" href="~/css/booster-pack.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/booster.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/booster-drop-rates.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/card.css" asp-append-version="true" />
 
-<div class="booster-page">
+<div class="shop" data-sound-base-url="@Url.Content("~/sons/booster/")">
+    <header class="shop-head">
+        <h1>Boosters</h1>
+        <label class="bo-switch"><input type="checkbox" id="bo-quick" /><span>Ouverture rapide</span></label>
+        <partial name="_BoosterSound" />
+    </header>
 
-    <!-- ============================================================
-         EXTENSIONS
-    ============================================================= -->
+    <p class="shop-alert" role="alert" @(error == null ? "hidden" : "")>@error</p>
 
-    <section class="booster-section">
-
-        <div class="booster-section-header">
-
-            <div>
-                <span class="booster-section-kicker">
-                    CATALOGUE
-                </span>
-
-                <h2>
-                    Extensions disponibles
-                </h2>
-
-                <p>
-                    Découvrez les différentes collections du TCG.
-                </p>
-            </div>
-
-            <div class="booster-count">
-                <strong>@cardSets.Count.ToString("00")</strong>
-
-                <span>
-                    @(cardSets.Count > 1 ? "EXTENSIONS" : "EXTENSION")
-                </span>
-            </div>
-
+    @if (cardSets.Count == 0)
+    {
+        <div class="shop-empty">
+            <h2>Aucun booster en vente</h2>
+            <p>La prochaine extension apparaîtra ici dès sa sortie.</p>
+            <a asp-controller="Inventory" asp-action="Index" class="shop-btn">Voir ma collection</a>
         </div>
+    }
+    else
+    {
+        <div class="shop-stage">
+            <div class="shop-light" aria-hidden="true"></div>
 
-
-        @if (cardSets.Count == 0)
-        {
-            <!-- ====================================================
-                 EMPTY STATE
-            ===================================================== -->
-
-            <div class="booster-empty">
-
-                <div class="booster-empty-icon">
-                    <i data-lucide="package-open"></i>
-                </div>
-
-                <span class="booster-empty-kicker">
-                    CATALOGUE
-                </span>
-
-                <h3>
-                    Aucune extension disponible
-                </h3>
-
-                <p>
-                    Les prochaines extensions seront disponibles prochainement.
-                </p>
-
-            </div>
-        }
-        else
-        {
-            <!-- ====================================================
-                 GRID
-            ===================================================== -->
-
-            <div class="booster-grid">
-
+            <ul class="shop-reel" aria-label="Extensions en vente">
                 @for (var i = 0; i < cardSets.Count; i++)
                 {
                     var cardSet = cardSets[i];
-                    var isLatest = i == 0;
-
-                    <article class="booster-card @(isLatest ? "booster-card-latest" : "")">
-
-                        <!-- ========================================
-                             LATEST BADGE
-                        ========================================= -->
-                        @if (isLatest)
-                        {
-                            <div class="booster-latest-badge">
-                                <span class="booster-badge-dot"></span>
-                                DERNIÈRE EXTENSION
-                            </div>
-                        }
-
-
-                        <!-- ========================================
-                             IMAGE
-                        ========================================= -->
-
-                        <div class="booster-image-container">
-
-                            <div class="booster-image-background"></div>
-
-                            <div class="booster-image-glow"></div>
-
-                            <div class="booster-image-frame"></div>
-
-                            @if (!string.IsNullOrWhiteSpace(cardSet.BoosterImageUrl))
+                    var image = string.IsNullOrWhiteSpace(cardSet.BoosterImageUrl) ? "" : Url.Content(cardSet.BoosterImageUrl);
+                    <li class="shop-slide" data-image="@image" data-name="@cardSet.Name" data-code="@cardSet.Code">
+                        <div class="shop-pack" aria-hidden="true">
+                            @if (image != "")
                             {
-                                <img src="@cardSet.BoosterImageUrl"
-                                     alt="Booster @cardSet.Name"
-                                     class="booster-image"
-                                     loading="lazy" />
+                                <img src="@image" alt="" />
                             }
-                            else
-                            {
-                                <div class="booster-image-placeholder">
-                                    <i data-lucide="package-open"></i>
-
-                                    <span>
-                                        IMAGE INDISPONIBLE
-                                    </span>
-                                </div>
-                            }
-
-                            <div class="booster-image-shine"></div>
                         </div>
 
+                        <div class="shop-info">
+                            <h2>@cardSet.Name</h2>
+                            <p>
+                                @(i == 0 ? "Dernière extension, sortie" : "Sortie") le
+                                @(cardSet.ReleaseDate.Day == 1 ? "1er " + cardSet.ReleaseDate.ToString("MMMM yyyy", fr) : cardSet.ReleaseDate.ToString("d MMMM yyyy", fr))
+                                · série @cardSet.Code
+                            </p>
 
-                        <!-- ========================================
-                             CONTENT
-                        ========================================= -->
-
-                        <div class="booster-card-content">
-
-                            <div class="booster-card-top">
-
-                                <div>
-                                    <span class="booster-label">
-                                        EXTENSION
-                                    </span>
-
-                                    <h3>
-                                        @cardSet.Name
-                                    </h3>
-                                </div>
-
-                                <span class="booster-code">
-                                    @cardSet.Code
-                                </span>
-
-                            </div>
-
-
-                            <!-- ====================================
-                                 META
-                            ===================================== -->
-
-                            <div class="booster-meta">
-
-                                <div class="booster-meta-item">
-
-                                    <span class="booster-meta-label">
-                                        SORTIE
-                                    </span>
-
-                                    <strong>
-                                        @cardSet.ReleaseDate.ToString("dd.MM.yyyy")
-                                    </strong>
-
-                                </div>
-
-
-                                @if (cardSet.BoosterPrice > 0)
-                                {
-                                    <div class="booster-meta-item booster-price">
-
-                                        <span class="booster-meta-label">
-                                            PRIX
-                                        </span>
-
-                                        <strong>
-                                            @cardSet.BoosterPrice.ToString("0")
-                                            <partial name="_BalanceCurrencySymbol" />
-                                        </strong>
-
-                                    </div>
-                                }
-
-                            </div>
-
-
-                            <!-- ====================================
-                                 BUTTON
-                            ===================================== -->
-
-                            <form asp-controller="Booster"
-                                  asp-action="Open"
-                                  method="post"
-                                  class="booster-open-form">
-
-                                @Html.AntiForgeryToken()
-
-                                <input type="hidden" name="id" value="@cardSet.Id" />
-
-                                <button type="submit" class="booster-open-button">
-
-                                    <span class="booster-open-icon">
-                                        <i data-lucide="package-open"></i>
-                                    </span>
-
-                                    <span>
-                                        Ouvrir le booster
-                                    </span>
-
-                                    <span class="booster-arrow">
-                                        <i data-lucide="arrow-up-right"></i>
-                                    </span>
-
+                            <div class="shop-actions">
+                                <form asp-controller="Booster" asp-action="Open" method="post" class="shop-open">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@cardSet.Id" />
+                                    <button type="submit" class="shop-btn shop-btn-gold">
+                                        <span>Ouvrir ce booster</span>
+                                        @if (cardSet.BoosterPrice > 0)
+                                        {
+                                            <strong>@cardSet.BoosterPrice.ToString("0") <partial name="_BalanceCurrencySymbol" /></strong>
+                                        }
+                                    </button>
+                                </form>
+                                <button type="button" class="shop-btn"
+                                        data-booster-drop-url="@Url.Action("DropRates", "Booster", new { id = cardSet.Id })"
+                                        aria-haspopup="dialog" aria-controls="boosterDropDialog">
+                                    Taux de drop
                                 </button>
-
-                            </form>
-
-                            <button type="button" class="booster-drop-button"
-                                    data-booster-drop-url="@Url.Action("DropRates", "Booster", new { id = cardSet.Id })"
-                                    aria-haspopup="dialog" aria-controls="boosterDropDialog">
-                                <i data-lucide="chart-no-axes-column-increasing"></i>
-                                Voir les taux de drop
-                            </button>
-
+                            </div>
                         </div>
-
-                    </article>
+                    </li>
                 }
+            </ul>
 
-            </div>
+            <button type="button" class="shop-arrow shop-prev" aria-label="Extension précédente" hidden><i data-lucide="chevron-left"></i></button>
+            <button type="button" class="shop-arrow shop-next" aria-label="Extension suivante" hidden><i data-lucide="chevron-right"></i></button>
+        </div>
+
+        @if (cardSets.Count > 1)
+        {
+            <nav class="shop-index" aria-label="Choisir une extension">
+                @for (var i = 0; i < cardSets.Count; i++)
+                {
+                    <button type="button" data-slide="@i">@cardSets[i].Name</button>
+                }
+            </nav>
         }
-
-    </section>
-
+    }
 </div>
 
 <dialog id="boosterDropDialog" class="booster-drop-dialog" aria-labelledby="boosterDropTitle">
@@ -255,13 +106,8 @@
 </dialog>
 
 @section Scripts {
-
-    <script>
-        if (typeof lucide !== "undefined") {
-            lucide.createIcons();
-        }
-    </script>
-
+    <script src="~/js/booster-audio.js" asp-append-version="true"></script>
+    <script src="~/js/booster-pack.js" asp-append-version="true"></script>
     <script src="~/js/booster.js" asp-append-version="true"></script>
     <script src="~/js/booster-drop-rates.js" asp-append-version="true"></script>
 }

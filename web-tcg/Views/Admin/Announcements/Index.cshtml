@@ -1,0 +1,28 @@
+@model IReadOnlyList<web_tcg.Data.Entities.Announcement>
+@using web_tcg.Data.Entities
+@{
+    ViewData["Title"] = "Annonces";
+}
+<link rel="stylesheet" href="~/css/admin-political-parties.css" asp-append-version="true" />
+<div class="party-admin">
+    <header><div><h1>Annonces</h1><p>Elles apparaissent sur la page d’accueil. Les releases GitHub s’y ajoutent automatiquement.</p></div><a asp-action="Create" class="party-button party-primary">Nouvelle annonce</a></header>
+    @if (TempData["Success"] is string success) { <p role="status">@success</p> }
+    @if (Model.Count == 0) { <div class="party-empty">Aucune annonce. Créez la première pour informer les joueurs.</div> }
+    <div class="party-list">
+        @foreach (var item in Model)
+        {
+            <article class="party-row">
+                <div class="party-detail">
+                    <h2>@item.Title</h2>
+                    <p>@Html.DisplayFor(_ => item.Type), @(item.IsPublished ? "en ligne" : "brouillon")@(item.IsPinned ? ", épinglée" : ""), @item.PublishedAt.ToString("dd/MM/yyyy")</p>
+                </div>
+                <div class="party-actions">
+                    <a asp-action="Create" asp-route-id="@item.Id" class="party-button">Modifier</a>
+                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" data-popup-confirm="Supprimer l’annonce « @item.Title » ?" data-confirm-text="Supprimer">
+                        <button type="submit" class="party-button party-delete">Supprimer</button>
+                    </form>
+                </div>
+            </article>
+        }
+    </div>
+</div>

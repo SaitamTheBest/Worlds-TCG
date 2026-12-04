@@ -1,199 +1,230 @@
 @using System.Globalization
+@using web_tcg.Models.Home
 @model web_tcg.Models.Home.HomeViewModel
 
 @{
     ViewData["Title"] = "Accueil";
 
-    var progress = Math.Clamp(Model.CollectionProgress, 0, 100);
-    var progressCss = progress.ToString("0.##", CultureInfo.InvariantCulture);
-    var missingCards = Math.Max(Model.AvailableCards - Model.UserUniqueCards, 0);
+    var fr = CultureInfo.GetCultureInfo("fr-FR");
+    var inv = CultureInfo.InvariantCulture;
+    var booster = Model.LatestBooster;
+    var pinned = Model.Announcements.FirstOrDefault(x => x.IsPinned);
+    var missing = Math.Max(Model.AvailableCards - Model.UserUniqueCards, 0);
+    var seats = Hemicycle.Seats(Model.AvailableCards > 0 ? Model.AvailableCards : 120);
+    var lit = Hemicycle.Lit(seats.Count, Model.UserUniqueCards, Model.AvailableCards);
+    var cardsPerSeat = Model.AvailableCards > seats.Count ? (double)Model.AvailableCards / seats.Count : 1;
+    var catalogue = new (string Label, int Count)[]
+    {
+        ("Leaders", Model.LeaderCards),
+        ("Personnages", Model.CharacterCards),
+        ("Décisions politiques", Model.PoliticalDecisionCards),
+        ("Lieux", Model.LocationCards),
+        ("Secrètes", Model.SecretCards)
+    };
 }
 
 <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
 
 @Html.AntiForgeryToken()
 
-<main class="worlds-home" id="worldsHome">
+<div class="home">
 
-    <header class="wh-title">
-        <a href="/" class="wh-brand"><img src="~/worlds-tcg-logo.png" alt="Worlds TCG" class="wh-logo" /><span>WORLDS <b>TCG</b></span></a>
-        <a asp-controller="Deck" asp-action="Manage" class="wh-header-link">Mes decks <span aria-hidden="true">↗</span></a>
-    </header>
-
-    <section class="wh-stage" id="whStage">
-        <div class="wh-stage-grid" aria-hidden="true"></div>
-        <div class="wh-hero" id="whHero">
-            <h1>Bienvenue sur<br /><em>Worlds TCG !</em></h1>
-            <p>TCG orienté humour et politique, PVP disponible.</p>
-            <button type="button" class="wh-btn wh-btn-primary wh-launch" data-open-panel="play">Entrer dans l’arène <span aria-hidden="true">↗</span></button>
-            <a asp-controller="Deck" asp-action="Manage" class="wh-hero-link">Préparer mon deck <span aria-hidden="true">→</span></a>
-        </div>
-        <div class="wh-globe-wrap">
-            <div class="wh-orbit wh-orbit-one" aria-hidden="true"></div><div class="wh-orbit wh-orbit-two" aria-hidden="true"></div>
-            <canvas id="whPlanet" data-countries-url="@Url.Content("~/data/home-countries.json")" aria-label="Globe terrestre interactif. Faites glisser pour le tourner. Les destinations sont aussi accessibles sous le globe."></canvas>
-            <div class="wh-country-readout"><span id="whCountry">Explorez les pays</span></div>
-            <div class="wh-globe-controls"><button type="button" id="whRotation" aria-pressed="false" aria-label="Mettre le globe en pause">Ⅱ</button><button type="button" id="whReset" aria-label="Recentrer le globe sur l’Europe">↺</button></div>
-
-        <button type="button" class="wh-pin" data-panel="play" data-lat="46.6" data-lon="2.4" title="Jouer · France">
-            <span class="wh-pin-dot"></span><span class="wh-pin-label">Jouer</span>
-        </button>
-        <button type="button" class="wh-pin" data-panel="collection" data-lat="26" data-lon="30" title="Collection · Égypte">
-            <span class="wh-pin-dot"></span><span class="wh-pin-label">Collection</span>
-        </button>
-        <button type="button" class="wh-pin" data-panel="catalogue" data-lat="35" data-lon="103" title="Catalogue · Chine">
-            <span class="wh-pin-dot"></span><span class="wh-pin-label">Catalogue</span>
-        </button>
-        <button type="button" class="wh-pin" data-panel="boosters" data-lat="-10" data-lon="-52" title="Boosters · Brésil">
-            <span class="wh-pin-dot"></span><span class="wh-pin-label">Boosters</span>
-        </button>
-
-            <p class="wh-hint">Glissez pour explorer <span aria-hidden="true">·</span> Choisissez votre destination</p>
-        </div>
-
-        <!-- ======================= PANNEAUX ======================= -->
-
-        <div class="wh-panel" id="whPanel-play" data-panel-id="play" hidden>
-            <button type="button" class="wh-close" aria-label="Fermer">×</button>
-            <span class="wh-card-kicker">PARTIE</span>
-            <h2>Jouer une partie</h2>
-
-            @if (Model.UserDecks.Count == 0)
-            {
-                <p class="wh-muted">
-                    Vous n'avez pas encore de deck prêt à jouer.
-                    Créez un deck dans le
-                    <a asp-controller="Deck" asp-action="Manage" class="wh-link">gestionnaire de decks</a>.
-                </p>
-            }
-
-            <div class="wh-field">
-                <label for="worldsDeckSelect">Deck à utiliser</label>
-                <select id="worldsDeckSelect">
-                    @foreach (var deck in Model.UserDecks)
+    @* Ouverture : le booster et ses cinq cartes, qui se déploient au défilement. *@
+    <section class="h-open" aria-labelledby="homeTitle">
+        <div class="h-open-stick">
+            <div class="h-open-copy">
+                <h1 id="homeTitle">@(booster?.Name ?? "Worlds TCG")</h1>
+                @if (booster != null)
+                {
+                    <p>Dernière extension, sortie le @(booster.ReleaseDate.Day == 1 ? "1er " + booster.ReleaseDate.ToString("MMMM yyyy", fr) : booster.ReleaseDate.ToString("d MMMM yyyy", fr)). Cinq cartes par booster, @booster.Price.ToString("N0", fr) <partial name="_BalanceCurrencySymbol" /> l’unité.</p>
+                }
+                else
+                {
+                    <p>Le jeu de cartes à collectionner de la politique. Aucun booster n’est disponible pour le moment.</p>
+                }
+                <div class="h-actions">
+                    @if (booster != null)
                     {
-                        <option value="@deck.Id">@deck.Name</option>
+                        <a asp-controller="Booster" asp-action="Index" class="h-btn h-btn-gold">Ouvrir un booster</a>
                     }
-                </select>
+                    else
+                    {
+                        <a asp-controller="Inventory" asp-action="Index" class="h-btn h-btn-gold">Voir ma collection</a>
+                    }
+                    <a href="#arene" class="h-btn">Jouer une partie</a>
+                </div>
             </div>
 
-            <div class="wh-actions">
-                <button type="button" id="worldsPlayPvpButton" class="wh-btn wh-btn-primary">Rechercher une partie (PVP)</button>
-                <button type="button" id="worldsPlayAiButton" class="wh-btn wh-btn-secondary">Jouer contre l'IA</button>
+            <div class="h-stage" aria-hidden="true">
+                @for (var i = 0; i < 5; i++)
+                {
+                    <div class="h-dealt" style="--i:@(i - 2)">
+                        <div class="h-dealt-face">@await Component.InvokeAsync("Card", new { faceDown = true })</div>
+                    </div>
+                }
+                <div class="h-pack">
+                    @if (booster != null)
+                    {
+                        <img src="@booster.ImageUrl" alt="" />
+                    }
+                    else
+                    {
+                        <img src="~/worlds-tcg-logo.png" alt="" />
+                    }
+                </div>
             </div>
 
-            <div class="wh-status" id="worldsPlayStatus"></div>
-            <div class="wh-activity" role="status" aria-live="polite">
+            @if (pinned != null)
+            {
+                <a class="h-flash" href="#annonce-@pinned.Id">
+                    <i data-lucide="pin" aria-hidden="true"></i>
+                    <strong>@pinned.Title</strong>
+                    <span>Lire l’annonce</span>
+                </a>
+            }
+        </div>
+    </section>
+
+    @* Collection : l'hémicycle se remplit avec les cartes possédées. *@
+    <section class="h-assembly" aria-labelledby="homeCollectionTitle">
+        <header class="h-head">
+            <h2 id="homeCollectionTitle">Votre assemblée</h2>
+            <p>
+                @if (cardsPerSeat > 1)
+                {
+                    <text>Chaque siège représente environ @cardsPerSeat.ToString("0.#", fr) cartes du catalogue.</text>
+                }
+                else
+                {
+                    <text>Un siège par carte du catalogue.</text>
+                }
+                Les sièges dorés sont les vôtres.
+            </p>
+        </header>
+
+        <figure class="h-hemicycle">
+            <svg viewBox="0 0 200 104" role="img" aria-label="@Model.UserUniqueCards cartes obtenues sur @Model.AvailableCards">
+                @for (var i = 0; i < seats.Count; i++)
+                {
+                    <circle cx="@seats[i].X.ToString(inv)" cy="@seats[i].Y.ToString(inv)" r="@seats[i].Radius.ToString(inv)" class="@(i < lit ? "is-lit" : null)" />
+                }
+            </svg>
+            <figcaption>
+                <strong><span data-count="@Model.CollectionProgress.ToString(inv)">@Model.CollectionProgress.ToString("0.#", fr)</span> %</strong>
+                <span>@Model.UserUniqueCards.ToString("N0", fr) sur @Model.AvailableCards.ToString("N0", fr) cartes</span>
+            </figcaption>
+        </figure>
+
+        <div class="h-ledger">
+            <dl>
+                <div><dt>Cartes à obtenir</dt><dd>@missing.ToString("N0", fr)</dd></div>
+                <div><dt>Exemplaires possédés</dt><dd>@Model.UserTotalCards.ToString("N0", fr)</dd></div>
+                <div><dt>Variantes au catalogue</dt><dd>@Model.Variants.ToString("N0", fr)</dd></div>
+            </dl>
+            <dl aria-label="Cartes principales du catalogue par type">
+                @foreach (var (label, count) in catalogue)
+                {
+                    <div><dt>@label</dt><dd>@count.ToString("N0", fr)</dd></div>
+                }
+            </dl>
+        </div>
+    </section>
+
+    @* Vitrine : uniquement les cartes réellement possédées. *@
+    <section class="h-showcase" aria-labelledby="homeShowcaseTitle">
+        <div class="h-showcase-stick">
+            <header class="h-head">
+                <h2 id="homeShowcaseTitle">@(Model.ShowcaseCards.Count > 0 ? "Vos plus belles pièces" : "Vos cartes vous attendent")</h2>
+                @if (Model.ShowcaseCards.Count > 0)
+                {
+                    <a asp-controller="Inventory" asp-action="Index" class="h-link">Voir tout l’inventaire</a>
+                }
+                else
+                {
+                    @if (booster != null)
+                    {
+                        <a asp-controller="Booster" asp-action="Index" class="h-link">Ouvrir un premier booster</a>
+                    }
+                }
+            </header>
+
+            <div class="h-rail" tabindex="0" role="region" aria-label="Vitrine de cartes">
+                <ul class="h-track">
+                    @if (Model.ShowcaseCards.Count > 0)
+                    {
+                        foreach (var card in Model.ShowcaseCards)
+                        {
+                            <li>@await Component.InvokeAsync("Card", new { model = card })</li>
+                        }
+                    }
+                    else
+                    {
+                        for (var i = 0; i < 5; i++)
+                        {
+                            <li class="h-unknown">@await Component.InvokeAsync("Card", new { faceDown = true })</li>
+                        }
+                    }
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    @* Arène : seul aplat doré de la page. *@
+    <section class="h-arena" id="arene" aria-labelledby="homePlayTitle">
+        <div class="h-arena-title">
+            <h2 id="homePlayTitle">Entrez dans l’arène</h2>
+            <p>Un Leader, quarante cartes, au tour par tour.</p>
+            <p class="h-activity" role="status" aria-live="polite">
                 <span><strong id="matchmakingPlayersInGame">—</strong> joueurs en partie</span>
                 <span><strong id="matchmakingPlayersInQueue">—</strong> en file d’attente</span>
-            </div>
+            </p>
         </div>
 
-        <div class="wh-panel" data-panel-id="collection" hidden>
-            <button type="button" class="wh-close" aria-label="Fermer">×</button>
-            <span class="wh-card-kicker">MA COLLECTION</span>
-            <h2>Progression</h2>
-
-            <div class="wh-progress-score">
-                <strong data-count="@progressCss" data-decimals="1">@Model.CollectionProgress.ToString("0.#")</strong><span>%</span>
-            </div>
-            <div class="wh-progress-track">
-                <div class="wh-progress-value" style="width: @(progressCss)%" data-width="@progressCss"></div>
-            </div>
-            <div class="wh-progress-labels">
-                <span>@Model.UserUniqueCards carte@(Model.UserUniqueCards > 1 ? "s" : "") obtenue@(Model.UserUniqueCards > 1 ? "s" : "")</span>
-                <span>@missingCards restante@(missingCards > 1 ? "s" : "")</span>
-            </div>
-
-            <div class="wh-actions">
-                <a asp-controller="Inventory" asp-action="Index" class="wh-btn wh-btn-primary">Ma collection</a>
-                <a asp-controller="Deck" asp-action="Manage" class="wh-btn wh-btn-secondary">Mes decks</a>
-            </div>
-        </div>
-
-        <div class="wh-panel" data-panel-id="catalogue" hidden>
-            <button type="button" class="wh-close" aria-label="Fermer">×</button>
-            <span class="wh-card-kicker">CATALOGUE</span>
-            <h2>Types de cartes</h2>
-            <p class="wh-muted">Répartition des cartes principales, hors variantes.</p>
-
-            <ul class="wh-types">
-                <li><span>Leaders <small>Présidents</small></span><strong>@Model.LeaderCards</strong></li>
-                <li><span>Personnages <small>Cartes jouables</small></span><strong>@Model.CharacterCards</strong></li>
-                <li><span>Décisions <small>Actions politiques</small></span><strong>@Model.PoliticalDecisionCards</strong></li>
-                <li><span>Lieux <small>Cartes persistantes</small></span><strong>@Model.LocationCards</strong></li>
-                <li><span>Secrètes <small>Cartes de collection</small></span><strong>@Model.SecretCards</strong></li>
-            </ul>
-        </div>
-
-        <div class="wh-panel" data-panel-id="boosters" hidden>
-            <button type="button" class="wh-close" aria-label="Fermer">×</button>
-            <span class="wh-card-kicker">BOOSTERS</span>
-            <h2>Ouvrir un booster</h2>
-            <p class="wh-muted">Complétez votre catalogue en ouvrant de nouveaux boosters.</p>
-            <div class="wh-actions">
-                <a asp-controller="Booster" asp-action="Index" class="wh-btn wh-btn-primary">Ouvrir un booster</a>
-            </div>
+        <div class="h-arena-form">
+            <label for="worldsDeckSelect">Votre deck</label>
+            <select id="worldsDeckSelect">
+                @if (Model.UserDecks.Count == 0)
+                {
+                    <option value="">Aucun deck</option>
+                }
+                @foreach (var deck in Model.UserDecks)
+                {
+                    <option value="@deck.Id">@deck.Name</option>
+                }
+            </select>
+            @if (Model.UserDecks.Count == 0)
+            {
+                <p>Il vous faut un deck pour jouer. <a asp-controller="Deck" asp-action="Manage">Créer un deck</a></p>
+            }
+            else
+            {
+                <p><a asp-controller="Deck" asp-action="Manage">Modifier mes decks</a></p>
+            }
+            <button type="button" id="worldsPlayPvpButton" class="h-btn h-btn-ink">Rechercher un adversaire</button>
+            <button type="button" id="worldsPlayAiButton" class="h-btn">Jouer contre l’IA</button>
+            <div class="h-status" id="worldsPlayStatus"></div>
         </div>
     </section>
 
-    <nav class="wh-destinations" aria-label="Vos destinations">
-        <button type="button" class="wh-destination" data-open-panel="play"><span class="wh-destination-number">01</span><span><strong>L’arène</strong><small>Défiez un joueur ou l’IA</small></span><span class="wh-destination-icon" aria-hidden="true">↗</span></button>
-        <button type="button" class="wh-destination" data-open-panel="collection"><span class="wh-destination-number">02</span><span><strong>Votre collection</strong><small>@Model.UserUniqueCards cartes · @progress.ToString("0.#") % du catalogue</small></span><span class="wh-destination-icon" aria-hidden="true">↗</span></button>
-        <button type="button" class="wh-destination" data-open-panel="catalogue"><span class="wh-destination-number">03</span><span><strong>Le catalogue</strong><small>@Model.AvailableCards cartes à découvrir</small></span><span class="wh-destination-icon" aria-hidden="true">↗</span></button>
-        <button type="button" class="wh-destination" data-open-panel="boosters"><span class="wh-destination-number">04</span><span><strong>Les boosters</strong><small>Votre prochaine surprise</small></span><span class="wh-destination-icon" aria-hidden="true">↗</span></button>
-    </nav>
+    <partial name="_Announcements" model="Model.Announcements" />
 
-    <!-- ======================= STATS ======================= -->
+    @if (booster != null)
+    {
+        <section class="h-close" aria-labelledby="homeCloseTitle">
+            @if (Model.BoosterOpenings > 1)
+            {
+                <h2 id="homeCloseTitle">@Model.BoosterOpenings.ToString("N0", fr) boosters ouverts</h2>
+                <p>Le prochain peut être le vôtre.</p>
+            }
+            else
+            {
+                <h2 id="homeCloseTitle">À vous d’ouvrir</h2>
+                <p>Cinq nouvelles cartes pour votre assemblée.</p>
+            }
+            <a asp-controller="Booster" asp-action="Index" class="h-btn h-btn-gold">Aller aux boosters</a>
+        </section>
+    }
+</div>
 
-    <section class="wh-stats">
-
-        <article class="wh-block wh-block-player">
-            <header>
-                <span class="wh-card-kicker">JOUEUR</span>
-                <h3>Mes statistiques</h3>
-            </header>
-            <div class="wh-block-grid">
-                <div class="wh-stat">
-                    <span>CARTES UNIQUES</span>
-                    <strong data-count="@Model.UserUniqueCards">@Model.UserUniqueCards.ToString("N0")</strong>
-                </div>
-                <div class="wh-stat">
-                    <span>TOTAL POSSÉDÉ</span>
-                    <strong data-count="@Model.UserTotalCards">@Model.UserTotalCards.ToString("N0")</strong>
-                </div>
-                <div class="wh-stat">
-                    <span>COLLECTION</span>
-                    <strong data-count="@progressCss" data-decimals="1" data-suffix="%">@Model.CollectionProgress.ToString("0.#")%</strong>
-                </div>
-            </div>
-        </article>
-
-        <article class="wh-block wh-block-world">
-            <header>
-                <span class="wh-card-kicker">MONDE</span>
-                <h3>Statistiques globales</h3>
-            </header>
-            <div class="wh-block-grid">
-                <div class="wh-stat">
-                    <span>CATALOGUE</span>
-                    <strong data-count="@Model.AvailableCards">@Model.AvailableCards.ToString("N0")</strong>
-                    <small>@Model.BaseCards principales · @Model.Variants variantes</small>
-                </div>
-                <div class="wh-stat">
-                    <span>JOUEURS INSCRITS</span>
-                    <strong data-count="@Model.RegisteredPlayers">@Model.RegisteredPlayers.ToString("N0")</strong>
-                </div>
-                <div class="wh-stat">
-                    <span>BOOSTERS OUVERTS</span>
-                    <strong data-count="@Model.BoosterOpenings">@Model.BoosterOpenings.ToString("N0")</strong>
-                </div>
-            </div>
-        </article>
-
-    </section>
-</main>
-<noscript><style>.worlds-home .wh-panel[hidden]{display:block!important;position:relative;inset:auto;width:auto;margin:16px}.worlds-home .wh-stage{height:auto}.worlds-home .wh-globe-wrap,.worlds-home .wh-destinations,.worlds-home .wh-launch{display:none}</style></noscript>
-
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script src="~/js/home.js" asp-append-version="true"></script>
 <script src="~/js/pvp-lobby.js" asp-append-version="true"></script>
+<script src="~/js/home.js" asp-append-version="true" defer></script>

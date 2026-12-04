@@ -83,6 +83,8 @@ namespace web_tcg.Controllers
             var userTotalCards = 0;
             var userDecks =
                 new List<HomeDeckOption>();
+            var showcaseCards =
+                new List<web_tcg.Models.Card.CardViewModel>();
 
             if (!string.IsNullOrWhiteSpace(userId))
             {
@@ -98,6 +100,19 @@ namespace web_tcg.Controllers
                         .SumAsync(
                             x => (int?)x.Quantity)
                     ?? 0;
+
+                var showcaseIds =
+                    await catalogCollection
+                        .OrderByDescending(x => (int?)x.Card.Rarity ?? 0)
+                        .ThenByDescending(x => x.AcquiredDate)
+                        .Select(x => x.CardId)
+                        .Take(8)
+                        .ToListAsync();
+
+                showcaseCards =
+                    (await new CardPresentationService(_context).GetAsync(showcaseIds))
+                        .OrderBy(x => showcaseIds.IndexOf(x.Id))
+                        .ToList();
 
                 userDecks =
                     await _context.Set<Deck>()
@@ -120,6 +135,24 @@ namespace web_tcg.Controllers
                         100,
                         1)
                     : 0;
+
+            var latestBooster =
+                await _context.CardSets
+                    .AsNoTracking()
+                    .AvailableForBoosters(now)
+                    .OrderByDescending(x => x.ReleaseDate)
+                    .Select(x => new HomeBooster(x.Name, x.BoosterImageUrl, x.BoosterPrice, x.ReleaseDate))
+                    .FirstOrDefaultAsync();
+
+            // Les épinglées d'abord, pour qu'elles ne sortent jamais de la limite.
+            var announcements =
+                await _context.Announcements
+                    .AsNoTracking()
+                    .Where(x => x.IsPublished)
+                    .OrderByDescending(x => x.IsPinned)
+                    .ThenByDescending(x => x.PublishedAt)
+                    .Take(15)
+                    .ToListAsync();
 
             var model =
                 new HomeViewModel
@@ -172,7 +205,16 @@ namespace web_tcg.Controllers
                         collectionProgress,
 
                     UserDecks =
-                        userDecks
+                        userDecks,
+
+                    ShowcaseCards =
+                        showcaseCards,
+
+                    LatestBooster =
+                        latestBooster,
+
+                    Announcements =
+                        announcements
                 };
 
             return View(model);

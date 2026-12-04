@@ -1,105 +1,113 @@
-const test=require('node:test');
-const assert=require('node:assert/strict');
-const fs=require('node:fs');
-const path=require('node:path');
-const vm=require('node:vm');
-const script=name=>fs.readFileSync(path.join(__dirname,'../web-tcg/wwwroot/js',name),'utf8');
-function setup({muted=false,unsupported=false}={}) {
-    const sources=[],stored={},contexts=[],intervals=new Map();
-    const param=()=>({value:0,events:[],setValueAtTime(value,time){this.events.push({value,time});},exponentialRampToValueAtTime(value,time){this.events.push({value,time});},setTargetAtTime(value,time){this.events.push({value,time});}});
-    const node=()=>({connect(){},disconnect(){}});
-    const context={setInterval(fn){const id=intervals.size+1;intervals.set(id,fn);return id;},clearInterval(id){intervals.delete(id);},
-        window:{localStorage:{getItem:()=>String(muted),setItem:(key,value)=>stored[key]=value},AudioContext:class {
-            constructor(){this.state='suspended';this.currentTime=0;this.sampleRate=100;this.destination=node();contexts.push(this);}
-            async resume(){this.state='running';}
-            async close(){this.state='closed';}
-            createGain(){return {...node(),gain:param()};}
-            createConvolver(){return node();}
-            createBuffer(channels,length){return {getChannelData:()=>new Float32Array(length)};}
-            createStereoPanner(){return {...node(),pan:param()};}
-            createBiquadFilter(){return {...node(),Q:param(),frequency:param()};}
-            createBufferSource(){const source={...node(),start(time){this.started=time;},stop(time){this.stopTime=time;if(time===undefined){this.stopped=true;this.onended?.();}}};sources.push(source);return source;}
-            createOscillator(){const source=this.createBufferSource();source.frequency=param();source.detune=param();return source;}
-        }}};
-    if(unsupported)delete context.window.AudioContext;
-    vm.runInNewContext(script('booster-sounds.js'),context);
-    return {audio:context.window.worldsBoosterSounds.create(),sources,stored,contexts,intervals};
-}
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const web = (...parts) => path.join(__dirname, '../web-tcg/wwwroot', ...parts);
+const logic = require(web('js', 'booster-logic.js'));
 
-test('sons : chaque rareté synthétise son accord et réutilise le contexte audio',()=>{
-    for(const [rarity,firstNote] of Object.entries({C:659.25,R:659.25,SR:880,UR:523.25,ALT:1174.66,FULL_ART:587.33,LEADER:783.99,SECRET:392,inconnue:659.25})) {
-        const app=setup();app.audio.reveal(rarity);
-        assert.equal(app.sources[0].frequency.events[0].value,firstNote);
-        assert.ok(app.sources.every(source=>Number.isFinite(source.started)&&source.stopTime>source.started));
-        const count=app.sources.length;app.audio.reveal(rarity);
-        assert.equal(app.contexts.length,1);assert.equal(app.sources.length,count*2);
+test('raretés : les huit raretés du serveur sont reconnues, la variante prime, Leader n’est pas commune', () => {
+    const names = ['Common', 'Rare', 'Leader', 'SuperRare', 'UltraRare', 'AlternateArt', 'FullArt', 'Secret'];
+    assert.equal(new Set(names.map(name => logic.rarityKey(name, 'Normal'))).size, 8);
+    assert.equal(logic.rarityKey('Leader', 'Normal'), 'LEADER');
+    assert.equal(logic.rarityKey('Rare', 'FullArt'), 'FULL_ART');
+    assert.equal(logic.rarityKey('SuperRare', 'AlternateArt'), 'ALTERNATE_ART');
+    assert.equal(logic.rarityKey('Secret', 'FullArt'), 'SECRET');
+    assert.equal(logic.rarityKey('inconnue', ''), 'COMMON');
+});
+
+test('déchirure : résiste, cède, suit le geste, ne se recolle jamais', () => {
+    assert.deepEqual(logic.tearStep(0, 0, .04).progress, 0);
+    assert.ok(logic.tearStep(0, 0, .04).tension > 0);
+    const broke = logic.tearStep(0, 0, .12);
+    assert.equal(broke.broke, true);
+    assert.equal(broke.progress, .12);
+    assert.equal(logic.tearStep(.5, .5, -.4).progress, .5, 'revenir en arrière ne referme pas');
+    assert.equal(logic.tearStep(.5, .5, .2).progress, .7, 'reprise depuis le point atteint');
+    assert.equal(logic.tearStep(.5, .5, .4).complete, true);
+});
+
+test('déroulement : double ouverture ignorée, une carte à la fois, passer une seule fois', () => {
+    const flow = logic.createFlow(3);
+    assert.equal(flow.reveal(), null);
+    assert.equal(flow.open(), true);
+    assert.equal(flow.open(), false);
+    assert.equal(flow.ready(), true);
+    assert.deepEqual([flow.reveal(), flow.reveal(), flow.reveal(), flow.reveal()], [0, 1, 2, null]);
+    assert.equal(flow.finish(), true);
+    assert.equal(flow.finish(), false);
+    const skipped = logic.createFlow(5);
+    assert.equal(skipped.finish(), true);
+    assert.equal(skipped.open(), false);
+    assert.equal(skipped.revealed, 5);
+});
+
+function setup({ stored = {}, unsupported = false } = {}) {
+    const started = [], contexts = [], saved = { ...stored };
+    const param = () => ({ value: 0, setTargetAtTime(value) { this.value = value; } });
+    const node = () => ({ connect() { }, gain: param(), pan: param() });
+    class Context {
+        constructor() { this.state = 'suspended'; this.currentTime = 0; this.destination = node(); contexts.push(this); }
+        async resume() { this.state = 'running'; }
+        async suspend() { this.state = 'suspended'; }
+        async close() { this.state = 'closed'; }
+        async decodeAudioData() { return { duration: 1 }; }
+        createGain() { return node(); }
+        createStereoPanner() { return node(); }
+        createDynamicsCompressor() { return { ...node(), threshold: param(), knee: param(), ratio: param(), attack: param(), release: param() }; }
+        createBufferSource() {
+            const source = { ...node(), playbackRate: param(), start() { started.push(source); }, stop() { source.stopped = true; } };
+            return source;
+        }
     }
-});
-
-test('sons : préférence muette, activation et arrêt des sons',()=>{
-    const app=setup({muted:true});app.audio.open();assert.equal(app.sources.length,0);
-    app.audio.setMuted(false);assert.equal(app.contexts.length,1);assert.equal(app.contexts[0].state,'running');
-    app.audio.open();assert.equal(app.sources[0].frequency.events[0].value,1046.5);
-    const count=app.sources.length;app.audio.setMuted(true);assert.ok(app.sources.every(source=>source.stopped));
-    app.audio.reveal('UR');assert.equal(app.sources.length,count);
-    assert.equal(app.stored['worlds-booster-muted'],'true');
-});
-
-test('sons : passer ou quitter arrête les boucles et tous les sons programmés',()=>{
-    const app=setup();app.audio.packRumble();app.audio.reveal('UR');app.audio.warpStart();app.audio.twinkleStart([{rarity:'UR',pan:0}]);
-    assert.equal(app.intervals.size,1);app.audio.stop();
-    assert.equal(app.intervals.size,0);assert.ok(app.sources.every(source=>source.stopped));
-    const count=app.sources.length;app.audio.setWarpSpeed(1);assert.equal(app.sources.length,count);
-    app.audio.dispose();assert.equal(app.contexts[0].state,'closed');
-});
-
-test('sons : sans Web Audio les effets restent silencieux sans bloquer l’ouverture',()=>{
-    const app=setup({unsupported:true});
-    for(const method of ['open','packRumble','tear','pop','cardRise','starBurst','starTint','twinkleStart','warpStart','zip','cardFlip','cardSlide','reveal','tensionRise','stopIntro','stop','dispose'])assert.doesNotThrow(()=>app.audio[method]());
-    assert.equal(app.sources.length,0);assert.equal(app.intervals.size,0);
-});
-
-function opening({reducedMotion=false}={}) {
-    const elements=new Map(),timers=[],calls=[];
-    function node() {const classes=new Set(),children=new Map();return {dataset:{},style:{setProperty(){}},listeners:{},classList:{add(...names){names.forEach(n=>classes.add(n));},remove(...names){names.forEach(n=>classes.delete(n));},contains:name=>classes.has(name)},
-        offsetWidth:320,offsetHeight:447,querySelector(selector){if(!children.has(selector))children.set(selector,node());return children.get(selector);},querySelectorAll(){return [];},addEventListener(type,fn){this.listeners[type]=fn;},setAttribute(){},getBoundingClientRect(){return {left:0,top:0,width:1200,height:800};},appendChild(){},remove(){}};}
-    const get=selector=>{if(!elements.has(selector))elements.set(selector,node());return elements.get(selector);};
-    get('.booster-opening').dataset={soundBaseUrl:'/sons/'};
-    const slots=[{rarity:'Common',artType:'Normal'},{rarity:'Rare',artType:'FullArt'},{rarity:'SuperRare',artType:'AlternateArt'}].map(data=>Object.assign(node(),{dataset:data}));
-    const audio={muted:false,open(){calls.push('open');},reveal(rarity){calls.push(rarity);},stop(){calls.push('stop');},dispose(){},setMuted(value){this.muted=value;}};
-    const introCalls=[];
-    for(const method of ['packRumble','tear','pop','cardRise','starBurst','starTint','twinkleStart','twinkleStop','warpStart','setWarpSpeed','warpStop','zip','cardFlip','cardSlide','tensionRise','stopIntro'])audio[method]=(...args)=>introCalls.push({method,args});
-    const context={document:{querySelector:get,querySelectorAll:selector=>selector==='.booster-card-slot'?slots:[],getElementById:id=>get('#'+id),addEventListener(type,fn){if(type==='DOMContentLoaded')fn();},createElement:node},
-        window:{innerWidth:1200,matchMedia:()=>({matches:reducedMotion}),addEventListener(){},setTimeout(fn){timers.push(fn);},worldsBoosterSounds:{create:()=>audio}},
-        gsap:{set(){},killTweensOf(){},fromTo(){return {kill(){}};},to(){return {kill(){}};},timeline(){const chain={to(){return chain;},fromTo(){return chain;},set(){return chain;},call(){return chain;},kill(){}};return chain;}},console:{log(){},error(){}},setTimeout(){},clearTimeout(){}};
-    const source=script('booster-opening.js').replace('function startOpening() {','globalThis.openingTest={showCard,playRevealSound,getAnimationRarity,finishInstantly,enterCollection}; function startOpening() {');
-    vm.runInNewContext(source,context);
-    return {calls,introCalls,slots,get,timers,api:context.openingTest};
+    const window = {
+        localStorage: { getItem: key => saved[key] ?? null, setItem: (key, value) => { saved[key] = value; } },
+        fetch: async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(4) })
+    };
+    if (!unsupported) window.AudioContext = Context;
+    vm.runInNewContext(fs.readFileSync(web('js', 'booster-audio.js'), 'utf8'), { window });
+    return { audio: window.worldsBoosterAudio.create(), started, saved, contexts };
 }
-test('booster : clic initial déverrouille le son, variantes prioritaires et récapitulatif silencieux',()=>{
-    const app=opening();assert.deepEqual(app.calls,[]);
-    app.get('#booster-pack').listeners.click();assert.deepEqual(app.calls,['open']);
-    assert.ok(app.introCalls.some(call=>call.method==='packRumble'));
-    assert.ok(app.slots.every(slot=>slot.classList.contains('is-face-down')),'éventail sans recto dévoilé');
-    app.api.enterCollection();
-    assert.ok(app.introCalls.some(call=>call.method==='stopIntro'));
-    assert.deepEqual(app.calls,['open','C']);app.api.showCard(0);assert.deepEqual(app.calls,['open','C']);
-    app.api.showCard(1);assert.equal(app.calls.at(-1),'FULL_ART');app.api.playRevealSound(app.slots[2]);assert.equal(app.calls.at(-1),'ALT');
-    app.api.finishInstantly();assert.equal(app.calls.at(-1),'stop');app.api.playRevealSound(app.slots[2]);assert.equal(app.calls.at(-1),'stop');
-    assert.ok(app.slots.every(slot=>!slot.classList.contains('is-face-down')),'récapitulatif face visible');
-});
-test('booster : passer dès le début annule l’introduction retardée sans jouer toutes les cartes',()=>{
-    const app=opening();app.get('#booster-pack').listeners.click();app.api.finishInstantly();assert.deepEqual(app.calls,['open','stop']);
+
+test('audio : chaque son déclaré existe sur le disque, au format WAV', () => {
+    const { audio } = setup();
+    for (const name of [...audio.files, 'ambience']) {
+        const header = fs.readFileSync(web('sons', 'booster', `${name}.wav`)).subarray(0, 12).toString('latin1');
+        assert.match(header, /^RIFF....WAVE$/s, name);
+    }
+    for (const profile of Object.values(logic.RARITIES)) assert.ok(audio.files.includes(profile.sound), profile.sound);
 });
 
-test('booster : passer avant ouverture affiche les cartes sans son de révélation',()=>{
-    const app=opening();app.api.finishInstantly();assert.deepEqual(app.calls,['stop']);
-    assert.ok(app.slots.every(slot=>!slot.classList.contains('is-face-down')));
+test('audio : préchargement, superposition limitée, arrêt général', async () => {
+    const app = setup();
+    await app.audio.preload();
+    app.audio.unlock();
+    for (let i = 0; i < 6; i++) { app.contexts[0].currentTime = i; app.audio.play('reveal-rare'); }
+    assert.equal(app.started.length, 6);
+    assert.equal(app.started.filter(source => !source.stopped).length, 3, 'trois voix au plus par son');
+    app.audio.stopAll();
+    assert.ok(app.started.every(source => source.stopped));
+    app.audio.dispose();
+    assert.equal(app.contexts[0].state, 'closed');
 });
 
-test('booster : mouvement réduit passe directement à la découverte sans dévoiler les cartes suivantes',()=>{
-    const app=opening({reducedMotion:true});app.get('#booster-pack').listeners.click();
-    assert.deepEqual(app.calls,['open','C']);
-    assert.equal(app.slots[0].classList.contains('is-face-down'),false);
-    assert.ok(app.slots.slice(1).every(slot=>slot.classList.contains('is-face-down')));
+test('audio : ancienne préférence muette conservée, effets désactivables, volume borné et mémorisé', async () => {
+    const app = setup({ stored: { 'worlds-booster-muted': 'true' } });
+    await app.audio.preload();
+    assert.equal(app.audio.play('ui-click'), null);
+    app.audio.set('muted', false);
+    app.audio.play('ui-click');
+    assert.equal(app.started.length, 1);
+    app.audio.set('sfx', false);
+    assert.ok(app.started[0].stopped);
+    assert.equal(app.audio.play('ui-click'), null);
+    app.audio.set('volume', 4);
+    assert.equal(app.audio.settings.volume, 1);
+    assert.equal(JSON.parse(app.saved['worlds-booster-audio']).sfx, false);
+});
+
+test('audio : sans Web Audio tout reste silencieux sans erreur', async () => {
+    const app = setup({ unsupported: true });
+    await app.audio.preload();
+    assert.doesNotThrow(() => { app.audio.unlock(); app.audio.play('tear-start'); app.audio.loop('tear-loop').set(1); app.audio.stopAll(); app.audio.dispose(); });
 });

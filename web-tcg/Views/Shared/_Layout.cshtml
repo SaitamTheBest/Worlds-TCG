@@ -89,6 +89,7 @@
           href="/favicon/site.webmanifest"
           asp-append-version="true" />
 <link rel="stylesheet" href="~/css/popup-confirmation.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/shell.css" asp-append-version="true" />
 </head>
 
 <body class="bg-dark-50"
@@ -187,6 +188,10 @@
             @if (User.IsInRole("Admin"))
             {
                 <div class="sidebar-divider"></div>
+
+                <a asp-controller="Announcements" asp-action="Index" class="sidebar-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Announcements" ? "active" : "")" title="Annonces">
+                    <i data-lucide="megaphone"></i><span class="sidebar-label">Annonces</span>
+                </a>
 
                 <a asp-controller="Admin"
                    asp-action="CreateCard"

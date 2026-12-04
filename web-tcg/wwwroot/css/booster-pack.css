@@ -1,0 +1,50 @@
+/* Emballage en film métallisé, commun à la boutique et à l'ouverture. Réglages audio compris. */
+.pk-face {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: 3px;
+    background:
+        linear-gradient(105deg, #0000 8%, #ffffff1f 19%, #0000 27%, #00000059 46%, #ffffff17 61%, #0000 70%, #0000004d 92%),
+        linear-gradient(168deg, color-mix(in srgb, var(--accent, #f4c430) 46%, #15130d), #15130d 52%, color-mix(in srgb, var(--accent, #f4c430) 24%, #0b0a07));
+    box-shadow: inset 6px 0 12px -6px #000c, inset -6px 0 12px -6px #000c;
+    user-select: none;
+}
+
+.pk-art { position: absolute; left: 7%; top: 17%; width: 86%; height: 58%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 10px 14px #0009); }
+.pk-face.is-cutout { background: none; box-shadow: none; overflow: visible; }
+.pk-face.is-cutout .pk-art { inset: 0; width: 100%; height: 100%; filter: none; }
+
+.pk-label { position: absolute; left: 6%; right: 6%; bottom: 9%; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; font-family: 'Big Shoulders Display', 'Arial Narrow', sans-serif; text-transform: uppercase; }
+.pk-name { color: #fff9e8; font-size: calc(var(--pw, 260px) * .125); font-weight: 900; line-height: .9; text-wrap: balance; text-shadow: 0 2px 0 #0009; }
+.pk-code { color: #f6e7ae; font-size: calc(var(--pw, 260px) * .052); font-weight: 700; }
+.pk-face.is-blank .pk-label { top: 34%; bottom: auto; }
+
+/* Soudures crantées : stries verticales et bord en dents. */
+.pk-crimp { position: absolute; left: 0; right: 0; height: 6.5%; background: repeating-linear-gradient(90deg, #ffffff30 0 2px, #0000 2px 4px, #0000004d 4px 6px), linear-gradient(#ffffff26, #0000004d); }
+.pk-crimp-top { top: 0; border-bottom: 1px solid #0008; box-shadow: 0 3px 5px #0005; }
+.pk-crimp-bottom { bottom: 0; border-top: 1px solid #0008; box-shadow: 0 -3px 5px #0005; }
+
+/* Plis du film et reflet qui suit l'orientation. */
+.pk-folds { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; background:
+    linear-gradient(8deg, #0000 62%, #fff9 63%, #0000 67%),
+    linear-gradient(172deg, #0000 21%, #000a 22%, #0000 27%),
+    linear-gradient(96deg, #000c, #0000 9%, #fff8 13%, #0000 18%, #0000 82%, #fff6 87%, #000c); }
+.pk-glare { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; background: radial-gradient(60% 34% at var(--gx, 32%) var(--gy, 22%), #fff4, #0000 70%), linear-gradient(115deg, #0000 calc(var(--gx, 30%) - 12%), #ffffff24 var(--gx, 30%), #0000 calc(var(--gx, 30%) + 12%)); }
+.pk-face.is-cutout .pk-folds, .pk-face.is-cutout .pk-glare { -webkit-mask: var(--pk-mask) center / contain no-repeat; mask: var(--pk-mask) center / contain no-repeat; }
+.pk-face.is-cutout .pk-folds { display: none; }
+
+/* Réglages audio */
+.bo-sound { position: relative; }
+.bo-sound summary { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #f6f2e733; border-radius: 2px; color: #f6f2e7; cursor: pointer; list-style: none; }
+.bo-sound summary::-webkit-details-marker { display: none; }
+.bo-sound summary:hover, .bo-sound[open] summary { border-color: #f4c430; color: #f4c430; }
+.bo-sound svg { width: 19px; height: 19px; }
+.bo-sound.is-muted summary { opacity: .55; }
+.bo-sound.is-muted summary::after { content: ""; position: absolute; width: 26px; height: 2px; background: currentColor; transform: rotate(-45deg); }
+.bo-sound-panel { position: absolute; top: calc(100% + 8px); right: 0; z-index: 60; display: grid; gap: 4px; width: 230px; padding: 12px 16px; border: 1px solid #f6f2e733; border-radius: 2px; background: #14120c; color: #f6f2e7; box-shadow: 0 16px 40px #000b; font-size: .95rem; }
+.bo-sound-panel label { display: flex; align-items: center; gap: 10px; min-height: 36px; margin: 0; cursor: pointer; }
+.bo-sound-panel input { accent-color: #f4c430; }
+.bo-sound-panel input[type="range"] { flex: 1; min-width: 0; }
+.bo-switch { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; color: #d9d4c4; cursor: pointer; }
+.bo-switch input { width: 18px; height: 18px; accent-color: #f4c430; }

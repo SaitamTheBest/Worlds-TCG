@@ -41,6 +41,16 @@ public static class LatestReleaseChecks
             "footer : dernière publication sélectionnée, préversions incluses et brouillons exclus");
         check(handler.Url!.EndsWith("/releases?per_page=100")&&handler.Token=="test-read-only-token",
             "footer : API des releases utilisée et jeton privé limité à la requête serveur");
+        var recent=await service.GetRecentAsync();
+        check(recent.Count==2&&recent[0].Version=="v1.0.0-alpha"&&recent[1].Version=="v0.9.0",
+            "annonces : releases publiées listées de la plus récente à la plus ancienne, brouillons exclus");
+        check(web_tcg.Data.Entities.Announcement.IsSafeLink("/Booster")&&web_tcg.Data.Entities.Announcement.IsSafeLink("https://github.com/x")
+            &&!new[]{"javascript:alert(1)","//evil.example","/\\evil.example","http://evil.example","Booster"}.Any(web_tcg.Data.Entities.Announcement.IsSafeLink),
+            "annonces : seuls les liens internes ou https sont acceptés");
+        check(web_tcg.Data.Entities.Announcement.RoadmapSteps("[x] Fait\r\n\r\n[~] En cours\n[ ] Prévu\nLibre").SequenceEqual(new[]{
+            (web_tcg.Data.Entities.RoadmapState.Done,"Fait"),(web_tcg.Data.Entities.RoadmapState.InProgress,"En cours"),
+            (web_tcg.Data.Entities.RoadmapState.Planned,"Prévu"),(web_tcg.Data.Entities.RoadmapState.Planned,"Libre")}),
+            "annonces : états de la feuille de route lus ligne par ligne");
         await Task.WhenAll(Enumerable.Range(0,10).Select(_=>service.GetAsync()));
         check(handler.Calls==1,"footer : requête GitHub partagée entre visiteurs et mise en cache cinq minutes");
         clock.Now=clock.Now.AddMinutes(6);handler.Json="""[{"tag_name":"1.0.1","draft":false,"published_at":"2026-11-14T12:00:00Z"}]""";

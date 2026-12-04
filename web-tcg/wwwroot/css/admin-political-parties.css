@@ -33,3 +33,11 @@ body:has(.party-admin), body:has(.party-admin) main { background:radial-gradient
 .party-admin h1 { font-weight:700; letter-spacing:-.025em; }
 .party-back:hover { color:#f4c430; }
 .party-form .card-image-preview { background:#0b0b0b; border-color:#f4c43024; }
+
+/* Formulaire des annonces */
+.party-fields textarea { width:100%; padding:12px; border-radius:8px; border:1px solid #ffffff20; background:#151515; color:#fafafa; font:inherit; resize:vertical; }
+.party-fields textarea:focus { outline:2px solid #d4ad34; outline-offset:2px; }
+.party-fields small { color:#a3a3a3; font-weight:400; }
+.party-fields .party-wide { grid-column:1 / -1; }
+.party-fields .party-check { display:flex; align-items:center; gap:10px; }
+.party-fields .party-check input { width:18px; height:18px; accent-color:#f4c430; }
