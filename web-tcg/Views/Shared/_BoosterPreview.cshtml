@@ -1,0 +1,23 @@
+@* Outils de prévisualisation, servis uniquement par BoosterController.Preview (développement). *@
+@{
+    var current = ViewData["Preview"] as string;
+    var scenarios = ViewData["PreviewScenarios"] as List<string> ?? [];
+}
+<nav class="bo-preview" aria-label="Prévisualisation des animations">
+    <details>
+        <summary>Aperçu : @current</summary>
+        <div>
+            @foreach (var scenario in scenarios)
+            {
+                <a asp-controller="Booster" asp-action="Preview" asp-route-scenario="@scenario">@scenario</a>
+            }
+            <a asp-controller="Booster" asp-action="Preview" asp-route-scenario="@current" asp-route-reduced="1">mouvement réduit</a>
+            <label>Vitesse
+                <select data-speed><option value="1">×1</option><option value="0.5">×0,5</option><option value="0.2">×0,2</option></select>
+            </label>
+            <label>Son <select data-sound></select></label>
+            <button type="button" data-play>Écouter</button>
+            <output data-fps>– i/s</output>
+        </div>
+    </details>
+</nav>

@@ -40,6 +40,34 @@
         return { progress: next, tension: 0, broke: progress === 0 && next > 0, complete: next >= COMPLETE_AT };
     }
 
+    /* ---------- Mise en scène : toujours déduite des cartes réellement obtenues ---------- */
+
+    // standard < intermediate < alt < fullart < secret : l'ordre des raretés du serveur.
+    function sequenceFor(key) {
+        if (key === 'SECRET') return 'secret';
+        if (key === 'FULL_ART') return 'fullart';
+        if (key === 'ALTERNATE_ART') return 'alt';
+        return (RARITIES[key]?.rank ?? 1) >= 3 ? 'intermediate' : 'standard';
+    }
+
+    // Couleurs de l'invocation, choisies par la meilleure carte présente : jamais un faux indice.
+    const SUMMONS = {
+        standard: ['#6f9cff', '#d6ecff'],
+        intermediate: ['#a56bff', '#ffd27a'],
+        alt: ['#2fe6c8', '#8f7bff'],
+        fullart: ['#ff6fb5', '#79e8ff'],
+        secret: ['#ffb82e', '#fff0b8']
+    };
+
+    function bestKey(keys) {
+        return keys.reduce((best, key) => (RARITIES[key].rank > RARITIES[best].rank ? key : best), 'COMMON');
+    }
+
+    function summonFor(keys) {
+        const tier = sequenceFor(bestKey(keys));
+        return { tier, colors: SUMMONS[tier] };
+    }
+
     // sealed -> opening -> reveal -> summary. skip() mène à summary depuis n'importe où, une seule fois.
     function createFlow(total) {
         let phase = 'sealed', revealed = 0;
@@ -55,7 +83,7 @@
         };
     }
 
-    const api = { RARITIES, rarityKey, tearStep, createFlow, RESISTANCE, COMPLETE_AT };
+    const api = { sequenceFor, summonFor, SUMMONS, RARITIES, rarityKey, tearStep, createFlow, RESISTANCE, COMPLETE_AT };
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     else root.worldsBooster = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -11,7 +11,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function redirectIfOpeningExpired() {
         const openedAt = Date.parse(root.dataset.openedAt || '');
         const seconds = Number(root.dataset.expiresAfterSeconds || '60');
-        if (!Number.isFinite(openedAt) || !Number.isFinite(seconds)) return false;
+        // 0 : prévisualisation de développement, sans achat à protéger.
+        if (!Number.isFinite(openedAt) || !Number.isFinite(seconds) || seconds <= 0) return false;
         if (Date.now() < openedAt + seconds * 1000) return false;
         window.location.replace(root.dataset.expiredUrl || '/Booster');
         return true;
@@ -34,14 +35,19 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
 
-    const { RARITIES, rarityKey, tearStep, createFlow } = window.worldsBooster;
+    const { RARITIES, rarityKey, tearStep, createFlow, sequenceFor, summonFor } = window.worldsBooster;
     const packKit = window.worldsBoosterPack;
     const audio = window.worldsBoosterAudio.create({ baseUrl: root.dataset.soundBaseUrl });
     const fx = window.worldsBoosterFx.create(one('.bo-fx'));
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
+    const forced = 'preview' in root.dataset && new window.URLSearchParams(window.location.search).has('reduced');
+    const reduced = forced || (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false);
+    const vfx = window.worldsBoosterVfx.create(reduced ? null : one('.bo-gl'), gsap);
+    root.classList.toggle('has-gl', vfx.supported);
     const flow = createFlow(cards.length);
     const running = new Set();
     let pack = null, drag = null, tearLoop = null, current = null, step = null, lift = { v: 0 };
+    // sequence : la mise en scène longue en cours, que le joueur peut terminer d'un appui.
+    let sequence = null, silent = false;
 
     audio.bindControls(one('.bo-sound'));
     audio.preload();
@@ -59,6 +65,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     /* ---------- Utilitaires ---------- */
+
+    // Les sons sont posés sur les timelines ; une séquence passée ne les rejoue pas.
+    const sfx = (name, options) => { if (!silent) audio.play(name, options); };
 
     function timeline(vars = {}) {
         const done = vars.onComplete;
@@ -299,7 +308,6 @@ document.addEventListener('DOMContentLoaded', () => {
         tearLoop?.stop(.06);
         tearLoop = null;
         const direction = pack.direction, drop = stage.clientHeight;
-        const cardHeight = cards[0].offsetHeight;
         const proxy = { p: pack.progress };
         const rect = pointOf(front);
 
@@ -307,129 +315,139 @@ document.addEventListener('DOMContentLoaded', () => {
         tl.to(proxy, { p: 1, duration: .14, ease: 'power2.in', onUpdate: () => setTear(proxy.p) })
             .addLabel('rupture')
             .call(() => {
-                audio.play('tear-final');
-                audio.play('strip-fly', { delay: .09, pan: direction * .4 });
+                sfx('tear-final');
+                sfx('strip-fly', { delay: .09, pan: direction * .4 });
                 fx.emit('shard', { x: rect.x + direction * rect.width / 2, y: rect.y - rect.height * .37, count: 22, color: '#f1f4f8', spreadY: 10 });
             }, null, 'rupture')
+            .set(cards, { opacity: 0 }, 'rupture')
             // Recul du paquet, puis la bande s'envole avec son élan et retombe sous la scène.
             .to([front, back], { y: 16, duration: .07, ease: 'power2.out' }, 'rupture')
-            .to([front, back], { y: 0, duration: .5, ease: 'elastic.out(1, .5)' }, 'rupture+=.07')
+            .to([front, back], { y: 0, duration: .3, ease: 'power2.out' }, 'rupture+=.07')
             .to(pack.strip, { x: direction * rect.width * .9, rotation: direction * 46, rotationX: 55, duration: .95, ease: 'power1.out' }, 'rupture')
             .to(pack.strip, { y: -70, duration: .28, ease: 'power2.out' }, 'rupture')
-            .to(pack.strip, { y: drop, duration: .67, ease: 'power2.in' }, 'rupture+=.28')
-            .addLabel('extract', 'rupture+=.38')
-            .call(() => audio.play('cards-extract'), null, 'extract')
-            .to(rig, { rotationX: 9, scale: 1, duration: .6, ease: 'sine.inOut' }, 'extract')
-            .to(deck, { y: -cardHeight * .5, duration: .68, ease: 'power2.inOut' }, 'extract')
-            .fromTo(cards, { y: index => 5 + index * 7, rotation: 0 },
-                { y: 0, rotation: index => (index - 2) * 1.6, duration: .75, stagger: .025, ease: 'back.out(1.6)' }, 'extract+=.08')
-            .addLabel('drop', 'extract+=.66')
-            // L'emballage est tiré vers le bas : il découvre le paquet de cartes et sort du cadre.
-            .to([front, back], { y: drop, rotation: -direction * 11, duration: .62, ease: 'power2.in' }, 'drop')
-            .call(() => audio.play('pack-drop'), null, 'drop+=.3')
-            .to(deck, { y: 0, scale: zoom(), duration: .6, ease: 'back.out(1.5)' }, 'drop+=.3')
-            .to(rig, { rotationX: 0, duration: .55, ease: 'power2.out' }, 'drop+=.3')
-            .to(cards, { rotation: 0, duration: .4, stagger: .02, ease: 'power2.out' }, 'drop+=.45')
-            .call(() => audio.play('card-place'), null, 'drop+=.72')
-            .set([front, back], { display: 'none' }, 'drop+=.68');
-        if (quick) tl.timeScale(2.4);
+            .to(pack.strip, { y: drop, duration: .67, ease: 'power2.in' }, 'rupture+=.28');
+
+        if (quick) {
+            tl.to([front, back], { y: drop, duration: .4, ease: 'power2.in' }, 'rupture+=.1').timeScale(2);
+            return;
+        }
+        sequences.summon(tl, summonFor(cards.map(card => info(card).key)), direction);
+        sequence = tl;
+        setPrimary('Passer la séquence');
+        say('');
     }
 
     function openReduced() {
         if (!flow.open()) return;
         rig.classList.add('is-torn');
-        audio.play('tear-final');
+        sfx('tear-final');
         gsap.set([front, back], { display: 'none' });
         gsap.set(deck, { y: 0, scale: zoom() });
         ready();
+    }
+
+    // Termine la mise en scène en cours : on arrive au même état final, en silence.
+    function fastForward() {
+        if (!sequence) return false;
+        const tl = sequence;
+        sequence = null;
+        silent = true;
+        audio.stopAll(.12);
+        tl.progress(1);
+        silent = false;
+        fx.clear();
+        return true;
     }
 
     /* ---------- Révélation ---------- */
 
     function ready() {
         if (!flow.ready()) return;
+        sequence = null;
+        gsap.set(cards, { opacity: 1 });
         root.classList.add('is-revealing');
         if (quick) { toSummary({ flip: true }); return; }
-        setPrimary('Retourner la carte');
-        say('Touchez le paquet pour retourner la première carte.');
+        setPrimary('Révéler la carte');
+        say('Touchez le paquet pour révéler la première carte.');
         primary?.focus({ preventScroll: true });
     }
 
-    function sheen(card, rank) {
+    function sweep(card, duration = .9) {
         const light = card.querySelector('.bo-sheen');
-        if (!light || reduced || rank < 2) return;
-        gsap.fromTo(light, { xPercent: -130, opacity: .9 }, { xPercent: 130, opacity: 0, duration: .9, ease: 'power2.inOut', delay: .15 });
+        if (!light || reduced || info(card).profile.rank < 2) return;
+        gsap.fromTo(light, { xPercent: -130, opacity: .9 }, { xPercent: 130, opacity: 0, duration, ease: 'power2.inOut', delay: .15 });
     }
 
-    function celebrate(card) {
+    // La face apparaît : couleurs de sa rareté, et sa légende sauf si un titre composé la remplace.
+    function reveal(card) {
         const { key, profile } = info(card);
+        showFace(card);
         card.classList.add('is-revealed');
         card.style.setProperty('--rarity', profile.color);
         stage.style.setProperty('--rarity', profile.color);
         stage.dataset.rarity = key;
-        audio.play(profile.sound);
-        if (!reduced && profile.effect) {
-            const rect = pointOf(card);
-            fx.emit(profile.effect, { x: rect.x, y: rect.y, count: profile.particles, color: profile.color, spreadX: rect.width * .75, spreadY: rect.height * .55 });
-        }
-        showCaption(card);
-        sheen(card, profile.rank);
+        if (reduced || !['alt', 'fullart', 'secret'].includes(sequenceFor(key))) showCaption(card);
     }
+
+    const sequences = window.worldsBoosterSequences.create({
+        gsap, root, stage, rig, deck, front, back, cards, vfx, fx, sfx, info, reveal, sweep, pointOf, zoom
+    });
 
     function stash() {
         if (!current) return;
         const card = current;
         current = null;
-        audio.play('card-slide', { pan: -.2 });
+        sfx('card-slide', { pan: -.2 });
         card.classList.add('is-stashed');
+        gsap.set(card.querySelectorAll('.bo-tilt, .bo-flip, .bo-face-front'), { clearProps: 'all' });
         move(card, tray, { duration: .5 });
     }
 
     function advance() {
         if (flow.phase !== 'reveal') return;
         // Un second appui termine l'animation en cours au lieu de l'empiler.
+        if (fastForward()) return;
         if (step?.isActive()) { step.progress(1); return; }
         const index = flow.reveal();
         if (index === null) { toSummary({}); return; }
 
+        sequences.reset();
         stash();
         showCaption(null);
         stage.removeAttribute('data-rarity');
         fx.clear();
-        const card = cards[index], { profile } = info(card);
+        const card = cards[index], { key, profile } = info(card);
         current = card;
         card.classList.add('is-current');
         updateProgress();
         const last = index === cards.length - 1;
+        const kind = sequenceFor(key);
 
         const finish = () => {
+            sequence = null;
             setPrimary(last ? 'Voir mon tirage' : 'Carte suivante');
             say(last ? 'Dernière carte.' : 'Touchez la carte pour continuer.');
         };
 
         if (reduced) {
-            showFace(card);
-            celebrate(card);
+            reveal(card);
+            sfx(profile.sound);
             finish();
             return;
         }
 
-        const tilted = card.querySelector('.bo-tilt'), flip = card.querySelector('.bo-flip');
-        stage.style.setProperty('--rarity', profile.color);
+        // Les cartes restantes reviennent dans le paquet. Une mise en scène précédente a pu les
+        // écarter, les masquer ou les assombrir : celle qui va être jouée doit être rétablie aussi.
+        gsap.to(cards.slice(index + 1), { x: 0, y: 0, scale: 1, rotation: 0, duration: .25 });
+        gsap.set(card, { x: 0, rotation: 0 });
+        gsap.to(cards.slice(index), { opacity: 1, filter: 'brightness(1)', duration: .25 });
         step = timeline({ onComplete: finish });
-        step.to(tilted, { y: -18, scale: 1.05, rotationX: 8, rotationZ: -1.2, duration: .17, ease: 'power2.out' });
-        if (profile.hold) {
-            // L'attente ne précède que les cartes réellement rares : elle n'annonce rien de faux.
-            step.to(stage, { '--dim': .75, '--glow': profile.glow, duration: profile.hold * .6 }, '<')
-                .to(tilted, { y: -26, scale: 1.09, duration: profile.hold, ease: 'sine.in' }, '>-.05');
+        sequences[kind](step, card);
+        if (['alt', 'fullart', 'secret'].includes(kind)) {
+            sequence = step;
+            setPrimary('Passer la séquence');
+            say('');
         }
-        step.call(() => audio.play('card-flip'))
-            .to(flip, { rotationY: 90, duration: .17, ease: 'power2.in' })
-            .call(() => { showFace(card); celebrate(card); })
-            .set(flip, { rotationY: -90 })
-            .to(flip, { rotationY: 0, duration: .46, ease: 'back.out(1.5)' })
-            .to(tilted, { y: 0, scale: 1, rotationX: 0, rotationZ: 0, duration: .5, ease: 'power3.out' }, '<')
-            .to(stage, { '--dim': profile.rank >= 6 ? .45 : 0, '--glow': profile.glow, duration: .5 }, '<');
     }
 
     /* ---------- Récapitulatif ---------- */
@@ -437,6 +455,9 @@ document.addEventListener('DOMContentLoaded', () => {
     function toSummary({ flip = false, instant = false }) {
         if (!flow.finish()) return;
         killTimelines();
+        sequence = null;
+        sequences.reset();
+        gsap.set(cards.flatMap(card => [...card.querySelectorAll('.bo-face-front')]), { clearProps: 'all' });
         quiet.pause();
         tearLoop?.stop(.05);
         tearLoop = null;
@@ -491,6 +512,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Passer : tout est affiché immédiatement, sans son de révélation.
     function skip() {
         if (flow.phase === 'summary') return;
+        sequence = null;
         audio.stopAll(.05);
         toSummary({ instant: true });
     }
@@ -511,7 +533,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     cards.forEach(card => {
         card.addEventListener('pointermove', event => {
-            if (card.classList.contains('is-revealed') && !card.classList.contains('is-stashed') && !step?.isActive()) followLight(card, event);
+            if (card.classList.contains('is-revealed') && !card.classList.contains('is-stashed') && !step?.isActive() && !card.classList.contains('is-current')) followLight(card, event);
+            else if (card === current && !step?.isActive()) followLight(card, event, 18);
         });
         card.addEventListener('pointerleave', () => { if (card.classList.contains('is-revealed')) releaseLight(card); });
         card.addEventListener('click', () => {
@@ -547,6 +570,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     primary.addEventListener('click', () => {
         audio.unlock();
+        if (fastForward()) return;
         if (flow.phase === 'sealed' || flow.phase === 'opening') open();
         else advance();
     });
@@ -578,6 +602,7 @@ document.addEventListener('DOMContentLoaded', () => {
         audio.dispose();
         fx.clear();
         if (event.persisted) return;
+        vfx.dispose();
         listeners.abort();
         killTimelines();
         quiet.kill();

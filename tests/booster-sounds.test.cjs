@@ -16,6 +16,15 @@ test('raretés : les huit raretés du serveur sont reconnues, la variante prime,
     assert.equal(logic.rarityKey('inconnue', ''), 'COMMON');
 });
 
+test('mise en scène : l’invocation suit la meilleure carte présente, sans faux indice', () => {
+    assert.deepEqual(['COMMON', 'ULTRA_RARE', 'ALTERNATE_ART', 'FULL_ART', 'SECRET'].map(logic.sequenceFor),
+        ['standard', 'intermediate', 'alt', 'fullart', 'secret']);
+    assert.equal(logic.summonFor(['COMMON', 'COMMON']).tier, 'standard');
+    assert.equal(logic.summonFor(['COMMON', 'ALTERNATE_ART', 'RARE']).tier, 'alt');
+    assert.equal(logic.summonFor(['ALTERNATE_ART', 'FULL_ART']).tier, 'fullart');
+    assert.deepEqual(logic.summonFor(['SECRET', 'FULL_ART']).colors, logic.SUMMONS.secret);
+});
+
 test('déchirure : résiste, cède, suit le geste, ne se recolle jamais', () => {
     assert.deepEqual(logic.tearStep(0, 0, .04).progress, 0);
     assert.ok(logic.tearStep(0, 0, .04).tension > 0);

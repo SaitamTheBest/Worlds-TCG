@@ -214,6 +214,10 @@ await HandCostChecks.RunAsync(Check);
 await CardImageChecks.RunAsync(Check);
 CardPreviewChecks.Run(Check);
 BoosterDropChecks.Run(Check);
+// Sans base ni services : le refus doit précéder tout accès aux données.
+Check(await new web_tcg.Controllers.BoosterController(null!, null!, null!, null!)
+        .Preview(new CardImageChecks.ImageEnvironment { EnvironmentName = "Production" }) is Microsoft.AspNetCore.Mvc.NotFoundResult,
+    "boosters : la prévisualisation des animations n'existe pas hors développement");
 var releaseNow = new DateTime(2026, 10, 5, 12, 0, 0, DateTimeKind.Utc);
 var releaseSets = new[]
 {

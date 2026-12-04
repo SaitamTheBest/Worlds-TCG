@@ -84,6 +84,7 @@ Les extensions non encore publiées sont exclues des boosters disponibles et des
 - **SignalR** pour les parties, notifications, messages et soldes en temps réel.
 - JavaScript, CSS, **Tailwind CSS**, **GSAP** et **Lucide** pour l’interface.
 - **Web Audio API** et fichiers WAV dans `web-tcg/wwwroot/sons/` pour les boosters.
+- Aperçu des animations d'ouverture, en développement uniquement : `/Booster/Preview?scenario=classic` (aussi `rare`, `alt`, `fullart`, `secret`, `mix` ; `&reduced=1` pour le mouvement réduit). Aucun tirage, débit ni ajout à la collection.
 - **Docker Compose** pour les environnements locaux et de production.
 - **Caddy** pour le HTTPS en production, Mailpit pour les mails locaux et relais SMTP pour la production.
 

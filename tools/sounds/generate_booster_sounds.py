@@ -343,6 +343,166 @@ def reveals():
     write("summary", reverb(x, 1.0, 0.3, stereo=True), -12, fade_out=0.3, lowpass=10000)
 
 
+# ---------- Invocation et révélations d'exception ----------
+# Les durées suivent les timelines de booster-sequences.js : une montée s'arrête avant son impact.
+
+def glide(sec, f0, f1, envelope, partials=((1, 1.0), (2.01, 0.35), (3.02, 0.14)), vibrato=0.0):
+    """Voix tenue dont la hauteur monte ou descend : la résonance d'une énergie."""
+    t = np.arange(n(sec)) / SR
+    freq = np.geomspace(f0, f1, len(t)) * (1 + vibrato * np.sin(2 * np.pi * 5.5 * t))
+    phase = 2 * np.pi * np.cumsum(freq) / SR
+    out = sum(g * np.sin(r * phase + rng.uniform(0, 6.28)) for r, g in partials)
+    return out / sum(g for _, g in partials) * curve(sec, envelope)
+
+
+def pulse_train(sec, start_rate, end_rate, envelope):
+    """Battements graves de plus en plus rapprochés."""
+    out = silence(sec)
+    t = 0.0
+    while t < sec:
+        k = t / sec
+        beat = modes(0.2, 58 + 34 * k, [(1, 1, 0.07), (2, 0.35, 0.035), (4.1, 0.4, 0.03), (6.3, 0.2, 0.018)])
+        put(out, beat, t, float(np.interp(k, [p[0] for p in envelope], [p[1] for p in envelope])))
+        t += 1.0 / (start_rate + (end_rate - start_rate) * k)
+    return out
+
+
+def boom(sec, f_from=95, f_to=38, decay=0.45):
+    t = np.arange(n(sec)) / SR
+    freq = f_to + (f_from - f_to) * np.exp(-t / 0.09)
+    out = np.sin(2 * np.pi * np.cumsum(freq) / SR) * np.exp(-t / decay)
+    out[: n(0.004)] *= np.linspace(0, 1, n(0.004))
+    return np.tanh(out * 1.6)
+
+
+def sparkle(sec, count, notes, start=0.0, end=1.0, gain=(0.04, 0.12), decay=0.11):
+    out = silence(sec)
+    for _ in range(count):
+        f = rng.choice(notes) * (2 if rng.random() < 0.35 else 1)
+        put(out, chime(f, 0.4, decay, 0.35), rng.uniform(start, end) * sec, rng.uniform(*gain))
+    return out
+
+
+def thud(sec=0.5, base=196.0):
+    """Corps médium d'un impact : audible sur un téléphone, là où le grave disparaît."""
+    return modes(sec, base, [(1, 1.0, 0.13), (1.5, 0.75, 0.1), (2.67, 0.45, 0.06), (4.1, 0.2, 0.03)])
+
+
+def shatter_glass(sec, pieces=70):
+    """Cristal qui éclate : claquements aigus puis éclats qui retombent."""
+    out = silence(sec)
+    put(out, grain(3100, 0.009), 0.004, 6.0)
+    put(out, grain(6400, 0.005), 0.009, 4.0)
+    for _ in range(pieces):
+        at = rng.exponential(0.13)
+        if at < sec - 0.2:
+            f = np.exp(rng.uniform(np.log(1900), np.log(7600)))
+            put(out, modes(0.18, f, [(1, 1, rng.uniform(0.012, 0.06)), (1.41, 0.4, 0.015)]), at, rng.uniform(0.08, 0.5) * np.exp(-at / 0.4))
+    return out
+
+
+def summons():
+    x = silence(1.0)
+    put(x, boom(0.8, 120, 46, 0.25), 0.02, 0.4)
+    put(x, thud(0.5, 147), 0.02, 0.35)
+    put(x, whoosh(0.9, 260, 3200, [(0, 0), (0.25, 1), (1, 0)], 0.45), 0, 0.2)
+    put(x, sparkle(0.9, 12, [D5, A5, E6]), 0.08, 1.0)
+    write("summon-open", reverb(x, 0.9, 0.28, stereo=True), -8, fade_out=0.2)
+
+    d = 1.2  # s'arrête sur l'inspiration, avant l'impact
+    x = silence(d)
+    put(x, whoosh(d, 160, 4200, [(0, 0), (0.55, 0.35), (0.97, 1), (1, 0)], 0.35), 0, 0.16)
+    put(x, glide(d, D3, D4, [(0, 0), (0.5, 0.4), (0.97, 1), (1, 0)]), 0, 0.5)
+    put(x, glide(d, A3, A4 * 1.5, [(0, 0), (0.6, 0.25), (0.97, 0.7), (1, 0)], vibrato=0.006), 0, 0.3)
+    put(x, pulse_train(d, 3.5, 11, [(0, 0.3), (1, 1)]), 0, 0.45)
+    put(x, sparkle(d, 18, [D6, E6, A5], 0.3, 0.95), 0, 1.0)
+    write("summon-riser", x, -9, fade_out=0.03)
+
+    x = silence(1.8)
+    put(x, boom(1.4, 140, 36, 0.4), 0, 0.65)
+    put(x, thud(0.6, 196), 0.002, 0.7)
+    put(x, knock(110), 0, 0.8)
+    put(x, crackle(0.25, 900, [(0, 1), (1, 0)], 900, 6000), 0, 0.25)
+    put(x, whoosh(1.1, 3800, 300, [(0, 1), (0.3, 0.45), (1, 0)], 0.5), 0.01, 0.14)
+    for i, f in enumerate((D4, A4, D5)):
+        put(x, chime(f, 1.7, 0.7, 0.55), 0.03 + i * 0.02, 0.26)
+    write("summon-impact", reverb(x, 1.6, 0.35, stereo=True), -5, fade_out=0.35)
+
+    x = silence(1.1)
+    for i, f in enumerate((D5, E6 / 2, A5, B5, D6)):
+        put(x, chime(f, 0.6, 0.18, 0.4), 0.08 + i * 0.075, 0.24)
+        put(x, friction(0.12, [(0, 0), (0.5, 1), (1, 0)], 1500, 6500, 0.4), 0.05 + i * 0.075, 0.35)
+    write("summon-form", reverb(x, 0.7, 0.25, stereo=True), -12, fade_out=0.2)
+
+    d = 0.95
+    x = silence(d)
+    put(x, glide(d, A3, A4, [(0, 0), (0.85, 1), (1, 0)], vibrato=0.008), 0, 0.4)
+    put(x, whoosh(d, 400, 2600, [(0, 0), (0.85, 1), (1, 0)], 0.35), 0, 0.12)
+    put(x, sparkle(d, 8, [A5, E6], 0.2, 0.9), 0, 1.0)
+    write("charge-short", reverb(x, 0.4, 0.2), -14)
+
+    # ALT : coffre qui se charge — battements, bois qui travaille, quinte qui monte.
+    d = 2.45
+    x = silence(d)
+    put(x, pulse_train(d, 1.6, 12, [(0, 0.25), (0.7, 0.7), (1, 1)]), 0, 0.6)
+    put(x, glide(d, D3 / 2, D3, [(0, 0), (0.4, 0.5), (0.96, 1), (1, 0)]), 0, 0.5)
+    put(x, glide(d, D4, A4, [(0, 0), (0.5, 0.25), (0.96, 0.9), (1, 0)], vibrato=0.009), 0, 0.3)
+    put(x, whoosh(d, 200, 3000, [(0, 0), (0.6, 0.2), (0.96, 1), (1, 0)], 0.3), 0, 0.12)
+    put(x, sparkle(d, 30, [A5, E6, B5, F6s], 0.35, 0.96), 0, 1.0)
+    creak = crackle(d, 55, [(0, 0), (0.35, 0.3), (0.95, 1), (1, 0)], 500, 2200)
+    put(x, creak, 0, 0.18)
+    write("alt-charge", reverb(x, 0.35, 0.18, stereo=True), -9, fade_out=0.06)
+
+    x = silence(1.8)
+    put(x, boom(1.5, 160, 38, 0.5), 0, 0.6)
+    put(x, thud(0.7, 220), 0.002, 0.75)
+    put(x, grain(1700, 0.01), 0.002, 5.0)
+    put(x, knock(92), 0, 0.9)
+    put(x, whoosh(0.9, 5200, 500, [(0, 1), (0.25, 0.5), (1, 0)], 0.45), 0.005, 0.16)
+    put(x, sparkle(1.6, 26, [E6, F6s, A6], 0.0, 0.5, (0.05, 0.14)), 0.02, 1.0)
+    write("alt-impact", reverb(x, 1.5, 0.35, stereo=True), -4, fade_out=0.35)
+
+    # Signature ALT : le motif ré-la-mi, puis sa résolution sur la dixième.
+    x = silence(2.6)
+    for at, f, g in ((0.0, D5, 0.42), (0.16, A5, 0.4), (0.32, E6, 0.38), (0.62, F6s, 0.34)):
+        put(x, chime(f, 2.0, 0.75, 0.7), at, g)
+    put(x, swell((D3, A3, D4, F5s / 2), 2.4, [(0, 0), (0.2, 1), (0.7, 0.6), (1, 0)]), 0.1, 0.32)
+    write("alt-signature", reverb(x, 1.8, 0.45, stereo=True), -9, fade_out=0.6, lowpass=11000)
+
+    # FULL ART : cristal — verres frottés en intervalles clairs qui s'empilent.
+    d = 2.4
+    x = silence(d + 0.1)
+    for i, f in enumerate((D5, F5s, A5, E6, B5 * 1.5)):
+        start = i * 0.32
+        put(x, glide(d - start, f * 0.985, f, [(0, 0), (0.6, 0.7), (0.95, 1), (1, 0)],
+                     partials=((1, 1.0), (2.76, 0.16), (5.4, 0.05)), vibrato=0.004), start, 0.17)
+    put(x, whoosh(d, 900, 6000, [(0, 0), (0.7, 0.4), (0.95, 1), (1, 0)], 0.3), 0, 0.07)
+    put(x, glide(d, D3 / 2, A3 / 2, [(0, 0), (0.7, 0.8), (0.96, 1), (1, 0)]), 0, 0.35)
+    put(x, sparkle(d, 42, [D6, F6s, A6, E6], 0.1, 0.95, (0.03, 0.1), 0.07), 0, 1.0)
+    write("fa-charge", reverb(x, 0.5, 0.3, stereo=True), -10, fade_out=0.08)
+
+    x = silence(0.55)
+    put(x, grain(2700, 0.006), 0.003, 5.0)
+    put(x, crackle(0.12, 700, [(0, 1), (1, 0)], 2500, 9000), 0.006, 0.6)
+    put(x, modes(0.4, 1480, [(1, 1, 0.09), (1.53, 0.5, 0.05), (2.7, 0.25, 0.03)]), 0.005, 0.5)
+    put(x, knock(130), 0.004, 0.35)
+    write("fa-crack", reverb(x, 0.45, 0.22), -9)
+
+    x = silence(1.6)
+    put(x, shatter_glass(1.4), 0, 1.0)
+    put(x, boom(1.2, 150, 40, 0.38), 0, 0.85)
+    put(x, whoosh(0.8, 7000, 700, [(0, 1), (0.3, 0.4), (1, 0)], 0.45), 0, 0.12)
+    write("fa-shatter", reverb(x, 1.2, 0.3, stereo=True), -4, fade_out=0.3)
+
+    # Floraison : l'illustration se libère, accord large qui s'ouvre puis tient.
+    x = silence(3.4)
+    put(x, swell((D3 / 2, D3, A3, D4, F5s / 2, E6 / 4), 3.2, [(0, 0), (0.14, 1), (0.55, 0.75), (1, 0)]), 0, 0.5)
+    for i, f in enumerate((D4, A4, D5, F5s, A5, E6, F6s, A6)):
+        put(x, chime(f, 2.4, 0.95, 0.5), 0.05 + i * 0.085, 0.24 - i * 0.012)
+    put(x, sparkle(3.0, 34, [D6, E6, F6s, A6], 0.1, 0.7, (0.02, 0.07)), 0.2, 1.0)
+    write("fa-bloom", reverb(x, 2.0, 0.5, stereo=True), -7, fade_out=0.8, lowpass=11500)
+
+
 # ---------- Ambiance (désactivée par défaut) ----------
 
 def ambience():
@@ -370,5 +530,6 @@ if __name__ == "__main__":
     cards()
     reveals()
     ambience()
+    summons()
     files = sorted(OUT.glob("*.wav"))
     print(f"{len(files)} fichiers, {sum(f.stat().st_size for f in files) / 1e6:.2f} Mo dans {OUT}")
