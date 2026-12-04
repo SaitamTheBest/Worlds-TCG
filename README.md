@@ -18,6 +18,7 @@ Site : [worlds-tcg.com](https://worlds-tcg.com).
 | Amis | Recherche de joueurs, invitations, messagerie, échanges de cartes et de monnaie marché. |
 | Duels entre amis | Invitation notifiée, écran d’attente, choix des decks et lancement automatique de la partie. |
 | Profil | Avatar, progression et vitrine de cartes. |
+| Annonces | Nouvelles, boosters, fonctionnalités, feuilles de route et releases GitHub sur l’accueil ; gestion dans **Admin → Annonces**, avec épinglage et brouillons. |
 | Administration | Gestion des cartes, extensions, régions, pays, partis politiques et capacités. |
 
 Les notifications signalent notamment les événements du marché, les invitations, les messages, les propositions d’échange et les duels. Les informations de partie sont actualisées avec SignalR.

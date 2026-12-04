@@ -82,6 +82,8 @@ public static class HomeChecks
         Check(model.RegisteredPlayers == before.RegisteredPlayers + 2 && model.BoosterOpenings == before.BoosterOpenings + 1,
             "Home : joueurs et ouvertures réels, compte IA exclu");
         Check(model.UserDecks.Count == 0, "Home : aucun deck inventé");
+        Check(model.ShowcaseCards.Select(c => c.Id).Order().SequenceEqual(new[] { normal.Id, variant.Id }.Order()),
+            "Home : vitrine limitée aux cartes possédées et disponibles");
         var empty = await Read(bot);
         Check(empty.UserUniqueCards == 0 && empty.UserTotalCards == 0 && empty.CollectionProgress == 0,
             "Home : collection vide à zéro sans division invalide");

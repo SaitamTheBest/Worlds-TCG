@@ -115,6 +115,12 @@ public sealed class PreviewController : Controller
     {
         AvailableCards = 120, BaseCards = 90, Variants = 30, RegisteredPlayers = 12, BoosterOpenings = 45,
         UserUniqueCards = 15, UserTotalCards = 48, CollectionProgress = 12.5,
+        ShowcaseCards = Enumerable.Range(1, 6).Select(Preview.Card).ToList(),
+        LatestBooster = new("Extension de démonstration", "/worlds-tcg-logo.png", 100, DateTime.UtcNow.AddDays(-3)),
+        Announcements = new web_tcg.Data.Entities.Announcement[] {
+            new() { Id = 1, Type = web_tcg.Data.Entities.AnnouncementType.Booster, Title = "Annonce épinglée de démonstration", Body = "Un nouveau booster est disponible.", LinkUrl = "/Booster", IsPinned = true, PublishedAt = DateTime.UtcNow },
+            new() { Id = 2, Type = web_tcg.Data.Entities.AnnouncementType.Roadmap, Title = "Feuille de route", Body = "[x] Marché\n[~] Tournois\n[ ] Classement", PublishedAt = DateTime.UtcNow.AddDays(-2) },
+            new() { Id = 3, Type = web_tcg.Data.Entities.AnnouncementType.Feature, Title = "<b>Texte non interprété</b>", Body = "Première ligne.\nSeconde ligne.", PublishedAt = DateTime.UtcNow.AddDays(-5) } },
         UserDecks = new[] { new HomeDeckOption { Id = Preview.DeckId, Name = "Deck de démonstration" } }
     };
     private static DeckSummaryDto Summary => new() { Id = Preview.DeckId, Name = "Deck de démonstration", LeaderName = "Président", LeaderCardId = 1, TotalCards = 3 };

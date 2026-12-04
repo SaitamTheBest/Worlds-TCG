@@ -1,0 +1,22 @@
+/* Navigation et pied de page de toute l'application. */
+@import url('https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@900&display=swap');
+
+.tcg-topbar { position:sticky; top:0; z-index:100; background:#0b0a07; border-bottom:1px solid #f6f2e71a; }
+.sidebar { background:#0b0a07; border-right-color:#f6f2e71a; box-shadow:none; }
+.sidebar::after,.worlds-footer::before { display:none; }
+.worlds-footer { background:#050503; }
+.worlds-footer::after { content:"WORLDS TCG"; display:block; overflow:hidden; color:#f4c430; font:900 clamp(3rem,13.5vw,12rem)/.8 'Big Shoulders Display','Arial Narrow',sans-serif; text-align:center; white-space:nowrap; }
+
+/* Sur téléphone, la barre latérale devient une barre d'onglets en bas : la page récupère toute la largeur.
+   Le plateau de jeu et l'ouverture de booster occupent tout l'écran et gardent la barre latérale. */
+@media(max-width:640px) {
+    body:not(:has(#gamePage,.booster-opening)) {
+        .main-with-sidebar { margin-left:0; padding-bottom:66px; }
+        .sidebar { inset:auto 0 0 0; width:100%; height:66px; flex-direction:row; padding:4px 6px; border-right:0; border-top:1px solid #f6f2e71a; overflow-x:auto; scrollbar-width:none; }
+        .sidebar-brand,.sidebar-divider { display:none; }
+        .sidebar-nav { display:flex; flex-direction:row; flex:0 0 auto; width:auto; margin:0; overflow:visible; }
+        .sidebar-footer { flex:0 0 auto; width:auto; margin:0; padding:0; border:0; }
+        .sidebar-nav-item { flex:0 0 62px; width:62px; min-height:56px; margin:0; }
+        .sidebar-nav-item.active::before { display:none; }
+    }
+}

@@ -11,6 +11,7 @@ namespace web_tcg.Data
             : base(options)
         {
         }
+        public DbSet<Announcement> Announcements { get; set; }
         public DbSet<CardSet> CardSets { get; set; }
         public DbSet<Friendship> Friendships { get; set; }
         public DbSet<FriendDuelInvitation> FriendDuelInvitations { get; set; }

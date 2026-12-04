@@ -1,0 +1,93 @@
+@using System.Globalization
+@using web_tcg.Data.Entities
+@model IReadOnlyList<web_tcg.Data.Entities.Announcement>
+@inject web_tcg.Services.LatestReleaseService Releases
+
+@{
+    var fr = CultureInfo.GetCultureInfo("fr-FR");
+    var releases = await Releases.GetRecentAsync(Context.RequestAborted);
+
+    // Les releases GitHub rejoignent les annonces saisies dans l'administration.
+    var items = Model
+        .Select(a => (Anchor: $"annonce-{a.Id}", a.Type, a.Title, a.Body, Link: a.LinkUrl, Date: a.PublishedAt, Pinned: a.IsPinned))
+        .Concat(releases.Take(3).Select(r => (Anchor: $"release-{r.Version}", Type: AnnouncementType.Release,
+            Title: $"Version {r.Version}", Body: (string?)null, Link: (string?)r.Url, Date: r.PublishedAt.UtcDateTime, Pinned: false)))
+        .OrderByDescending(x => x.Pinned)
+        .ThenByDescending(x => x.Date)
+        .ToList();
+
+    string Label(AnnouncementType type) => type switch
+    {
+        AnnouncementType.News => "Nouvelle",
+        AnnouncementType.Booster => "Booster",
+        AnnouncementType.Feature => "Fonctionnalité",
+        AnnouncementType.Roadmap => "Feuille de route",
+        _ => "Release"
+    };
+    var types = items.Select(x => x.Type).Distinct().OrderBy(x => x).ToList();
+}
+
+<section class="h-news" id="annonces" aria-labelledby="homeNewsTitle">
+    <header class="h-news-head">
+        <h2 id="homeNewsTitle">Annonces</h2>
+
+        @if (items.Count > 0)
+        {
+            @* Filtre sans JavaScript : home.css masque les articles via :has(). *@
+            <fieldset class="h-filters">
+                <legend class="h-sr">Filtrer les annonces</legend>
+                <label><input type="radio" name="annonceType" value="all" checked /><span>Tout</span></label>
+                @foreach (var type in types)
+                {
+                    <label><input type="radio" name="annonceType" value="@type" /><span>@Label(type)</span></label>
+                }
+            </fieldset>
+        }
+    </header>
+
+    <div class="h-feed">
+        @if (items.Count == 0)
+        {
+            <p>Aucune annonce pour le moment. Les prochaines nouveautés apparaîtront ici.</p>
+        }
+        @foreach (var item in items)
+        {
+            <article id="@item.Anchor" data-type="@item.Type">
+                <p class="h-meta">
+                    <time datetime="@item.Date.ToString("yyyy-MM-dd")">@item.Date.ToString("d MMMM yyyy", fr)</time>
+                    <span>@Label(item.Type)</span>
+                    @if (item.Pinned)
+                    {
+                        <span class="h-meta-pin">Épinglée</span>
+                    }
+                </p>
+                <div class="h-entry">
+                    <h3>@item.Title</h3>
+                    @if (item.Type == AnnouncementType.Roadmap)
+                    {
+                        <ol class="h-roadmap">
+                            @foreach (var step in Announcement.RoadmapSteps(item.Body))
+                            {
+                                <li data-state="@step.State">
+                                    <span>@step.Text</span>
+                                    <small>@(step.State == RoadmapState.Done ? "Terminé" : step.State == RoadmapState.InProgress ? "En cours" : "Prévu")</small>
+                                </li>
+                            }
+                        </ol>
+                    }
+                    else if (!string.IsNullOrWhiteSpace(item.Body))
+                    {
+                        <p class="h-text">@item.Body</p>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(item.Link))
+                    {
+                        var external = item.Link.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
+                        <a class="h-link" href="@item.Link" target="@(external ? "_blank" : null)" rel="@(external ? "noopener noreferrer" : null)">
+                            @(item.Type == AnnouncementType.Release ? "Notes de version sur GitHub" : "En savoir plus")
+                        </a>
+                    }
+                </div>
+            </article>
+        }
+    </div>
+</section>

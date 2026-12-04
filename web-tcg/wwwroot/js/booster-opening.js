@@ -1,939 +1,594 @@
-﻿document.addEventListener("DOMContentLoaded", () => {
-    if (typeof gsap === "undefined") {
-        console.error("GSAP n'est pas chargé.");
-        return;
-    }
+﻿/* Mise en scène de l'ouverture. Les cartes sont déjà tirées et attribuées par le serveur :
+   aucune animation, aucun saut d'animation n'appelle le serveur. */
+document.addEventListener('DOMContentLoaded', () => {
+    'use strict';
+    const root = document.querySelector('.booster-opening');
+    const gsap = window.gsap;
+    if (!root) return;
 
-    /* ============================================================
-       DOM
-       ============================================================ */
-
-    const root = document.querySelector(".booster-opening");
-    const stage = document.querySelector(".booster-opening-stage");
-    const slots = [...document.querySelectorAll(".booster-card-slot")];
-    const summary = document.getElementById("booster-summary");
-    const summaryCount = document.getElementById("summary-count");
-    const progress = document.getElementById("revealed-count");
-    const instruction = document.getElementById("booster-instruction-text");
-    const skipButton = document.getElementById("skip-opening");
-    const actions = document.getElementById("booster-actions");
-    const soundButton = document.getElementById("booster-sound-toggle");
-
-    const pack = document.getElementById("booster-pack");
-    const packWrap = document.querySelector(".booster-pack-wrap");
-    const packGlow = document.querySelector(".booster-pack-glow");
-    const packBody = document.querySelector(".booster-pack-body");
-    const packTop = document.querySelector(".booster-pack-top");
-    const packHint = document.querySelector(".booster-pack-hint");
-
-    const fxLayer = document.querySelector(".booster-fx");
-    const particleContainer = document.querySelector(".booster-particles");
-    const flash = document.querySelector(".booster-rarity-flash");
-    const glow = document.querySelector(".booster-final-glow");
-    const rays = document.querySelector(".booster-rarity-rays");
-    const rings = [...document.querySelectorAll(".booster-rarity-ring")];
-    const rarityName = document.querySelector(".booster-rarity-name");
-    const rarityPretitle = document.querySelector(".booster-rarity-pretitle");
-    const lastWarning = document.querySelector(".booster-last-warning");
-    const mysteryCard = document.getElementById("booster-mystery-card");
-
-    if (!root || !stage || !pack || !summary || !slots.length) {
-        console.error("Impossible d'initialiser l'ouverture du booster.");
-        return;
-    }
-
-    const total = slots.length;
-
-    /* ============================================================
-       ÉTAT
-       ============================================================ */
-
-    // idle -> intro -> collect -> done
-    let phase = "idle";
-    let currentIndex = 0;
-    let busy = false;
-    let awaitingLast = false;
-    let stars = [];
-    let introTl = null;
-    let revealTl = null;
-    let fxTl = null;
-    let idleTweens = [];
-    const starTweens = [];
-    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
-    const packArtwork = pack.querySelector(".booster-pack-artwork");
-    packArtwork?.addEventListener("error", () => pack.classList.remove("has-artwork"));
-    if (packArtwork?.complete && !packArtwork.naturalWidth) pack.classList.remove("has-artwork");
-
-    /* ============================================================
-       EXPIRATION
-       ============================================================ */
+    const one = selector => root.querySelector(selector);
 
     function redirectIfOpeningExpired() {
-        const openedAt = Date.parse(root.dataset.openedAt || "");
-        const seconds = Number(root.dataset.expiresAfterSeconds || "60");
-        const expiredUrl = root.dataset.expiredUrl || "/Booster";
-
+        const openedAt = Date.parse(root.dataset.openedAt || '');
+        const seconds = Number(root.dataset.expiresAfterSeconds || '60');
         if (!Number.isFinite(openedAt) || !Number.isFinite(seconds)) return false;
         if (Date.now() < openedAt + seconds * 1000) return false;
-
-        window.location.replace(expiredUrl);
+        window.location.replace(root.dataset.expiredUrl || '/Booster');
         return true;
     }
 
     if (redirectIfOpeningExpired()) return;
-    window.addEventListener("pageshow", redirectIfOpeningExpired);
-    document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible") redirectIfOpeningExpired();
-    });
+    window.addEventListener('pageshow', redirectIfOpeningExpired);
 
-    /* ============================================================
-       SONS
-       ============================================================ */
+    const stage = one('.bo-stage'), rig = one('.bo-rig'), deck = one('.bo-deck');
+    const front = one('.bo-pack-front'), back = one('.bo-pack-back');
+    const tray = one('.bo-tray'), summary = one('.bo-summary'), grid = one('.bo-grid');
+    const hint = one('.bo-hint'), caption = one('.bo-caption'), progressLabel = one('#revealed-count');
+    const primary = one('#bo-primary'), skipButton = one('#skip-opening'), actions = one('.bo-actions');
+    const quickToggle = one('#bo-quick'), detail = one('.bo-detail');
+    const cards = [...root.querySelectorAll('.bo-card')];
 
-    const sounds = window.worldsBoosterSounds?.create(root.dataset.soundBaseUrl || "/sons/");
-    const revealedSounds = new Set();
-
-    function updateSoundButton() {
-        if (!soundButton) return;
-        soundButton.textContent = sounds?.muted ? "Son désactivé" : "Son activé";
-        soundButton.setAttribute("aria-pressed", String(!sounds?.muted));
-        soundButton.setAttribute("aria-label", sounds?.muted ? "Activer les sons" : "Couper les sons");
+    // Sans GSAP : le tirage est montré tel quel, rien n'est perdu.
+    if (!gsap || !window.worldsBooster || !cards.length) {
+        root.classList.add('is-static');
+        return;
     }
 
-    updateSoundButton();
-    soundButton?.addEventListener("click", () => {
-        sounds?.setMuted(!sounds.muted);
-        updateSoundButton();
-    });
-    window.addEventListener("pagehide", () => sounds?.dispose());
-    document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "hidden") sounds?.stop();
-    });
+    const { RARITIES, rarityKey, tearStep, createFlow } = window.worldsBooster;
+    const packKit = window.worldsBoosterPack;
+    const audio = window.worldsBoosterAudio.create({ baseUrl: root.dataset.soundBaseUrl });
+    const fx = window.worldsBoosterFx.create(one('.bo-fx'));
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
+    const flow = createFlow(cards.length);
+    const running = new Set();
+    let pack = null, drag = null, tearLoop = null, current = null, step = null, lift = { v: 0 };
 
-    function playRevealSound(slot) {
-        if (phase === "done" || revealedSounds.has(slot)) return;
-        revealedSounds.add(slot);
-        sounds?.reveal(getAnimationRarity(slot));
-    }
+    audio.bindControls(one('.bo-sound'));
+    audio.preload();
 
-    /* ============================================================
-       RARETÉS
-       ============================================================ */
-
-    const rarityConfig = {
-        C: { label: "COMMUNE", colors: ["#c4c9d4", "#ffffff"], twinkle: .25, power: .45, particles: 6, shake: 0, flash: .15 },
-        R: { label: "RARE", colors: ["#49c5ff", "#dff7ff"], twinkle: .45, power: .7, particles: 12, shake: 0, flash: .22 },
-        LEADER: { label: "LEADER", colors: ["#f4c430", "#fff1a6", "#ffffff"], twinkle: .6, power: .85, particles: 18, shake: 2, flash: .3 },
-        SR: { label: "SUPER RARE", colors: ["#845dff", "#d18cff", "#ffffff"], twinkle: .75, power: .95, particles: 24, shake: 3, flash: .35 },
-        UR: { label: "ULTRA RARE", colors: ["#ffcc38", "#fff0a0", "#ff8128"], twinkle: .9, power: 1.15, particles: 36, shake: 5, flash: .5 },
-        ALT: { label: "ALT ART", colors: ["#17e9ff", "#c05dff", "#ff5d9d", "#ffffff"], twinkle: 1, power: 1.3, particles: 46, shake: 6, flash: .6 },
-        FULL_ART: { label: "FULL ART", colors: ["#ff4f91", "#ffdf4f", "#55eaff", "#a55cff", "#ffffff"], twinkle: 1, power: 1.5, particles: 60, shake: 8, flash: .75 },
-        SECRET: { label: "SECRET · GOLD", colors: ["#fff2b0", "#f4c430", "#dba629", "#ffffff"], twinkle: 1, power: 1.7, particles: 80, shake: 9, flash: .85 }
-    };
-
-    function normalizeRarity(value) {
-        const r = String(value || "").toUpperCase().replace(/[_\- ]/g, "");
-        if (r === "SECRET" || r === "GOLD") return "SECRET";
-        if (r === "UR" || r === "ULTRARARE") return "UR";
-        if (r === "SR" || r === "SUPERRARE") return "SR";
-        if (r === "R" || r === "RARE") return "R";
-        if (r === "L" || r === "LEADER") return "LEADER";
-        return "C";
-    }
-
-    function normalizeArtType(value) {
-        const a = String(value || "").toUpperCase().replace(/[_\- ]/g, "");
-        if (a === "FULLART") return "FULL_ART";
-        if (a === "ALTERNATEART" || a === "ALTART" || a === "ALT") return "ALT";
-        return "NORMAL";
-    }
-
-    function getAnimationRarity(slot) {
-        const art = normalizeArtType(slot?.dataset?.artType);
-        if (art === "FULL_ART") return "FULL_ART";
-        if (art === "ALT") return "ALT";
-        return normalizeRarity(slot?.dataset?.rarity);
-    }
-
-    /* ============================================================
-       HELPERS
-       ============================================================ */
-
-    const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
-
-    function getVisual(slot) {
-        return slot?.querySelector(".booster-card-visual");
-    }
-
-    function getBaseCardSize(slot) {
-        const visual = getVisual(slot);
-        const card = slot?.querySelector(".tcg-card");
-        const width = card?.offsetWidth || visual?.offsetWidth || 260;
-        const height = card?.offsetHeight || visual?.offsetHeight || Math.round(width * 1.4);
-        return { width, height };
-    }
-
-    function setInstruction(text) {
-        if (instruction) instruction.textContent = text;
-    }
-
-    function updateCounters() {
-        const revealed = phase === "done" ? total : phase === "collect" ? currentIndex + 1 : 0;
-        const archived = phase === "done" ? total - 1 : phase === "collect" ? currentIndex : 0;
-        if (progress) progress.textContent = Math.min(revealed, total);
-        if (summaryCount) summaryCount.textContent = `${clamp(archived, 0, total - 1)}/${total}`;
-    }
-
-    function screenShake(strength = 4) {
-        gsap.timeline()
-            .to(stage, { x: strength, duration: .035 })
-            .to(stage, { x: -strength, duration: .04, repeat: 4, yoyo: true })
-            .to(stage, { x: 0, duration: .04 });
-    }
-
-    /* ============================================================
-       PARTICULES
-       ============================================================ */
-
-    function spawnParticles(count, colors, power = 1) {
-        if (!particleContainer) return;
-
-        for (let i = 0; i < count; i++) {
-            const p = document.createElement("span");
-            const r = Math.random();
-            p.className = "booster-particle" + (r > .82 ? " is-line" : r > .6 ? " is-diamond" : "");
-
-            const color = colors[Math.floor(Math.random() * colors.length)];
-            p.style.background = color;
-            p.style.color = color;
-
-            if (!p.classList.contains("is-line")) {
-                const size = 3 + Math.random() * 7;
-                p.style.width = `${size}px`;
-                p.style.height = `${size}px`;
-            }
-
-            particleContainer.appendChild(p);
-
-            const angle = Math.random() * Math.PI * 2;
-            const distance = (120 + Math.random() * 280) * power;
-            const x = Math.cos(angle) * distance;
-            const y = Math.sin(angle) * distance;
-            const rot = -180 + Math.random() * 360;
-
-            gsap.timeline({ delay: Math.random() * .14, onComplete: () => p.remove() })
-                .fromTo(p,
-                    { x: 0, y: 0, scale: 0, opacity: 0, rotation: 0 },
-                    { x: x * .25, y: y * .25, scale: .8 + Math.random(), opacity: 1, rotation: rot * .25, duration: .18, ease: "power2.out" })
-                .to(p,
-                    { x, y, scale: 0, opacity: 0, rotation: rot, duration: .7 + Math.random() * .45, ease: "power2.out" });
-        }
-    }
-
-    /* ============================================================
-       RESET & THÈME DE RARETÉ
-       ============================================================ */
-
-    function resetRarityEffects() {
-        const fx = [glow, rays, flash, rarityName, rarityPretitle, ...rings].filter(Boolean);
-        gsap.killTweensOf(fx);
-
-        gsap.set([glow, rays, ...rings].filter(Boolean), {
-            xPercent: -50, yPercent: -50, scale: .6, rotation: 0, opacity: 0
-        });
-        gsap.set([flash, rarityName, rarityPretitle].filter(Boolean), {
-            opacity: 0, scale: 1
-        });
-
-        if (particleContainer) particleContainer.innerHTML = "";
-    }
-
-    function setRarityTheme(cfg) {
-        const main = cfg.colors[0];
-
-        if (rarityName) {
-            rarityName.textContent = cfg.label;
-            rarityName.style.color = main;
-            rarityName.style.textShadow = `0 0 10px ${main}, 0 0 28px ${main}`;
-        }
-
-        if (glow) glow.style.background = `radial-gradient(circle, ${main} 0%, transparent 70%)`;
-        if (rays) rays.style.background = `repeating-conic-gradient(from 0deg, ${main}55 0deg, transparent 3deg, transparent 13deg)`;
-        if (flash) flash.style.background = `radial-gradient(circle, #fff 0%, ${main} 30%, transparent 65%)`;
-
-        rings.forEach((ring, i) => {
-            const color = cfg.colors[i % cfg.colors.length];
-            ring.style.borderColor = color;
-            ring.style.boxShadow = `0 0 20px ${color}, inset 0 0 18px ${color}`;
+    let quick = false;
+    try { quick = window.localStorage.getItem('worlds-booster-quick') === 'true'; } catch { /* facultatif */ }
+    if (quickToggle) {
+        quickToggle.checked = quick;
+        quickToggle.addEventListener('change', () => {
+            quick = quickToggle.checked;
+            try { window.localStorage.setItem('worlds-booster-quick', String(quick)); } catch { /* ignore */ }
+            audio.unlock();
+            audio.play('ui-click');
         });
     }
 
-    /* ============================================================
-       POSITIONNEMENT DANS LE RÉCAPITULATIF
-       ============================================================ */
+    /* ---------- Utilitaires ---------- */
 
-    function getArchiveTransform(index) {
-        const visual = getVisual(slots[index]);
-        if (!visual) return { x: 0, y: 0, scale: .25 };
-
-        const stageRect = stage.getBoundingClientRect();
-        const sumRect = summary.getBoundingClientRect();
-        const { width: cw, height: ch } = getBaseCardSize(slots[index]);
-        const baseX = stageRect.width / 2;
-        const baseY = stageRect.height / 2;
-        const count = Math.max(total - 1, 1);
-
-        // Mobile / tablette : miniatures en ligne
-        if (window.innerWidth <= 900) {
-            const tw = clamp(sumRect.width / 7, 46, 62);
-            const scale = tw / cw;
-            const th = ch * scale;
-            const startX = sumRect.left - stageRect.left + 18;
-            const usable = sumRect.width - 36;
-            let step = tw * .8;
-            if (count > 1 && tw + step * (count - 1) > usable) step = (usable - tw) / (count - 1);
-
-            const tx = startX + tw / 2 + index * step;
-            const ty = sumRect.top - stageRect.top + sumRect.height - th / 2 - 12;
-            return { x: tx - baseX, y: ty - baseY, scale };
-        }
-
-        // Desktop : miniatures en colonne
-        const tw = clamp(sumRect.width - 58, 64, 86);
-        const scale = tw / cw;
-        const th = ch * scale;
-        const startY = sumRect.top - stageRect.top + 76;
-        const avail = sumRect.height - 120;
-        let step = th * .72;
-        if (count > 1 && th + step * (count - 1) > avail) step = Math.max(28, (avail - th) / (count - 1));
-
-        return {
-            x: sumRect.left - stageRect.left + sumRect.width / 2 - baseX,
-            y: startY + th / 2 + index * step - baseY,
-            scale
-        };
-    }
-
-    /* ============================================================
-       AFFICHAGE / ARCHIVAGE / CARTE MYSTÈRE
-       ============================================================ */
-
-    function showCard(index, instant = false) {
-        const slot = slots[index];
-        const visual = getVisual(slot);
-        if (!visual) return;
-
-        slot.classList.remove("is-archived");
-        slot.classList.remove("is-face-down");
-        slot.classList.add("is-current");
-        slot.style.zIndex = "35";
-        slot.style.setProperty("--booster-new-scale", "1");
-
-        gsap.killTweensOf(visual);
-        gsap.set(visual, {
-            x: 0, y: 0, scale: 1, rotation: 0, rotateX: 0, rotateY: 0,
-            opacity: 1, visibility: "visible", filter: "none"
-        });
-
-        if (instant) return;
-
-        sounds?.cardFlip();
-        playRevealSound(slot);
-        gsap.fromTo(visual,
-            { opacity: 0, y: 30, scale: .9, rotateY: 80 },
-            { opacity: 1, y: 0, scale: 1, rotateY: 0, duration: .5, ease: "power3.out" });
-    }
-
-    function archiveCard(index, instant = false, onComplete = null) {
-        const slot = slots[index];
-        slot?.classList.remove("is-face-down");
-        const visual = getVisual(slot);
-        if (!visual) {
-            onComplete?.();
-            return;
-        }
-
-        const target = getArchiveTransform(index);
-        const props = {
-            x: target.x, y: target.y, scale: target.scale,
-            rotation: 0, rotateX: 0, rotateY: 0,
-            opacity: 1, visibility: "visible", filter: "none"
-        };
-
-        slot.classList.remove("is-current");
-        slot.classList.add("is-archived");
-        slot.style.zIndex = String(20 + index);
-
-        const done = () => {
-            slot.style.setProperty("--booster-new-scale", String(1 / Math.max(.01, target.scale)));
-            onComplete?.();
-        };
-
-        if (instant) {
-            gsap.killTweensOf(visual);
-            gsap.set(visual, props);
-            done();
-            return;
-        }
-
-        const stageWidth = Math.max(stage.clientWidth, 1);
-        sounds?.cardSlide(clamp(target.x / (stageWidth * .5), -1, 1));
-
-        gsap.timeline({ onComplete: done })
-            .to(visual, { y: -10, scale: .96, duration: .12, ease: "power2.out" })
-            .to(visual, { ...props, duration: .6, ease: "expo.inOut" });
-    }
-
-    function showMysteryCard(index) {
-        const slot = slots[index];
-        const visual = getVisual(slot);
-        if (!visual || !mysteryCard) return;
-
-        slot.classList.remove("is-archived");
-        slot.classList.add("is-current");
-        slot.style.zIndex = "35";
-
-        gsap.killTweensOf(visual);
-        gsap.set(visual, { x: 0, y: 0, scale: 1, opacity: 0, visibility: "hidden", rotation: 0, filter: "none" });
-
-        // On garde les dimensions de la vraie carte
-        const rect = visual.getBoundingClientRect();
-        mysteryCard.style.width = `${rect.width || visual.offsetWidth || 260}px`;
-        mysteryCard.style.height = `${rect.height || visual.offsetHeight || 380}px`;
-
-        mysteryCard.classList.add("is-visible");
-        gsap.killTweensOf(mysteryCard);
-        gsap.fromTo(mysteryCard,
-            { opacity: 0, scale: .86, rotateY: -12, xPercent: -50, yPercent: -50, visibility: "visible" },
-            { opacity: 1, scale: 1, rotateY: 0, duration: .5, ease: "back.out(1.4)" });
-    }
-
-    function hideMysteryCard() {
-        if (!mysteryCard) return;
-        mysteryCard.classList.remove("is-visible");
-        gsap.killTweensOf(mysteryCard);
-        gsap.set(mysteryCard, {
-            opacity: 0, visibility: "hidden", xPercent: -50, yPercent: -50,
-            scale: .9, rotateY: 0
-        });
-    }
-
-    function prepareLastCard() {
-        showMysteryCard(currentIndex);
-        awaitingLast = true;
-        setInstruction("CLIQUEZ POUR RÉVÉLER LA CARTE");
-
-        if (lastWarning) {
-            gsap.fromTo(lastWarning, { opacity: 0, y: -8 }, { opacity: .85, y: 0, duration: .35 });
-        }
-    }
-
-    /* ============================================================
-       ANIMATION D'ATTENTE
-       ============================================================ */
-
-    function startIdle() {
-        if (reducedMotion) return;
-        idleTweens = [
-            gsap.to(packWrap, { y: -14, duration: 1.9, yoyo: true, repeat: -1, ease: "sine.inOut" }),
-            gsap.to(packGlow, { opacity: 1, scale: 1.12, duration: 1.9, yoyo: true, repeat: -1, ease: "sine.inOut" }),
-            gsap.to(pack, { rotation: 1.5, duration: 2.4, yoyo: true, repeat: -1, ease: "sine.inOut" }),
-            gsap.to(packHint, { opacity: .35, duration: .9, yoyo: true, repeat: -1, ease: "sine.inOut" })
-        ];
-
-        pack.addEventListener("pointerenter", () => {
-            if (phase === "idle") gsap.to(pack, { scale: 1.04, duration: .25 });
-        });
-        pack.addEventListener("pointerleave", () => {
-            if (phase === "idle") gsap.to(pack, { scale: 1, duration: .25 });
-        });
-    }
-
-    /* ============================================================
-       ÉTOILES
-       ============================================================ */
-
-    // Position de chaque carte au moment où elle se change en étoile
-    function burstTarget(i) {
-        const rect = stage.getBoundingClientRect();
-        const radius = clamp(Math.min(rect.width, rect.height) * .34, 120, 240);
-        const angle = -Math.PI / 2 + (i / total) * Math.PI * 2;
-        return { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius * .85 };
-    }
-
-    function createStars(targets) {
-        fxLayer.innerHTML = "";
-        return targets.map((t, i) => {
-            const star = document.createElement("span");
-            star.className = "booster-star";
-            const cfg = rarityConfig[getAnimationRarity(slots[i])] ?? rarityConfig.C;
-            star.dataset.rarity = getAnimationRarity(slots[i]);
-            star.style.setProperty("--star-size", `${32 + cfg.power * 16}px`);
-            star.style.color = "#ffeaa0";
-            star.innerHTML = '<span class="booster-star-halo"></span><span class="booster-star-tail"></span>' +
-                '<span class="booster-star-core"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 3 63 33 96 37 72 60 79 94 50 77 21 94 28 60 4 37 37 33Z" fill="currentColor" stroke="#fff7d6" stroke-width="2" stroke-linejoin="round"/><path d="M50 16 54 41 76 45 55 51 50 72 44 52 23 45 44 40Z" fill="#fff" opacity=".65"/></svg><span class="booster-star-glint"></span></span>';
-            fxLayer.appendChild(star);
-            gsap.set(star, { x: t.x, y: t.y, scale: 0, opacity: 1 });
-            return star;
-        });
-    }
-
-    function startTwinkle(star, rarity) {
-        // Plus la carte est rare, plus l'étoile scintille fort
-        const amp = rarityConfig[rarity]?.twinkle ?? .25;
-        starTweens.push(gsap.to(star.querySelector(".booster-star-core"), {
-            opacity: .85,
-            scale: 1.08 + amp * .3,
-            rotation: 8,
-            duration: .22 + Math.random() * .18,
-            delay: Math.random() * .15,
-            repeat: -1,
-            yoyo: true,
-            ease: "sine.inOut"
-        }));
-        starTweens.push(gsap.to(star.querySelector(".booster-star-glint"), {
-            scale: 1.5 + amp, opacity: .2, rotation: 60, duration: .18 + (1 - amp) * .3,
-            repeat: -1, yoyo: true, ease: "sine.inOut"
-        }));
-    }
-
-    function emitStarTrail(star) {
-        // Émission bornée : même à 144 Hz, pas plus d'une étincelle / 90 ms / étoile.
-        const now = Date.now();
-        if (now - (star.lastSparkAt || 0) < 90) return;
-        star.lastSparkAt = now;
-        const spark = document.createElement("span");
-        spark.className = "booster-star-spark";
-        spark.style.color = star.style.color;
-        fxLayer.appendChild(spark);
-        const x = Number(gsap.getProperty(star, "x"));
-        const y = Number(gsap.getProperty(star, "y"));
-        gsap.fromTo(spark,
-            { x, y, opacity: .9, scale: .6 + Math.random() * .8, rotation: Math.random() * 90 },
-            { x: x - 25 - Math.random() * 35, y: y + (Math.random() - .5) * 45, opacity: 0, scale: 0,
-                duration: .35 + Math.random() * .15, ease: "power2.out", onComplete: () => spark.remove() });
-    }
-
-    /* ============================================================
-       INTRO : DÉCHIRURE → CARTES → ÉTOILES → WARP
-       ============================================================ */
-
-    function buildIntro() {
-        const rect = stage.getBoundingClientRect();
-        const visuals = slots.map(getVisual);
-        const fanSpacing = Math.min(52, (rect.width - Math.min(278, rect.width * .52)) / Math.max(total + 1, 2));
-        const fanY = -Math.min(rect.height * .12, 65);
-        const targets = slots.map((_, i) => burstTarget(i));
-        const starPoints = slots.map(slot => {
-            const rarity = getAnimationRarity(slot);
-            return { rarity, cfg: rarityConfig[rarity] ?? rarityConfig.C };
-        });
-
-        const panOfFan = i => clamp((i - (total - 1) / 2) / Math.max((total - 1) / 2, 1), -1, 1) * .7;
-        const panOfStar = i => clamp(targets[i].x / Math.max(rect.width * .5, 1), -1, 1);
-        const starSound = starPoints.map((p, i) => ({ rarity: p.rarity, pan: panOfStar(i) }));
-        const zipPans = [-.6, .4, -.1, .9];          // direction de chaque segment de déplacement
-        const warpState = { v: 0 };
-        const pushWarpSpeed = () => sounds?.setWarpSpeed(warpState.v);
-
-        stars = createStars(targets);
-
-        const tl = gsap.timeline({ onComplete: enterCollection });
-
-        // 1. Tremblement du paquet (les tapotements sont dans packRumble)
-        tl.to(pack, { x: 6, rotation: 2.5, duration: .05, yoyo: true, repeat: 13, ease: "none" }, 0)
-            .set(pack, { x: 0, rotation: 0 }, .7);
-
-        // 2. Déchirure : scratch, pop, particules, flash
-        tl.call(() => {
-            sounds?.tear(.9);
-            sounds?.pop();
-            spawnParticles(22, ["#f4c430", "#fff1a6", "#ffffff"], .6);
-        }, null, .7)
-            .to(packTop, { y: -170, x: -70, rotation: -24, opacity: 0, duration: .7, ease: "power3.in" }, .7)
-            .fromTo(flash, { opacity: 0 }, { opacity: .85, duration: .1 }, .7)
-            .to(flash, { opacity: 0, duration: .5 }, .8)
-            .to([packBody, packGlow, packArtwork].filter(Boolean), { opacity: 0, scale: 1.08, duration: .4, ease: "power2.in" }, 1);
-
-        // 3. Cartes qui sortent du paquet en éventail
-        visuals.forEach((visual, i) => {
-            slots[i].classList.add("is-face-down");
-            const fan = i - (total - 1) / 2;
-            const at = 1.05 + i * .1;
-            tl.fromTo(visual,
-                { opacity: 0, x: 0, y: 90, scale: .55, rotation: 0 },
-                {
-                    opacity: 1, visibility: "visible",
-                    x: fan * fanSpacing, y: fanY, scale: 1, rotation: fan * 4,
-                    duration: .8, ease: "back.out(1.25)"
-                }, at)
-                .call(() => sounds?.cardRise(panOfFan(i), i), null, at);
-        });
-
-        // 4. Explosion en étoile
-        const burstAt = 2.7;
-        visuals.forEach((visual, i) => {
-            const t = targets[i];
-            const at = burstAt + i * .03;
-            tl.to(visual,
-                { x: t.x, y: t.y, rotation: (i % 2 ? 1 : -1) * (25 + i * 6), scale: .5, duration: .85, ease: "expo.out" }, at)
-                .to(visual,
-                    { opacity: 0, scale: .1, duration: .25, ease: "power2.in" }, burstAt + .65 + i * .03)
-                .fromTo(stars[i],
-                    { scale: 0, opacity: 1 },
-                    { scale: 1, duration: .35, ease: "back.out(2.5)" }, burstAt + .6 + i * .03)
-                .call(() => sounds?.starBurst(panOfStar(i), i === 0), null, at);
-        });
-
-        // 5. Couleur, scintillement, warp et déplacements des étoiles
-        stars.forEach((star, i) => {
-            const cfg = starPoints[i].cfg;
-            const t = 4.3 + i * .09;
-            const spreadY = Math.min(rect.height * .25, 170);
-            const randomY = () => (Math.random() * 2 - 1) * spreadY;
-
-            tl.call(() => sounds?.starTint(starPoints[i].rarity, panOfStar(i)), null, 3.65 + i * .06)
-                .to(star, { color: cfg.colors[0], duration: .4 }, 3.65 + i * .06)
-                .to(star.querySelector(".booster-star-tail"), { opacity: .85, scaleX: 1, duration: .3 }, t)
-                .to(star, {
-                    x: -rect.width * (.24 + Math.random() * .1), y: randomY(), rotation: -18 + Math.random() * 36,
-                    duration: .65, ease: "sine.inOut", onUpdate: () => emitStarTrail(star)
-                }, t)
-                .to(star, {
-                    x: rect.width * (.13 + Math.random() * .1), y: randomY(), rotation: -24 + Math.random() * 48,
-                    color: cfg.colors[1] || cfg.colors[0], duration: .75, ease: "sine.inOut", onUpdate: () => emitStarTrail(star)
-                }, t + .65)
-                .to(star, {
-                    x: rect.width * (.02 + Math.random() * .1), y: randomY(), rotation: -15 + Math.random() * 30,
-                    color: cfg.colors[0], duration: .55, ease: "sine.inOut", onUpdate: () => emitStarTrail(star)
-                }, t + 1.4)
-                .to(star.querySelector(".booster-star-tail"), { scaleX: 2.2, opacity: 1, duration: .35 }, t + 1.9)
-                .to(star, {
-                    x: rect.width / 2 + 220, y: randomY() * .6, rotation: 0, scale: 1.3,
-                    duration: .75, ease: "power3.in", onUpdate: () => emitStarTrail(star)
-                }, t + 1.95)
-                .to(star, { opacity: 0, duration: .18 }, t + 2.55);
-
-            // Un son de balayage par segment : la durée donne la vitesse
-            [[t, .65], [t + .65, .75], [t + 1.4, .55], [t + 1.95, .75]].forEach(([at, d], s) => {
-                tl.call(() => sounds?.zip(clamp(zipPans[s] + panOfStar(i) * .2, -1, 1), d), null, at);
-            });
-        });
-
-        // Scintillement : démarre quand les étoiles sont formées
-        tl.call(() => {
-            stars.forEach((star, i) => startTwinkle(star, starPoints[i].rarity));
-            sounds?.twinkleStart(starSound);
-        }, null, 3.9);
-
-        // Warp : vitesse qui monte, retombe, puis explose à la sortie
-        tl.call(() => sounds?.warpStart(), null, 4.3)
-            .to(warpState, { v: .35, duration: .6, ease: "sine.out", onUpdate: pushWarpSpeed }, 4.3)
-            .to(warpState, { v: .6, duration: .9, ease: "sine.inOut", onUpdate: pushWarpSpeed }, 4.9)
-            .to(warpState, { v: .3, duration: .8, ease: "sine.inOut", onUpdate: pushWarpSpeed }, 5.8)
-            .to(warpState, { v: 1, duration: .45, ease: "power3.in", onUpdate: pushWarpSpeed }, 6.6)
-            .to(warpState, { v: 0, duration: .8, ease: "power2.out", onUpdate: pushWarpSpeed }, 7.1)
-            .call(() => sounds?.twinkleStop(), null, 7.2)
-            .call(() => sounds?.warpStop(.5), null, 7.6);
-
-        tl.to(fxLayer, { opacity: 0, duration: .25 }, 7.5);
-
+    function timeline(vars = {}) {
+        const done = vars.onComplete;
+        const tl = gsap.timeline({ ...vars, onComplete: () => { running.delete(tl); done?.(); } });
+        running.add(tl);
         return tl;
     }
 
-    function cleanupIntro() {
-        sounds?.stopIntro();
-        starTweens.splice(0).forEach(tween => tween.kill());
-        gsap.killTweensOf(fxLayer.querySelectorAll("*"));
-        idleTweens.forEach(tween => tween.kill());
-        gsap.killTweensOf([...stars, pack, packTop, packBody, packGlow, flash, stage]);
-        stars = [];
-        fxLayer.innerHTML = "";
-        gsap.set(flash, { opacity: 0 });
-        gsap.set(stage, { x: 0 });
-        packWrap.style.display = "none";
+    function killTimelines() {
+        running.forEach(tl => tl.kill());
+        running.clear();
     }
 
-    /* ============================================================
-       PASSAGE AU RÉCAPITULATIF
-       ============================================================ */
+    const info = card => {
+        const key = rarityKey(card.dataset.rarity, card.dataset.artType);
+        return { key, profile: RARITIES[key], isNew: card.dataset.new === 'true' };
+    };
 
-    function enterCollection() {
-        cleanupIntro();
-        phase = "collect";
-        busy = false;
-        currentIndex = 0;
+    const say = text => { if (hint) hint.textContent = text; };
 
-        slots.forEach(slot => {
-            gsap.set(getVisual(slot), { opacity: 0, visibility: "hidden" });
-        });
-
-        if (total === 1) {
-            prepareLastCard();
-        } else {
-            showCard(0);
-            setInstruction("CLIQUEZ SUR LA CARTE POUR CONTINUER");
-        }
-
-        updateCounters();
+    // Le paquet de cartes s'approche autant que la scène le permet (place gardée pour la légende et les cartes rangées).
+    function zoom() {
+        const value = Math.max(1, Math.min(1.3, (stage.clientHeight - (window.innerWidth < 900 ? 230 : 150)) / cards[0].offsetHeight || 1,
+            (stage.clientWidth - 40) / cards[0].offsetWidth || 1));
+        stage.style.setProperty('--zoom', value.toFixed(3));
+        return value;
     }
 
-    function startOpening() {
-        if (phase !== "idle" || redirectIfOpeningExpired()) return;
-
-        phase = "intro";
-        pack.disabled = true;
-        idleTweens.forEach(t => t.kill());
-        gsap.killTweensOf([packWrap, pack, packGlow, packHint]);
-        gsap.set(pack, { rotation: 0, scale: 1 });
-        gsap.to(packHint, { opacity: 0, duration: .2 });
-        setInstruction("OUVERTURE...");
-
-        sounds?.open();
-        if (reducedMotion) { enterCollection(); return; }
-        sounds?.packRumble();
-        introTl = buildIntro();
+    function pointOf(node) {
+        const a = node.getBoundingClientRect(), b = stage.getBoundingClientRect();
+        return { x: a.left - b.left + a.width / 2, y: a.top - b.top + a.height / 2, width: a.width, height: a.height };
     }
 
-    /* ============================================================
-       RÉVÉLATION DE LA DERNIÈRE CARTE
-       ============================================================ */
+    function setPrimary(label, disabled = false) {
+        if (!primary) return;
+        primary.hidden = !label;
+        primary.disabled = disabled;
+        if (label) primary.textContent = label;
+    }
 
-    function playRarityFx(visual, cfg) {
-        const main = cfg.colors[0];
-        const p = cfg.power;
-        const sheen = visual.querySelector(".booster-card-sheen");
+    // Déplace une carte réelle vers un autre emplacement et anime le trajet (aucune apparition sèche).
+    function move(card, parent, { duration = .55, delay = 0, instant = false } = {}) {
+        const from = card.getBoundingClientRect();
+        gsap.set(card, { clearProps: 'all' });
+        parent.appendChild(card);
+        const to = card.getBoundingClientRect();
+        if (instant || reduced || !to.width) return null;
+        const tl = timeline({ delay });
+        tl.fromTo(card,
+            { x: from.left + from.width / 2 - to.left - to.width / 2, y: from.top + from.height / 2 - to.top - to.height / 2, scale: from.width / to.width, zIndex: 30 },
+            { x: 0, y: 0, scale: 1, duration, ease: 'expo.out', clearProps: 'transform,zIndex' });
+        return tl;
+    }
 
-        fxTl?.kill();
-        fxTl = gsap.timeline({ onComplete: showActions })
-            .to(glow, { opacity: .3 + p * .2, scale: .9 + p * .25, duration: .4, ease: "power2.out" }, 0)
-            .to(rarityPretitle, { opacity: .6, duration: .2 }, 0)
-            .to(rarityName, { opacity: 1, scale: 1.06, duration: .3, ease: "back.out(1.6)" }, .05)
-            .to(rings, { opacity: .3 + p * .3, scale: 1 + p * .35, rotation: 120, duration: .8, stagger: .1, ease: "expo.out" }, .05)
-            .to(rays, { opacity: .08 + p * .12, scale: 1.1, rotation: 90, duration: .9, ease: "power2.out" }, .05)
-            .to(visual, { filter: `drop-shadow(0 0 ${14 + p * 18}px ${main})`, duration: .5 }, .1)
-            .call(() => {
-                if (cfg.shake) screenShake(cfg.shake);
-                spawnParticles(cfg.particles, cfg.colors, p);
-            }, null, .1)
-            .to(flash, { opacity: cfg.flash, duration: .07 }, .1)
-            .to(flash, { opacity: 0, duration: .4 }, .17)
-            .to(visual, { y: -10, scale: 1.04 + p * .02, duration: .22, ease: "power2.out" }, .1)
-            .to(visual, { y: 0, scale: 1, duration: .5, ease: "elastic.out(1, .6)" }, .32);
+    function showFace(card) {
+        card.classList.remove('is-face-down');
+    }
 
-        // Reflet holographique pour les cartes les plus rares
-        if (sheen && p >= 1.1) {
-            fxTl.fromTo(sheen,
-                { opacity: .9, xPercent: -120 },
-                { opacity: 0, xPercent: 120, duration: 1, ease: "power2.inOut" },
-                .45);
+    function showCaption(card) {
+        if (!caption) return;
+        if (!card) { caption.classList.remove('is-visible'); return; }
+        const { profile, isNew } = info(card);
+        caption.querySelector('strong').textContent = profile.label;
+        caption.querySelector('span').textContent = isNew ? 'Nouvelle carte' : 'Déjà dans votre collection';
+        caption.style.setProperty('--rarity', profile.color);
+        caption.classList.toggle('is-new', isNew);
+        caption.classList.add('is-visible');
+    }
+
+    function updateProgress() {
+        if (progressLabel) progressLabel.textContent = flow.revealed;
+    }
+
+    /* ---------- Emballage ---------- */
+
+    async function buildPack() {
+        const data = await packKit.inspect(root.dataset.image);
+        const spec = { ...data, name: root.dataset.name, code: root.dataset.code };
+        if (data.accent) root.style.setProperty('--accent', data.accent);
+        back.replaceChildren(packKit.face(spec));
+        front.replaceChildren();
+        pack = packKit.tearable(front, spec);
+        root.classList.add('is-ready');
+        if (flow.phase === 'summary') return;
+
+        if (!reduced) {
+            timeline()
+                .from(rig, { y: 36, rotationY: -28, scale: .92, duration: .9, ease: 'expo.out' })
+                .from(rig, { opacity: 0, duration: .25 }, 0);
         }
     }
 
-    function revealLast() {
-        if (busy || phase !== "collect" || !awaitingLast) return;
-
-        busy = true;
-        awaitingLast = false;
-
-        const slot = slots[currentIndex];
-        const visual = getVisual(slot);
-        const rarity = getAnimationRarity(slot);
-        const cfg = rarityConfig[rarity] ?? rarityConfig.C;
-
-        if (reducedMotion) {
-            hideMysteryCard();
-            showCard(currentIndex);
-            setRarityTheme(cfg);
-            gsap.set(rarityName, { opacity: 1 });
-            showActions();
-            return;
-        }
-
-        setInstruction("RÉVÉLATION...");
-        if (lastWarning) gsap.to(lastWarning, { opacity: 0, y: -8, duration: .2 });
-
-        const revealRealCard = () => {
-            if (phase !== "collect") return;
-            slot.classList.remove("is-face-down");
-            hideMysteryCard();
-            sounds?.cardFlip();
-
-            slot.classList.remove("is-archived");
-            slot.classList.add("is-current");
-            slot.style.zIndex = "50";
-
-            gsap.killTweensOf(visual);
-            gsap.fromTo(visual,
-                { opacity: 0, scale: .85, rotateY: -12, visibility: "visible", filter: "drop-shadow(0 0 0 rgba(0,0,0,0))" },
-                {
-                    opacity: 1, scale: 1, rotateY: 0, filter: "drop-shadow(0 0 0 rgba(0,0,0,0))",
-                    duration: .45, ease: "back.out(1.45)",
-                    onComplete: () => {
-                        playRevealSound(slot);
-                        setInstruction(cfg.label);
-                        setRarityTheme(cfg);
-                        playRarityFx(visual, cfg);
-                    }
-                });
-        };
-
-        revealTl = gsap.timeline({ onComplete: revealRealCard })
-            .to(mysteryCard, { scale: .94, duration: .12, ease: "power2.in" })
-            .to(mysteryCard, { scale: 1.08, duration: .12, ease: "power2.out" })
-            .to(mysteryCard, { opacity: 0, scale: 1.18, duration: .22, ease: "power3.in" });
+    function setTear(progress) {
+        pack.render(progress, lift.v);
     }
 
-    /* ============================================================
-       CLIC SUR UNE CARTE
-       ============================================================ */
-
-    function handleSlotClick(index) {
-        if (phase !== "collect" || busy || index !== currentIndex) return;
-
-        if (awaitingLast) {
-            revealLast();
-            return;
-        }
-
-        busy = true;
-
-        archiveCard(currentIndex, false, () => {
-            if (phase !== "collect") return;
-
-            currentIndex++;
-            updateCounters();
-
-            if (currentIndex === total - 1) {
-                prepareLastCard();
-                busy = false;
-                return;
-            }
-
-            showCard(currentIndex);
-            setInstruction("CLIQUEZ SUR LA CARTE POUR CONTINUER");
-            busy = false;
-        });
+    function tension(amount) {
+        gsap.set(front, { skewX: pack.direction * amount * 2.4, scaleX: 1 + amount * .018, scaleY: 1 - amount * .008 });
     }
 
-    /* ============================================================
-       FIN
-       ============================================================ */
+    function relax() {
+        gsap.to(front, { skewX: 0, scaleX: 1, scaleY: 1, duration: .5, ease: 'elastic.out(1, .45)' });
+    }
 
-    function showActions() {
-        phase = "done";
-        busy = false;
-        awaitingLast = false;
+    // Le son de déchirure suit la vitesse réelle : immobile, il se tait.
+    const quiet = gsap.delayedCall(.1, () => tearLoop?.set(0)).pause();
+    let lastProgress = 0, lastTime = 0, nextTick = 0;
 
-        updateCounters();
-        setInstruction("BOOSTER RÉVÉLÉ");
-
-        if (skipButton) {
-            gsap.to(skipButton, {
-                opacity: 0, y: 8, duration: .22,
-                onComplete: () => { skipButton.style.display = "none"; }
+    function tearSound(progress) {
+        const now = window.performance.now();
+        const speed = (progress - lastProgress) / Math.max(.016, (now - lastTime) / 1000);
+        lastProgress = progress;
+        lastTime = now;
+        if (speed <= 0) return;
+        tearLoop?.set(Math.min(1, .25 + speed * .9), .88 + Math.min(.35, speed * .18));
+        quiet.restart(true);
+        if (progress >= nextTick) {
+            nextTick = progress + .07;
+            audio.play('tear-tick', { pan: (pack.frontPoint().x / front.clientWidth - .5) * .8, gain: .8 });
+            const rect = pointOf(front);
+            fx.emit('shard', {
+                x: rect.x - rect.width / 2 + pack.frontPoint().x, y: rect.y - rect.height / 2 + pack.frontPoint().y,
+                count: 3, color: '#e9edf2'
             });
         }
+    }
 
-        if (actions) {
-            actions.classList.add("is-visible");
-            gsap.fromTo(actions, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .35, ease: "power2.out" });
+    function breakSeal() {
+        if (!flow.open()) return false;
+        rig.classList.add('is-torn');
+        audio.play('tear-start');
+        tearLoop = audio.loop('tear-loop');
+        setPrimary('Ouverture…', true);
+        say('Continuez jusqu’au bout.');
+        gsap.fromTo(back, { y: 0 }, { y: 7, duration: .07, yoyo: true, repeat: 1 });
+        return true;
+    }
+
+    function endDrag() {
+        if (!drag) return;
+        drag = null;
+        root.classList.remove('is-dragging');
+        tearLoop?.set(0);
+        if (pack.progress === 0) relax();
+        // La déchirure reste ; seul le rabat retombe un peu.
+        else {
+            gsap.to(lift, { v: 0, duration: .5, ease: 'back.out(2)', onUpdate: () => setTear(pack.progress) });
+            // Geste interrompu : il peut reprendre à la main ou être terminé au bouton.
+            setPrimary('Terminer l’ouverture');
+        }
+    }
+
+    front.addEventListener('pointerdown', event => {
+        if (!pack || reduced || quick || event.button > 0) return;
+        if (flow.phase !== 'sealed' && !(flow.phase === 'opening' && rig.classList.contains('is-torn') && !drag)) return;
+        if (running.size && flow.phase === 'opening') return;
+        audio.unlock();
+        const rect = front.getBoundingClientRect();
+        pack.direction = event.clientX - rect.left < rect.width / 2 ? 1 : -1;
+        drag = { x: event.clientX, y: event.clientY, base: pack.progress, width: rect.width, moved: false, creased: false };
+        front.setPointerCapture?.(event.pointerId);
+        root.classList.add('is-dragging');
+        gsap.to(rig, { rotationX: 0, rotationY: 0, scale: 1.02, duration: .25 });
+        audio.play('crinkle', { gain: .55 });
+    });
+
+    front.addEventListener('pointermove', event => {
+        if (!drag) { tilt(event); return; }
+        const travel = pack.direction * (event.clientX - drag.x) / drag.width;
+        if (Math.abs(event.clientX - drag.x) > 6) drag.moved = true;
+        lift.v = Math.max(0, Math.min(1, (drag.y - event.clientY) / 130));
+        const next = tearStep(pack.progress, drag.base, travel);
+        if (next.progress === 0) {
+            tension(next.tension);
+            if (next.tension > .5 && !drag.creased) { drag.creased = true; audio.play('crinkle'); }
+            return;
+        }
+        if (next.broke) { if (!breakSeal()) return; relax(); lastProgress = 0; lastTime = window.performance.now(); nextTick = .1; }
+        setTear(next.progress);
+        tearSound(next.progress);
+        if (next.complete) { drag = null; root.classList.remove('is-dragging'); finishTear(); }
+    });
+
+    front.addEventListener('pointerup', () => {
+        if (!drag) return;
+        const tapped = !drag.moved && pack.progress === 0;
+        endDrag();
+        if (tapped) say('Glissez le long de la ligne du haut, ou utilisez « Ouvrir pour moi ».');
+    });
+    front.addEventListener('pointercancel', endDrag);
+    front.addEventListener('lostpointercapture', endDrag);
+
+    function tilt(event) {
+        if (!pack || reduced || flow.phase !== 'sealed' || event.pointerType === 'touch' || running.size) return;
+        const rect = front.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width - .5, y = (event.clientY - rect.top) / rect.height - .5;
+        gsap.to(rig, { rotationY: x * 16, rotationX: -y * 10, duration: .4, ease: 'power2.out', overwrite: 'auto' });
+        rig.style.setProperty('--gx', `${(x + .5) * 100}%`);
+        rig.style.setProperty('--gy', `${(y + .5) * 100}%`);
+    }
+
+    front.addEventListener('pointerleave', () => {
+        if (flow.phase === 'sealed' && !drag) gsap.to(rig, { rotationX: 0, rotationY: 0, scale: 1, duration: .7, ease: 'power3.out' });
+    });
+
+    front.addEventListener('click', () => { if (quick || reduced) open(); });
+    front.addEventListener('keydown', event => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        open();
+    });
+
+    // Alternative au geste (bouton, clavier, mode rapide) : la même déchirure, jouée seule.
+    function open() {
+        if (!pack) return;
+        audio.unlock();
+        if (reduced) { openReduced(); return; }
+        if (flow.phase === 'sealed') breakSeal();
+        else if (flow.phase !== 'opening' || running.size) return;
+        if (flow.phase !== 'opening') return;
+        endDrag();
+        const proxy = { p: Math.max(pack.progress, .09) };
+        lastProgress = proxy.p;
+        lastTime = window.performance.now();
+        nextTick = proxy.p;
+        gsap.to(rig, { rotationX: 0, rotationY: 0, scale: 1.02, duration: .2 });
+        timeline({ onComplete: finishTear })
+            .to(lift, { v: .5, duration: .2 }, 0)
+            .to(proxy, {
+                p: .9, duration: quick ? .28 : .85, ease: 'power1.inOut',
+                onUpdate: () => { setTear(proxy.p); tearSound(proxy.p); }
+            }, .05);
+    }
+
+    function finishTear() {
+        if (flow.phase !== 'opening') return;
+        quiet.pause();
+        tearLoop?.stop(.06);
+        tearLoop = null;
+        const direction = pack.direction, drop = stage.clientHeight;
+        const cardHeight = cards[0].offsetHeight;
+        const proxy = { p: pack.progress };
+        const rect = pointOf(front);
+
+        const tl = timeline({ onComplete: ready });
+        tl.to(proxy, { p: 1, duration: .14, ease: 'power2.in', onUpdate: () => setTear(proxy.p) })
+            .addLabel('rupture')
+            .call(() => {
+                audio.play('tear-final');
+                audio.play('strip-fly', { delay: .09, pan: direction * .4 });
+                fx.emit('shard', { x: rect.x + direction * rect.width / 2, y: rect.y - rect.height * .37, count: 22, color: '#f1f4f8', spreadY: 10 });
+            }, null, 'rupture')
+            // Recul du paquet, puis la bande s'envole avec son élan et retombe sous la scène.
+            .to([front, back], { y: 16, duration: .07, ease: 'power2.out' }, 'rupture')
+            .to([front, back], { y: 0, duration: .5, ease: 'elastic.out(1, .5)' }, 'rupture+=.07')
+            .to(pack.strip, { x: direction * rect.width * .9, rotation: direction * 46, rotationX: 55, duration: .95, ease: 'power1.out' }, 'rupture')
+            .to(pack.strip, { y: -70, duration: .28, ease: 'power2.out' }, 'rupture')
+            .to(pack.strip, { y: drop, duration: .67, ease: 'power2.in' }, 'rupture+=.28')
+            .addLabel('extract', 'rupture+=.38')
+            .call(() => audio.play('cards-extract'), null, 'extract')
+            .to(rig, { rotationX: 9, scale: 1, duration: .6, ease: 'sine.inOut' }, 'extract')
+            .to(deck, { y: -cardHeight * .5, duration: .68, ease: 'power2.inOut' }, 'extract')
+            .fromTo(cards, { y: index => 5 + index * 7, rotation: 0 },
+                { y: 0, rotation: index => (index - 2) * 1.6, duration: .75, stagger: .025, ease: 'back.out(1.6)' }, 'extract+=.08')
+            .addLabel('drop', 'extract+=.66')
+            // L'emballage est tiré vers le bas : il découvre le paquet de cartes et sort du cadre.
+            .to([front, back], { y: drop, rotation: -direction * 11, duration: .62, ease: 'power2.in' }, 'drop')
+            .call(() => audio.play('pack-drop'), null, 'drop+=.3')
+            .to(deck, { y: 0, scale: zoom(), duration: .6, ease: 'back.out(1.5)' }, 'drop+=.3')
+            .to(rig, { rotationX: 0, duration: .55, ease: 'power2.out' }, 'drop+=.3')
+            .to(cards, { rotation: 0, duration: .4, stagger: .02, ease: 'power2.out' }, 'drop+=.45')
+            .call(() => audio.play('card-place'), null, 'drop+=.72')
+            .set([front, back], { display: 'none' }, 'drop+=.68');
+        if (quick) tl.timeScale(2.4);
+    }
+
+    function openReduced() {
+        if (!flow.open()) return;
+        rig.classList.add('is-torn');
+        audio.play('tear-final');
+        gsap.set([front, back], { display: 'none' });
+        gsap.set(deck, { y: 0, scale: zoom() });
+        ready();
+    }
+
+    /* ---------- Révélation ---------- */
+
+    function ready() {
+        if (!flow.ready()) return;
+        root.classList.add('is-revealing');
+        if (quick) { toSummary({ flip: true }); return; }
+        setPrimary('Retourner la carte');
+        say('Touchez le paquet pour retourner la première carte.');
+        primary?.focus({ preventScroll: true });
+    }
+
+    function sheen(card, rank) {
+        const light = card.querySelector('.bo-sheen');
+        if (!light || reduced || rank < 2) return;
+        gsap.fromTo(light, { xPercent: -130, opacity: .9 }, { xPercent: 130, opacity: 0, duration: .9, ease: 'power2.inOut', delay: .15 });
+    }
+
+    function celebrate(card) {
+        const { key, profile } = info(card);
+        card.classList.add('is-revealed');
+        card.style.setProperty('--rarity', profile.color);
+        stage.style.setProperty('--rarity', profile.color);
+        stage.dataset.rarity = key;
+        audio.play(profile.sound);
+        if (!reduced && profile.effect) {
+            const rect = pointOf(card);
+            fx.emit(profile.effect, { x: rect.x, y: rect.y, count: profile.particles, color: profile.color, spreadX: rect.width * .75, spreadY: rect.height * .55 });
+        }
+        showCaption(card);
+        sheen(card, profile.rank);
+    }
+
+    function stash() {
+        if (!current) return;
+        const card = current;
+        current = null;
+        audio.play('card-slide', { pan: -.2 });
+        card.classList.add('is-stashed');
+        move(card, tray, { duration: .5 });
+    }
+
+    function advance() {
+        if (flow.phase !== 'reveal') return;
+        // Un second appui termine l'animation en cours au lieu de l'empiler.
+        if (step?.isActive()) { step.progress(1); return; }
+        const index = flow.reveal();
+        if (index === null) { toSummary({}); return; }
+
+        stash();
+        showCaption(null);
+        stage.removeAttribute('data-rarity');
+        fx.clear();
+        const card = cards[index], { profile } = info(card);
+        current = card;
+        card.classList.add('is-current');
+        updateProgress();
+        const last = index === cards.length - 1;
+
+        const finish = () => {
+            setPrimary(last ? 'Voir mon tirage' : 'Carte suivante');
+            say(last ? 'Dernière carte.' : 'Touchez la carte pour continuer.');
+        };
+
+        if (reduced) {
+            showFace(card);
+            celebrate(card);
+            finish();
+            return;
         }
 
+        const tilted = card.querySelector('.bo-tilt'), flip = card.querySelector('.bo-flip');
+        stage.style.setProperty('--rarity', profile.color);
+        step = timeline({ onComplete: finish });
+        step.to(tilted, { y: -18, scale: 1.05, rotationX: 8, rotationZ: -1.2, duration: .17, ease: 'power2.out' });
+        if (profile.hold) {
+            // L'attente ne précède que les cartes réellement rares : elle n'annonce rien de faux.
+            step.to(stage, { '--dim': .75, '--glow': profile.glow, duration: profile.hold * .6 }, '<')
+                .to(tilted, { y: -26, scale: 1.09, duration: profile.hold, ease: 'sine.in' }, '>-.05');
+        }
+        step.call(() => audio.play('card-flip'))
+            .to(flip, { rotationY: 90, duration: .17, ease: 'power2.in' })
+            .call(() => { showFace(card); celebrate(card); })
+            .set(flip, { rotationY: -90 })
+            .to(flip, { rotationY: 0, duration: .46, ease: 'back.out(1.5)' })
+            .to(tilted, { y: 0, scale: 1, rotationX: 0, rotationZ: 0, duration: .5, ease: 'power3.out' }, '<')
+            .to(stage, { '--dim': profile.rank >= 6 ? .45 : 0, '--glow': profile.glow, duration: .5 }, '<');
+    }
+
+    /* ---------- Récapitulatif ---------- */
+
+    function toSummary({ flip = false, instant = false }) {
+        if (!flow.finish()) return;
+        killTimelines();
+        quiet.pause();
+        tearLoop?.stop(.05);
+        tearLoop = null;
+        drag = null;
+        current = null;
+        showCaption(null);
+        fx.clear();
+        stage.removeAttribute('data-rarity');
+        gsap.set(stage, { '--dim': 0, '--glow': 0 });
+        if (pack) gsap.set([front, back], { display: 'none' });
+
+        root.classList.add('is-summary');
+        root.classList.remove('is-revealing', 'is-dragging');
+        summary.hidden = false;
+        updateProgress();
+
+        const still = instant || reduced;
+        cards.forEach((card, index) => {
+            const tl = move(card, grid, { instant: still, delay: flip ? index * .09 : index * .05, duration: .65 });
+            const inner = card.querySelectorAll('.bo-tilt, .bo-flip');
+            gsap.set(inner, { clearProps: 'all' });
+            card.classList.remove('is-current', 'is-stashed');
+            const { profile } = info(card);
+            card.style.setProperty('--rarity', profile.color);
+            const turn = () => { showFace(card); card.classList.add('is-revealed'); };
+            if (!card.classList.contains('is-face-down') || still || !tl) { turn(); return; }
+            const flipper = card.querySelector('.bo-flip');
+            tl.to(flipper, { rotationY: 90, duration: .14, ease: 'power2.in' }, .12)
+                .call(() => { turn(); audio.play('card-flip', { gain: .7 }); }, null, .26)
+                .fromTo(flipper, { rotationY: -90 }, { rotationY: 0, duration: .34, ease: 'back.out(1.4)', immediateRender: false }, .26);
+        });
+
+        if (!instant) {
+            // Mode rapide : une seule révélation sonore, celle de la meilleure carte.
+            const best = flip ? cards.map(info).sort((a, b) => b.profile.rank - a.profile.rank)[0] : null;
+            audio.play(best ? best.profile.sound : 'summary', { delay: best ? .45 : .1 });
+        }
+
+        const fresh = cards.filter(card => info(card).isNew).length;
+        one('.bo-summary-line').textContent = fresh
+            ? `${fresh} ${fresh > 1 ? 'nouvelles cartes' : 'nouvelle carte'} pour votre collection.`
+            : 'Aucune nouvelle carte cette fois : ces cartes étaient déjà dans votre collection.';
+
+        setPrimary(null);
+        if (skipButton) skipButton.hidden = true;
+        actions.hidden = false;
+        say('');
+        if (!still) gsap.from([...actions.children, ...summary.querySelectorAll('header > *')], { y: 14, opacity: 0, stagger: .05, duration: .45, delay: .3, ease: 'power2.out' });
         window.lucide?.createIcons();
     }
 
-    /* Passer l'animation : tout est affiché instantanément */
-    function finishInstantly() {
-        if (phase === "done") return;
-        sounds?.stop();
-
-        introTl?.kill();
-        revealTl?.kill();
-        fxTl?.kill();
-        slots.forEach(slot => gsap.killTweensOf(getVisual(slot)));
-
-        cleanupIntro();
-        hideMysteryCard();
-        resetRarityEffects();
-
-        phase = "collect";
-        busy = true;
-
-        for (let i = 0; i < total - 1; i++) {
-            archiveCard(i, true);
-        }
-
-        currentIndex = total - 1;
-        awaitingLast = false;
-        showCard(currentIndex, true);
-
-        showActions();
+    // Passer : tout est affiché immédiatement, sans son de révélation.
+    function skip() {
+        if (flow.phase === 'summary') return;
+        audio.stopAll(.05);
+        toSummary({ instant: true });
     }
 
-    /* ============================================================
-       ÉVÉNEMENTS
-       ============================================================ */
+    /* ---------- Cartes : reflets selon l'angle, détail ---------- */
 
-    pack.addEventListener("click", startOpening);
+    function followLight(node, event, strength = 12) {
+        const rect = node.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width - .5, y = (event.clientY - rect.top) / rect.height - .5;
+        node.style.setProperty('--mx', `${(x + .5) * 100}%`);
+        node.style.setProperty('--my', `${(y + .5) * 100}%`);
+        if (!reduced) gsap.to(node.querySelector('.bo-tilt'), { rotationY: x * strength, rotationX: -y * strength, duration: .3, overwrite: 'auto' });
+    }
 
-    slots.forEach((slot, index) => {
-        slot.addEventListener("click", event => {
-            event.preventDefault();
-            handleSlotClick(index);
+    function releaseLight(node) {
+        if (!reduced) gsap.to(node.querySelector('.bo-tilt'), { rotationY: 0, rotationX: 0, duration: .6, ease: 'power3.out' });
+    }
+
+    cards.forEach(card => {
+        card.addEventListener('pointermove', event => {
+            if (card.classList.contains('is-revealed') && !card.classList.contains('is-stashed') && !step?.isActive()) followLight(card, event);
+        });
+        card.addEventListener('pointerleave', () => { if (card.classList.contains('is-revealed')) releaseLight(card); });
+        card.addEventListener('click', () => {
+            if (flow.phase === 'reveal') advance();
+            else if (flow.phase === 'summary') openDetail(card);
         });
     });
 
-    skipButton?.addEventListener("click", event => {
-        event.preventDefault();
-        finishInstantly();
+    function openDetail(card) {
+        if (!detail?.showModal) return;
+        audio.unlock();
+        audio.play('ui-click');
+        const holder = detail.querySelector('.bo-detail-card');
+        const copy = card.cloneNode(true);
+        copy.removeAttribute('style');
+        copy.style.setProperty('--rarity', info(card).profile.color);
+        copy.querySelectorAll('[style]').forEach(node => { if (node.matches('.bo-tilt, .bo-flip, .bo-sheen')) node.removeAttribute('style'); });
+        copy.querySelector('.bo-open-detail')?.remove();
+        holder.replaceChildren(copy);
+        const { profile, isNew } = info(card);
+        detail.querySelector('h2').textContent = card.dataset.name;
+        detail.querySelector('p').textContent = `${profile.label} · ${isNew ? 'nouvelle carte' : 'déjà dans votre collection'}`;
+        copy.addEventListener('pointermove', event => followLight(copy, event, 20));
+        copy.addEventListener('pointerleave', () => releaseLight(copy));
+        detail.showModal();
+    }
+
+    detail?.addEventListener('click', event => {
+        if (event.target === detail || event.target.closest('[data-close]')) detail.close();
     });
 
-    let resizeTimer = null;
-    window.addEventListener("resize", () => {
-        clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(() => {
-            slots.forEach((slot, index) => {
-                if (!slot.classList.contains("is-archived")) return;
-                const visual = getVisual(slot);
-                if (!visual) return;
+    /* ---------- Commandes ---------- */
 
-                const target = getArchiveTransform(index);
-                gsap.killTweensOf(visual);
-                gsap.set(visual, {
-                    x: target.x, y: target.y, scale: target.scale,
-                    rotation: 0, rotateX: 0, rotateY: 0, filter: "none"
-                });
-            });
-        }, 100);
+    primary.addEventListener('click', () => {
+        audio.unlock();
+        if (flow.phase === 'sealed' || flow.phase === 'opening') open();
+        else advance();
     });
+    skipButton?.addEventListener('click', skip);
 
-    /* ============================================================
-       INITIALISATION
-       ============================================================ */
-
-    slots.forEach(slot => {
-        slot.classList.remove("is-current", "is-archived");
-        slot.classList.add("is-face-down");
-        slot.style.zIndex = "";
-
-        const visual = getVisual(slot);
-        if (!visual) return;
-
-        if (!visual.querySelector(".booster-card-sheen")) {
-            const sheen = document.createElement("span");
-            sheen.className = "booster-card-sheen";
-            visual.appendChild(sheen);
+    actions.querySelector('form')?.addEventListener('submit', event => {
+        const button = event.target.querySelector('button[type="submit"]');
+        if (button.disabled) { event.preventDefault(); return; }
+        if (window.navigator.onLine === false) {
+            event.preventDefault();
+            say('Vous êtes hors ligne : le booster n’a pas été acheté. Réessayez une fois la connexion revenue.');
+            return;
         }
+        button.disabled = true; // un seul achat par appui
+    });
+    window.addEventListener('pageshow', () => actions.querySelectorAll('button').forEach(button => { button.disabled = false; }));
 
-        // Cartes cachées dans le paquet
-        gsap.set(visual, { opacity: 0, visibility: "hidden", x: 0, y: 90, scale: .55, rotation: 0 });
+    const listeners = new window.AbortController();
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') { endDrag(); audio.stopAll(0); }
+        else redirectIfOpeningExpired();
+    }, { signal: listeners.signal });
+    window.addEventListener('resize', () => {
+        fx.resize();
+        if (pack && flow.phase === 'opening' && !running.size) setTear(pack.progress);
+        if (flow.phase === 'reveal') gsap.set(deck, { scale: zoom() });
+    }, { signal: listeners.signal });
+    window.addEventListener('pagehide', event => {
+        audio.dispose();
+        fx.clear();
+        if (event.persisted) return;
+        listeners.abort();
+        killTimelines();
+        quiet.kill();
     });
 
-    hideMysteryCard();
-    resetRarityEffects();
-    startIdle();
-    setInstruction("CLIQUEZ SUR LE BOOSTER");
-    updateCounters();
+    /* ---------- Départ ---------- */
+
+    gsap.set(deck, { y: -cards[0].offsetHeight * .115 });
+    setPrimary('Ouvrir pour moi');
+    say(reduced || quick ? 'Touchez le booster pour l’ouvrir.' : 'Glissez le long de la ligne pour déchirer.');
+    updateProgress();
+    buildPack();
     window.lucide?.createIcons();
 });
