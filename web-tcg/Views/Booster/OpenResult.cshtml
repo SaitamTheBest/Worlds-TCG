@@ -10,6 +10,7 @@
     var cards = Model.Cards.OrderBy(x => x.Position).ToList();
     var image = string.IsNullOrWhiteSpace(Model.BoosterImageUrl) ? "" : Url.Content(Model.BoosterImageUrl);
     var code = cards.FirstOrDefault()?.Card.CardSetCode;
+    var preview = ViewData["Preview"] as string;
 }
 
 <link rel="stylesheet" href="~/css/booster-pack.css" asp-append-version="true" />
@@ -22,7 +23,8 @@
      data-code="@code"
      data-sound-base-url="@Url.Content("~/sons/booster/")"
      data-opened-at="@Model.OpenedAt.ToUniversalTime().ToString("O")"
-     data-expires-after-seconds="60"
+     data-expires-after-seconds="@(preview == null ? 60 : 0)"
+     data-preview="@preview"
      data-expired-url="@boosterMenuUrl">
 
     <header class="bo-header">
@@ -37,7 +39,12 @@
 
     <div class="bo-stage">
         <div class="bo-ambient" aria-hidden="true"></div>
+        <div class="bo-artdrop" aria-hidden="true"><img alt="" /></div>
+        <canvas class="bo-gl" aria-hidden="true"></canvas>
         <div class="bo-halo" aria-hidden="true"></div>
+        <svg class="bo-rings bo-rings-back" viewBox="-100 -100 200 200" aria-hidden="true">
+            <g><path d="M -92 0 A 92 30 0 0 1 92 0" pathLength="180" transform="rotate(-14)" /><path d="M -78 0 A 78 46 0 0 1 78 0" pathLength="180" transform="rotate(22)" /></g>
+        </svg>
 
         <div class="bo-rig">
             <div class="bo-pack bo-pack-back" aria-hidden="true"></div>
@@ -76,7 +83,12 @@
                  aria-label="Ouvrir le booster @Model.CardSetName"></div>
         </div>
 
+        <svg class="bo-rings bo-rings-front" viewBox="-100 -100 200 200" aria-hidden="true">
+            <g><path d="M 92 0 A 92 30 0 0 1 -92 0" pathLength="180" transform="rotate(-14)" /><path d="M 78 0 A 78 46 0 0 1 -78 0" pathLength="180" transform="rotate(22)" /></g>
+        </svg>
         <canvas class="bo-fx" aria-hidden="true"></canvas>
+        <div class="bo-flash" aria-hidden="true"></div>
+        <div class="bo-banner" role="status" hidden><i aria-hidden="true"></i><strong></strong><i aria-hidden="true"></i><span class="bo-banner-note"></span></div>
 
         <p class="bo-caption" aria-live="polite"><strong></strong><span></span></p>
         <ol class="bo-tray" aria-label="Cartes déjà révélées"></ol>
@@ -95,19 +107,32 @@
 
         <div class="bo-controls">
             <button type="button" id="bo-primary" class="bo-btn bo-btn-gold">Ouvrir pour moi</button>
-            <button type="button" id="skip-opening" class="bo-btn">Passer</button>
+            <button type="button" id="skip-opening" class="bo-btn">Tout passer</button>
         </div>
 
         <div class="bo-actions" hidden>
-            <form asp-controller="Booster" asp-action="Open" method="post">
-                @Html.AntiForgeryToken()
-                <input type="hidden" name="id" value="@Model.CardSetId" />
-                <button type="submit" class="bo-btn bo-btn-gold">Ouvrir un autre booster</button>
-            </form>
+            @if (preview == null)
+            {
+                <form asp-controller="Booster" asp-action="Open" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.CardSetId" />
+                    <button type="submit" class="bo-btn bo-btn-gold">Ouvrir un autre booster</button>
+                </form>
+            }
+            else
+            {
+                @* La prévisualisation ne doit jamais pouvoir acheter. *@
+                <a asp-action="Preview" asp-route-scenario="@preview" class="bo-btn bo-btn-gold">Rejouer</a>
+            }
             <a asp-controller="Inventory" asp-action="Index" class="bo-btn">Voir ma collection</a>
             <a href="@boosterMenuUrl" class="bo-btn">Retour aux boosters</a>
         </div>
     </footer>
+
+    @if (preview != null)
+    {
+        <partial name="_BoosterPreview" />
+    }
 
     <dialog class="bo-detail" aria-labelledby="boDetailTitle">
         <div class="bo-detail-card"></div>
@@ -118,9 +143,17 @@
 </div>
 
 @section Scripts {
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@@3.12.2/dist/CustomEase.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@@3.12.2/dist/MotionPathPlugin.min.js"></script>
     <script src="~/js/booster-logic.js" asp-append-version="true"></script>
     <script src="~/js/booster-audio.js" asp-append-version="true"></script>
     <script src="~/js/booster-pack.js" asp-append-version="true"></script>
     <script src="~/js/booster-fx.js" asp-append-version="true"></script>
+    <script src="~/js/booster-vfx.js" asp-append-version="true"></script>
+    <script src="~/js/booster-sequences.js" asp-append-version="true"></script>
     <script src="~/js/booster-opening.js" asp-append-version="true"></script>
+    @if (preview != null)
+    {
+        <script src="~/js/booster-preview.js" asp-append-version="true"></script>
+    }
 }

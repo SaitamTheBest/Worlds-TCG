@@ -266,24 +266,16 @@ namespace web_tcg.Controllers
                 .AsNoTracking()
                 .Include(x => x.Cards)
                     .ThenInclude(x => x.Card)
-                        .ThenInclude(c => c.CardSet)
-                .Include(x => x.Cards)
-                    .ThenInclude(x => x.Card)
-                        .ThenInclude(c => c.Region)
-                .Include(x => x.Cards)
-                    .ThenInclude(x => x.Card)
-                        .ThenInclude(c => c.Country)
-            .Include(x => x.Cards).ThenInclude(x => x.Card).ThenInclude(c => c.PoliticalParty)
-                .Include(x => x.Cards)
-                    .ThenInclude(x => x.Card)
-                        .ThenInclude(c => c.Abilities)
-                .Include(x => x.Cards)
-                    .ThenInclude(x => x.Card)
-                        .ThenInclude(c => c.BaseCard)
-                            .ThenInclude(c => c!.Abilities)
                 .FirstOrDefaultAsync(x =>
                     x.Id == openingId &&
                     x.UserId == userId);
+
+            if (opening != null)
+            {
+                var ids = opening.Cards.Select(x => x.CardId).ToList();
+                var details = await CardsWithDetails().Where(c => ids.Contains(c.Id)).ToDictionaryAsync(c => c.Id);
+                foreach (var entry in opening.Cards) entry.Card = details[entry.CardId];
+            }
 
             /*
              * Même si quelqu'un modifie ses cookies ou essaye
@@ -318,6 +310,73 @@ namespace web_tcg.Controllers
                     nameof(Index));
             }
 
+            return View(await BuildOpeningModelAsync(opening));
+        }
+
+        /// <summary>
+        /// Prévisualisation des animations, réservée au développement. Lecture seule :
+        /// aucun tirage, aucun débit, aucune carte attribuée, rien d'enregistré.
+        /// </summary>
+        [HttpGet]
+        public async Task<IActionResult> Preview([FromServices] IWebHostEnvironment environment, string scenario = "mix")
+        {
+            if (!environment.IsDevelopment()) return NotFound();
+            if (!PreviewScenarios.TryGetValue(scenario, out var rarities))
+            {
+                scenario = "mix";
+                rarities = PreviewScenarios[scenario];
+            }
+
+            var pool = await CardsWithDetails().Where(c => c.IsActive).OrderBy(c => c.Id).ToListAsync();
+            if (pool.Count == 0) return Content("Aucune carte active : créez-en une pour prévisualiser les animations.");
+
+            var opening = new BoosterOpening { OpenedAt = DateTime.UtcNow };
+            for (var i = 0; i < rarities.Length; i++)
+            {
+                var eligible = BoosterCardSelectionService.FilterCards(pool.AsQueryable(), rarities[i]).ToList();
+                // Rareté absente de la base locale : une carte quelconque tient le rôle.
+                var card = eligible.Count > 0 ? eligible[i % eligible.Count] : pool[i % pool.Count];
+                opening.Cards.Add(new BoosterOpeningCard
+                {
+                    Position = i + 1, CardId = card.Id, Card = card,
+                    Rarity = rarities[i].ToString(), IsNew = i % 2 == 0
+                });
+            }
+
+            var model = await BuildOpeningModelAsync(opening);
+            // Le rôle joué doit aussi se voir sur la carte de remplacement.
+            foreach (var entry in model.Cards)
+            {
+                if (entry.Rarity == nameof(BoosterRarity.AlternateArt)) entry.Card.ArtType = CardArtType.AlternateArt;
+                if (entry.Rarity == nameof(BoosterRarity.FullArt)) entry.Card.ArtType = CardArtType.FullArt;
+            }
+            ViewData["Preview"] = scenario;
+            ViewData["PreviewScenarios"] = PreviewScenarios.Keys.ToList();
+            return View(nameof(OpenResult), model);
+        }
+
+        private static readonly Dictionary<string, BoosterRarity[]> PreviewScenarios = new()
+        {
+            ["classic"] = [BoosterRarity.Common, BoosterRarity.Common, BoosterRarity.Common, BoosterRarity.Common, BoosterRarity.Rare],
+            ["rare"] = [BoosterRarity.Common, BoosterRarity.Rare, BoosterRarity.Leader, BoosterRarity.SuperRare, BoosterRarity.UltraRare],
+            ["alt"] = [BoosterRarity.Common, BoosterRarity.AlternateArt],
+            ["fullart"] = [BoosterRarity.Common, BoosterRarity.FullArt],
+            ["secret"] = [BoosterRarity.Common, BoosterRarity.Secret],
+            ["mix"] = [BoosterRarity.Common, BoosterRarity.Rare, BoosterRarity.UltraRare, BoosterRarity.AlternateArt, BoosterRarity.FullArt]
+        };
+
+        private IQueryable<Card> CardsWithDetails() => _context.Cards
+            .AsNoTracking()
+            .Include(c => c.CardSet)
+            .Include(c => c.Region)
+            .Include(c => c.Country)
+            .Include(c => c.PoliticalParty)
+            .Include(c => c.Abilities)
+            .Include(c => c.BaseCard)
+                .ThenInclude(c => c!.Abilities);
+
+        private async Task<BoosterOpeningViewModel> BuildOpeningModelAsync(BoosterOpening opening)
+        {
             var gameplayCardIds = opening.Cards
                 .Select(x =>
                     x.Card.BaseCardId ??
@@ -509,7 +568,7 @@ namespace web_tcg.Controllers
                         cards
                 };
 
-            return View(model);
+            return model;
         }
     }
 }

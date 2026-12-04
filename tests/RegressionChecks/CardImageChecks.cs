@@ -76,7 +76,7 @@ public static class CardImageChecks
         }
     }
 
-    private sealed class ImageEnvironment : IWebHostEnvironment
+    internal sealed class ImageEnvironment : IWebHostEnvironment
     {
         public string WebRootPath { get; set; } = string.Empty;
         public IFileProvider WebRootFileProvider { get; set; } = new NullFileProvider();

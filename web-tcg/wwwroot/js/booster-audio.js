@@ -8,7 +8,9 @@
     const SINGLES = ['ui-hover', 'ui-click', 'pack-select', 'transition', 'tear-start', 'tear-loop', 'tear-final',
         'strip-fly', 'pack-drop', 'cards-extract', 'card-place', 'summary',
         'reveal-common', 'reveal-rare', 'reveal-leader', 'reveal-super-rare', 'reveal-ultra-rare',
-        'reveal-alternate-art', 'reveal-full-art', 'reveal-secret'];
+        'reveal-alternate-art', 'reveal-full-art', 'reveal-secret',
+        'summon-open', 'summon-riser', 'summon-impact', 'summon-form', 'charge-short',
+        'alt-charge', 'alt-impact', 'alt-signature', 'fa-charge', 'fa-crack', 'fa-shatter', 'fa-bloom'];
     const FILES = SINGLES.concat(...Object.entries(VARIANTS)
         .map(([name, count]) => Array.from({ length: count }, (_, i) => `${name}-${i + 1}`)));
     const MAX_PER_SOUND = 3, MAX_VOICES = 20, MIN_GAP = .035;

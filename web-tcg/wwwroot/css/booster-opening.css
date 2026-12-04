@@ -175,3 +175,66 @@ body:has(.booster-opening) { overflow: hidden; background: #070604; }
     .bo-tray { flex-direction: column; justify-content: center; top: 0; bottom: 0; left: clamp(16px, 4vw, 56px); right: auto; }
     .bo-tray .bo-card { --cw: min(66px, 9dvh); }
 }
+
+/* ---------- Mise en scène cinématographique : plans du décor au premier plan ---------- */
+@property --rim { syntax: '<number>'; inherits: true; initial-value: 0; }
+.bo-gl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.has-gl .bo-halo { opacity: calc(var(--glow) * .4); }
+.bo-artdrop { position: absolute; inset: 0; overflow: hidden; opacity: 0; pointer-events: none; }
+.bo-artdrop img { width: 100%; height: 100%; object-fit: cover; filter: blur(30px) saturate(1.5) brightness(.6); transform: scale(1.15); }
+.bo-artdrop img:not([src]) { display: none; }
+.bo-artdrop::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 46%, transparent 20%, #070604 78%); }
+
+.bo-rings { position: absolute; left: 50%; top: 50%; width: 600px; height: 600px; overflow: visible; opacity: 0; pointer-events: none; }
+.bo-rings path { fill: none; stroke: #fff; stroke-width: 1.1; stroke-dasharray: 38 6 4 6 2 6; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 5px #ff8ac8) drop-shadow(0 0 12px #6fe3ff); }
+.bo-rings path + path { stroke-width: .6; stroke-dasharray: 2 7; }
+.booster-opening .bo-stage[data-rarity="SECRET"] .bo-rings path { filter: drop-shadow(0 0 5px #ffb82e) drop-shadow(0 0 12px #ffdf85); }
+.bo-rings-front { z-index: 30; }
+
+.bo-flash { position: absolute; inset: 0; z-index: 42; opacity: 0; pointer-events: none; mix-blend-mode: screen; background: radial-gradient(ellipse at 50% 48%, #fff, #fff6 30%, transparent 70%); }
+.bo-echo { position: absolute; z-index: 38; height: auto; opacity: 0; pointer-events: none; mix-blend-mode: screen; -webkit-mask: radial-gradient(closest-side, #000 45%, transparent); mask: radial-gradient(closest-side, #000 45%, transparent); }
+
+/* Charge : le contour de la carte s'échauffe. */
+.bo-deck .bo-card.is-current::before { content: ""; position: absolute; inset: -1px; border-radius: 5% / 3.58%; box-shadow: 0 0 calc(var(--cw) * .09) 2px #fff, 0 0 calc(var(--cw) * .3) calc(var(--cw) * .05) var(--charge, #6fe3ff); opacity: var(--rim); pointer-events: none; }
+.bo-card[data-art-type="FullArt"] { --charge: #ff6fb5; }
+.bo-card[data-rarity="Secret"] { --charge: #ffb82e; }
+.bo-card.is-revealed::before { opacity: calc(var(--rim) * .35) !important; }
+
+.bo-cracks { position: absolute; inset: 0; z-index: 5; width: 100%; height: 100%; pointer-events: none; }
+.bo-cracks polyline { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linejoin: bevel; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px var(--charge, #ff6fb5)); }
+.bo-shard { position: absolute; inset: 0; z-index: 95; overflow: hidden; border-radius: 5% / 3.58%; pointer-events: none; will-change: transform, opacity; }
+
+/* Titre des cartes d'exception. */
+.bo-banner { position: absolute; z-index: 46; left: 8px; right: 8px; bottom: 4px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: clamp(8px, 2vw, 22px); pointer-events: none; text-align: center; perspective: 500px; }
+.bo-banner i { height: 2px; background: linear-gradient(90deg, transparent, var(--tone)); }
+.bo-banner i + strong + i { transform-origin: left; background: linear-gradient(90deg, var(--tone), transparent); }
+.bo-banner i:first-child { transform-origin: right; }
+.bo-banner strong { font: 900 clamp(2rem, 5.4vw, 3.4rem)/1 'Big Shoulders Display', 'Arial Narrow', sans-serif; text-transform: uppercase; white-space: nowrap; letter-spacing: .02em; }
+.bo-banner strong span { display: inline-block; background: var(--ink); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--tone) 65%, transparent)); }
+.bo-banner-note { grid-column: 1 / -1; color: #e9e4d6; font-size: .95rem; }
+.bo-banner[data-kind="alt"] { --tone: #2fe6c8; --ink: linear-gradient(180deg, #fff 18%, #7ff5dd 52%, #8f7bff); }
+.bo-banner[data-kind="fullart"] { --tone: #ff8ac8; --ink: linear-gradient(180deg, #fff 14%, #ffd3ea 38%, #ff8ac8 62%, #79e8ff); }
+.bo-banner[data-kind="secret"] { --tone: #ffc94a; --ink: linear-gradient(180deg, #fff8dc 20%, #ffd45c 55%, #a9741a); }
+
+/* Pendant une séquence, l'interface s'efface ; les commandes restent accessibles. */
+.bo-header, .bo-tray { transition: opacity .45s; }
+.booster-opening.is-cinematic :is(.bo-header, .bo-tray) { opacity: .16; }
+.booster-opening.is-cinematic .bo-hint { opacity: 0; }
+.booster-opening.is-cinematic .bo-footer { background: none; }
+.booster-opening.is-cinematic #bo-primary { border-color: #f6f2e744; background: #0006; color: #f6f2e7; }
+.booster-opening.is-summary :is(.bo-gl, .bo-rings, .bo-artdrop, .bo-banner) { display: none; }
+
+@media (max-width: 640px) {
+    .bo-banner { column-gap: 8px; }
+    /* Le titre prend la place des cartes rangées. */
+    .booster-opening:has(.bo-banner:not([hidden])) .bo-tray { visibility: hidden; }
+    .bo-banner strong { font-size: clamp(1.8rem, 9vw, 2.6rem); }
+}
+
+/* Panneau de prévisualisation (développement). */
+.bo-preview { position: absolute; z-index: 60; right: 8px; bottom: 8px; font-size: .85rem; text-align: right; }
+.bo-preview summary { padding: 6px 10px; border: 1px dashed #f6f2e755; background: #000c; cursor: pointer; }
+.bo-preview details > div { display: flex; flex-direction: column; align-items: stretch; gap: 6px; margin-top: 4px; padding: 10px; border: 1px solid #f6f2e733; background: #100e09; text-align: left; }
+.bo-preview a { color: #f4c430; }
+.bo-preview details:not([open]) { opacity: .6; }
+@media (max-width: 640px) { .bo-preview { top: 64px; bottom: auto; } }
