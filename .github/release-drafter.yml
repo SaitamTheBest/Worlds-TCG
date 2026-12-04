@@ -1,0 +1,53 @@
+name-template: 'Worlds TCG v$RESOLVED_VERSION'
+tag-template: 'v$RESOLVED_VERSION'
+# La seule release existante (v1.0.0-alpha) est une préversion : elle sert de point de départ.
+include-pre-releases: true
+
+categories:
+  - title: '✨ Nouveautés'
+    semver-increment: 'minor'
+    when:
+      labels: ['feature', 'enhancement']
+  - title: '🐛 Corrections'
+    when:
+      labels: ['fix', 'bug']
+  - title: '📚 Documentation'
+    when:
+      label: 'documentation'
+  - title: '⬆️ Dépendances'
+    collapse-after: 5
+    when:
+      label: 'dependencies'
+  - title: '🔧 Maintenance'
+    when:
+      label: 'maintenance'
+  - type: 'version-resolver'
+    semver-increment: 'major'
+    when:
+      label: 'breaking'
+  - type: 'pre-exclude'
+    when:
+      label: 'skip-changelog'
+
+change-template: '- $TITLE (#$NUMBER) @$AUTHOR'
+no-changes-template: 'Aucun changement depuis la version précédente.'
+
+template: |
+  $CHANGES
+
+  [Consulter tous les changements](https://github.com/$OWNER/$REPOSITORY/compare/$PREVIOUS_TAG...v$RESOLVED_VERSION)
+
+# Étiquettes posées d'après le titre de la pull request (convention feat:, fix:, etc.).
+autolabeler:
+  - label: 'feature'
+    title: ['/^feat(\(.+\))?!?:/i']
+  - label: 'fix'
+    title: ['/^fix(\(.+\))?!?:/i']
+  - label: 'documentation'
+    title: ['/^docs(\(.+\))?!?:/i']
+  - label: 'dependencies'
+    title: ['/^(build|chore)\(deps.*\)!?:/i']
+  - label: 'maintenance'
+    title: ['/^(chore(?!\(deps)|ci|build(?!\(deps)|refactor|test|perf|style)(\(.+\))?!?:/i']
+  - label: 'breaking'
+    title: ['/^[a-z]+(\(.+\))?!:/i']

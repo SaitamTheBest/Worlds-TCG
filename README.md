@@ -212,6 +212,8 @@ git tag -a v1.0.0 -m "Version 1.0.0"
 git push origin v1.0.0
 ```
 
+[Release Drafter](.github/workflows/release-drafter.yml) tient aussi un brouillon à jour à chaque fusion dans `master` et étiquette les pull requests d’après leur titre (`feat:`, `fix:`, etc.). Pour utiliser ce brouillon, publiez-le depuis la page Releases de GitHub : la création du tag déclenche l’annonce Discord. Pousser un tag à la main crée une release distincte et laisse le brouillon en place.
+
 L’absence du secret Discord ne bloque pas la création de la release. Le workflow peut être relancé manuellement pour un tag existant. Les tests de publication simulent GitHub et Discord et n’envoient pas de véritable annonce.
 
 ## Configuration et confidentialité
