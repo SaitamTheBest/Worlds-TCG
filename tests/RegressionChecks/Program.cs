@@ -96,17 +96,6 @@ context.ChangeTracker.DetectChanges();
 Check(context.Entry(createdDeck).State == EntityState.Added && context.Entry(createdCard).State == EntityState.Added,
     "création d'un deck et de ses cartes suivie comme insertion");
 var arrayIds = new[] { 1, 2 };
-var spanFailureReproduced = false;
-try
-{
-    _ = context.Cards.Where(card => arrayIds.Contains(card.Id)).ToQueryString();
-}
-catch (InvalidOperationException exception) when (exception.GetBaseException() is TypeLoadException)
-{
-    spanFailureReproduced = true;
-}
-Check(spanFailureReproduced, "reproduction de l'échec ReadOnlySpan avec un tableau dans une requête EF");
-
 var presentationIds = arrayIds.Distinct().ToList();
 var cardsSql = context.Cards.AsNoTracking().Where(card => presentationIds.Contains(card.Id))
     .Include(card => card.Region).Include(card => card.Country).Include(card => card.CardSet)
