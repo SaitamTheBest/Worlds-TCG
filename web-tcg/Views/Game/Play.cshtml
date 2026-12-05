@@ -16,7 +16,7 @@
       href="~/css/game.css"
       asp-append-version="true" />
 
-<div class="game-page"
+<div class="game-page" data-card-mode="gameplay"
      id="gamePage"
      data-match-id="@Model.MatchId">
 
@@ -215,7 +215,10 @@
 
     </section>
 
-    <aside class="game-sidebar">
+    <button type="button" id="gameJournalToggle" class="game-journal-toggle" aria-controls="gameSidebar" aria-expanded="false">
+        <i data-lucide="scroll-text"></i><span>Journal</span>
+    </button>
+    <aside class="game-sidebar" id="gameSidebar">
         <section class="game-guide" aria-label="Situation de la partie">
             <div class="game-guide-heading"><strong id="gamePhase">Préparation du plateau</strong><span id="gameConnection" role="status">Connexion…</span></div>
             <div class="game-guide-counts"><span id="gameOpponentHand"></span></div>
@@ -279,7 +282,11 @@
 <dialog id="gameOpeningDialog" class="game-opening-dialog" aria-labelledby="gameOpeningTitle" aria-describedby="gameOpeningStatus">
     <span class="game-result-kicker">DÉBUT DE PARTIE</span>
     <h2 id="gameOpeningTitle">Pile ou face</h2>
-    <div class="game-opening-players"><span id="gameOpeningMe"></span><span id="gameOpeningOpponent"></span></div>
+    <div class="game-versus">
+        <div class="game-versus-side"><div id="gameVersusMe" class="game-versus-card"></div><span id="gameOpeningMe"></span></div>
+        <b aria-hidden="true">VS</b>
+        <div class="game-versus-side"><div id="gameVersusOpponent" class="game-versus-card"></div><span id="gameOpeningOpponent"></span></div>
+    </div>
     <div class="game-opening-coin-stage" aria-hidden="true">
         <div id="gameOpeningCoin" class="game-opening-coin">
             <div class="game-opening-face"><img id="gameOpeningMeAvatar" alt="" /><span id="gameOpeningMeInitial"></span></div>
@@ -287,6 +294,7 @@
         </div>
     </div>
     <p id="gameOpeningStatus" role="status" aria-live="polite">Qui va commencer ?</p>
+    <button type="button" class="game-opening-skip">Aller au plateau</button>
 </dialog>
 <dialog id="gameResultDialog" class="game-result-dialog" aria-labelledby="gameResultTitle">
     <span class="game-result-emblem" id="gameResultEmblem" aria-hidden="true">✦</span>
@@ -313,7 +321,7 @@
 <dialog id="gameCardDialog" class="game-card-dialog" aria-labelledby="gameCardDialogTitle">
     <button type="button" id="gameCardDialogClose" class="game-dialog-close" aria-label="Fermer">×</button>
     <div class="game-card-dialog-layout">
-        <div id="gameCardDialogPreview" class="game-card-dialog-preview"></div>
+        <div id="gameCardDialogPreview" class="game-card-dialog-preview" data-card-mode="inspection"></div>
         <div class="game-card-dialog-details">
             <h2 id="gameCardDialogTitle">Carte</h2>
             <p id="gameCardDialogStatus" role="status" aria-live="polite"></p>

@@ -24,6 +24,13 @@ namespace web_tcg.Models.Inventory
         public string? SearchQuery { get; set; }
 
         public string CurrentSort { get; set; } = "name";
+        public web_tcg.Data.Enums.CardType? Type { get; set; }
+        public web_tcg.Data.Enums.CardRarity? Rarity { get; set; }
+        public bool Duplicates { get; set; }
+
+        /// <summary>Totaux de toute la collection, indépendamment des filtres.</summary>
+        public int CollectionUnique { get; set; }
+        public int CollectionTotal { get; set; }
     }
 
     /// <summary>

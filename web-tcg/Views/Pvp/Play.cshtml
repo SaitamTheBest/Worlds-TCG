@@ -1,267 +1,164 @@
-@using web_tcg.Models.Home
-@model HomeViewModel
+@model web_tcg.Models.Pvp.PvpLobbyViewModel
 
 @{
     ViewData["Title"] = "PVP";
+    var selected = Model.Decks.FirstOrDefault(d => d.CardCount == 40) ?? Model.Decks.FirstOrDefault();
+    var french = System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
 }
 
-<link rel="stylesheet"
-      href="~/css/pvp.css"
-      asp-append-version="true" />
+<link rel="stylesheet" href="~/css/pvp.css" asp-append-version="true" />
 
 @Html.AntiForgeryToken()
 
-<main class="worlds-pvp">
+<div class="wt-page lobby">
+    <div class="wt-wrap">
 
-    <div class="worlds-container">
-
-        <header class="worlds-pvp-header">
-
-            <span class="worlds-kicker">
-                AFFRONTEMENT
-            </span>
-
-            <h1>
-                Mode PVP
-            </h1>
-
-            <p class="worlds-pvp-subtitle">
-                Combattez en temps réel et grimpez les classements.
-            </p>
-
+        <header class="wt-head">
+            <div>
+                <h1>Arène</h1>
+                <p>Choisissez votre deck, puis votre adversaire.</p>
+            </div>
+            <div class="lobby-activity" role="status" aria-live="polite">
+                <span class="wt-chip"><strong id="matchmakingPlayersInGame">—</strong> joueurs en partie</span>
+                <span class="wt-chip wt-chip--gold"><strong id="matchmakingPlayersInQueue">—</strong> joueurs en file d’attente</span>
+            </div>
         </header>
 
-        <!-- =========================================================
-             DEUX MODES DE JEU
-             ========================================================= -->
+        @* La recherche d'adversaire et le lancement contre l'IA lisent ces deux listes. *@
+        <select id="worldsVsPvpDeckSelect" hidden aria-hidden="true">
+            @foreach (var deck in Model.Decks) { <option value="@deck.Id" selected="@(deck == selected)">@deck.Name</option> }
+        </select>
+        <select id="worldsVsIaDeckSelect" hidden aria-hidden="true">
+            @foreach (var deck in Model.Decks) { <option value="@deck.Id" selected="@(deck == selected)">@deck.Name</option> }
+        </select>
 
-        <div class="worlds-pvp-modes">
-
-            <div class="worlds-matchmaking-activity" role="status" aria-live="polite">
-                <span><strong id="matchmakingPlayersInGame">—</strong> joueurs en partie</span>
-                <span><strong id="matchmakingPlayersInQueue">—</strong> joueurs en file d’attente</span>
-            </div>
-
-            <!-- ========= MODE JOUEUR vs JOUEUR ========= -->
-
-            <div class="worlds-pvp-mode-section">
-
-                <article class="worlds-pvp-card">
-
-                    <header class="worlds-pvp-card-header">
-
-                        <span>
-                            VS JOUEUR
-                        </span>
-
-                        <h2>
-                            <i data-lucide="users"></i> PVP
-                        </h2>
-
-                    </header>
-
-                    @if (Model.UserDecks.Count == 0)
+        <section class="lobby-stage" aria-label="Préparation du combat" style="--region:@(selected?.RegionColor ?? "#3a3421")">
+            <div class="lobby-side">
+                <div class="lobby-champion" id="lobbyChampion">
+                    @if (selected?.LeaderImageUrl is { } art)
                     {
-                        <p class="worlds-pvp-empty">
-                            Créez un deck pour lancer une partie PVP contre un autre joueur.
-                        </p>
+                        <img src="@art" alt="" />
                     }
-                        <div class="worlds-pvp-body">
-
-                            <div class="worlds-pvp-field">
-
-                                <label for="worldsVsPvpDeckSelect">
-                                    Deck
-                                </label>
-
-                                <select id="worldsVsPvpDeckSelect">
-                                    @foreach (var deck in Model.UserDecks)
-                                    {
-                                        <option value="@deck.Id">
-                                            @deck.Name
-                                        </option>
-                                    }
-                                </select>
-
-                            </div>
-
-                            <button type="button"
-                                    id="worldsVsPvpJoinButton"
-                                    class="worlds-btn worlds-btn-gold">
-
-                                <i data-lucide="zap"></i>
-
-                                <span>
-                                    Rechercher un joueur
-                                </span>
-
-                            </button>
-
-                            <div class="worlds-pvp-status"
-                                 id="worldsVsPvpStatus">
-                            </div>
-
-                        </div>
-
-                </article>
-
-                <!-- FILE D'ATTENTE PVP -->
-
-                <section class="worlds-pvp-queue"
-                         id="worldsVsPvpQueueSection"
-                         hidden>
-
-                    <article class="worlds-pvp-card">
-
-                        <header class="worlds-pvp-card-header">
-
-                            <span>
-                                MATCHMAKING
-                            </span>
-
-                            <h2>
-                                En attente...
-                            </h2>
-
-                        </header>
-
-                        <div class="worlds-pvp-queue-content">
-
-                            <div class="worlds-pvp-queue-animation">
-                                <div class="worlds-pvp-queue-spinner"></div>
-                            </div>
-
-                            <p id="worldsVsPvpQueueMessage">
-                                Recherche d'un adversaire...
-                            </p>
-
-                            <button type="button"
-                                    id="worldsVsPvpCancelButton"
-                                    class="worlds-btn worlds-btn-ghost">
-
-                                <i data-lucide="x"></i>
-
-                                <span>
-                                    Annuler
-                                </span>
-
-                            </button>
-
-                        </div>
-
-                    </article>
-
-                </section>
-
+                </div>
+                <div class="lobby-identity">
+                    <span class="wt-avatar">
+                        @if (string.IsNullOrWhiteSpace(Model.AvatarUrl)) { @Model.Username[..1] }
+                        else { <img src="@Model.AvatarUrl" alt="" /> }
+                    </span>
+                    <span>
+                        <strong>@Model.Username</strong>
+                        <small>@Model.XP.ToString("#,0", french) XP</small>
+                    </span>
+                </div>
+                <p class="lobby-deck-line">
+                    <span id="lobbyDeckName">@(selected?.Name ?? "Aucun deck")</span>
+                    <small id="lobbyLeaderName">@selected?.LeaderName</small>
+                </p>
             </div>
 
-            <!-- ========= MODE JOUEUR vs IA ========= -->
+            <span class="lobby-vs" aria-hidden="true">VS</span>
 
-            <div class="worlds-pvp-mode-section">
+            <div class="lobby-actions">
+                <button type="button" id="worldsVsPvpJoinButton" class="wt-btn wt-btn--gold wt-btn--big">
+                    <i data-lucide="swords"></i><span>Rechercher un joueur</span>
+                </button>
+                <div class="worlds-pvp-status" id="worldsVsPvpStatus"></div>
 
-                <article class="worlds-pvp-card">
+                <button type="button" id="worldsVsIaPlayButton" class="wt-btn">
+                    <i data-lucide="bot"></i><span>S’entraîner contre l’IA</span>
+                </button>
+                <div class="worlds-pvp-status" id="worldsVsIaStatus"></div>
 
-                    <header class="worlds-pvp-card-header">
+                <a class="lobby-link" asp-controller="Friends" asp-action="Index">Défier un ami</a>
+            </div>
 
-                        <span>
-                            VS IA
-                        </span>
+            <div class="lobby-search" id="worldsVsPvpQueueSection" hidden>
+                <div class="lobby-radar" aria-hidden="true"></div>
+                <h2>Recherche d’un adversaire</h2>
+                <p class="lobby-timer" id="lobbyTimer" aria-hidden="true">0:00</p>
+                <p id="worldsVsPvpQueueMessage">Vous serez envoyé sur le plateau dès qu’un joueur est trouvé.</p>
+                <button type="button" id="worldsVsPvpCancelButton" class="wt-btn">
+                    <i data-lucide="x"></i><span>Annuler</span>
+                </button>
+            </div>
 
-                        <h2>
-                            <i data-lucide="bot"></i> Contre l'IA
-                        </h2>
+            <div class="lobby-search" id="worldsVsIaQueueSection" hidden>
+                <div class="lobby-radar" aria-hidden="true"></div>
+                <h2>Préparation du plateau</h2>
+                <p id="worldsVsIaQueueMessage">Lancement de la partie contre l’IA…</p>
+            </div>
+        </section>
 
-                    </header>
+        <div class="lobby-grid">
+            <section class="wt-panel" aria-labelledby="lobbyDecksTitle">
+                <div class="wt-panel-head">
+                    <h2 id="lobbyDecksTitle">Votre deck</h2>
+                    <a class="lobby-link" asp-controller="Deck" asp-action="Manage">Gérer les decks</a>
+                </div>
+                @if (Model.Decks.Count == 0)
+                {
+                    <div class="wt-empty">
+                        <p>Il vous faut un deck de 40 cartes pour entrer dans l’arène.</p>
+                        <a class="wt-btn wt-btn--gold" asp-controller="Deck" asp-action="Manage">Créer un deck</a>
+                    </div>
+                }
+                else
+                {
+                    <fieldset class="lobby-decks" id="lobbyDeckPicker">
+                        <legend class="sr-only">Deck utilisé pour la prochaine partie</legend>
+                        @foreach (var deck in Model.Decks)
+                        {
+                            <label class="lobby-deck" style="--region:@deck.RegionColor">
+                                <input type="radio" name="lobbyDeck" value="@deck.Id" checked="@(deck == selected)"
+                                       data-name="@deck.Name" data-leader="@deck.LeaderName" data-art="@deck.LeaderImageUrl" data-region="@deck.RegionColor" />
+                                <span class="lobby-deck-art">
+                                    @if (deck.LeaderImageUrl != null) { <img src="@deck.LeaderImageUrl" alt="" loading="lazy" decoding="async" /> }
+                                </span>
+                                <span class="lobby-deck-text">
+                                    <strong>@deck.Name</strong>
+                                    <small>@deck.LeaderName</small>
+                                    <small class="@(deck.CardCount == 40 ? "is-ready" : "is-short")">
+                                        @(deck.CardCount == 40 ? "Prêt · 40 cartes" : $"Incomplet · {deck.CardCount}/40")
+                                    </small>
+                                </span>
+                            </label>
+                        }
+                    </fieldset>
+                }
+            </section>
 
-                    @if (Model.UserDecks.Count == 0)
+            <section class="wt-panel" aria-labelledby="lobbyHistoryTitle">
+                <div class="wt-panel-head">
+                    <h2 id="lobbyHistoryTitle">Vos combats</h2>
+                    @if (Model.Played > 0)
                     {
-                        <p class="worlds-pvp-empty">
-                            Créez un deck pour affronter l'IA.
-                        </p>
+                        <span class="wt-muted">@Model.Wins victoire@(Model.Wins > 1 ? "s" : "") sur @Model.Played</span>
                     }
-                        <div class="worlds-pvp-body">
-
-                            <div class="worlds-pvp-field">
-
-                                <label for="worldsVsIaDeckSelect">
-                                    Deck
-                                </label>
-
-                                <select id="worldsVsIaDeckSelect">
-                                    @foreach (var deck in Model.UserDecks)
-                                    {
-                                        <option value="@deck.Id">
-                                            @deck.Name
-                                        </option>
-                                    }
-                                </select>
-
-                            </div>
-
-                            <button type="button"
-                                    id="worldsVsIaPlayButton"
-                                    class="worlds-btn worlds-btn-secondary">
-
-                                <i data-lucide="bot"></i>
-
-                                <span>
-                                    Lancer la partie
-                                </span>
-
-                            </button>
-
-                            <div class="worlds-pvp-status"
-                                 id="worldsVsIaStatus">
-                            </div>
-
-                        </div>
-
-                </article>
-
-                <!-- ÉCRAN DE LANCEMENT IA -->
-
-                <section class="worlds-pvp-queue"
-                         id="worldsVsIaQueueSection"
-                         hidden>
-
-                    <article class="worlds-pvp-card">
-
-                        <header class="worlds-pvp-card-header">
-
-                            <span>
-                                DÉMARRAGE
-                            </span>
-
-                            <h2>
-                                Préparation...
-                            </h2>
-
-                        </header>
-
-                        <div class="worlds-pvp-queue-content">
-
-                            <div class="worlds-pvp-queue-animation">
-                                <div class="worlds-pvp-queue-spinner"></div>
-                            </div>
-
-                            <p id="worldsVsIaQueueMessage">
-                                Lancement de la partie contre l'IA...
-                            </p>
-
-                        </div>
-
-                    </article>
-
-                </section>
-
-            </div>
-
+                </div>
+                @if (Model.Recent.Count == 0)
+                {
+                    <div class="wt-empty"><p>Aucune partie terminée pour le moment.</p></div>
+                }
+                else
+                {
+                    <ol class="lobby-history">
+                        @foreach (var match in Model.Recent)
+                        {
+                            var kind = match.Won == null ? "none" : match.Won.Value ? "win" : "loss";
+                            <li data-result="@kind">
+                                <b>@(match.Won == null ? "Sans vainqueur" : match.Won.Value ? "Victoire" : "Défaite")</b>
+                                <span>contre @match.Opponent</span>
+                                @if (match.FinishedAt is { } at)
+                                {
+                                    <time datetime="@at.ToString("O")">@at.ToLocalTime().ToString("d MMM", french)</time>
+                                }
+                            </li>
+                        }
+                    </ol>
+                }
+            </section>
         </div>
-
     </div>
+</div>
 
-</main>
-
-<script src="~/js/pvp-lobby.js"
-        asp-append-version="true"></script>
-
+<script src="~/js/pvp-lobby.js" asp-append-version="true"></script>

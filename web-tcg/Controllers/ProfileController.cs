@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -316,9 +316,30 @@ namespace web_tcg.Controllers
 
         private async Task<ProfileViewModel> BuildViewModelAsync(ApplicationUser user)
         {
-            var inventory = await _context.UserCardCollections
+            var ownedCards = await _context.UserCardCollections
                 .AsNoTracking()
                 .Where(x => x.UserId == user.Id && x.Quantity > 0)
+                .OrderBy(x => x.Card.Name)
+                .Select(x => new ProfileCardOption(
+                    x.CardId,
+                    x.Card.Name,
+                    x.Card.ImageUrl,
+                    x.Card.CardSet.Code + "-" + x.Card.CollectionNumber,
+                    x.Card.Rarity,
+                    x.Quantity))
+                .ToListAsync();
+
+            var showcaseRows = await _context.UserProfileShowcaseCards
+                .AsNoTracking()
+                .Where(x => x.UserId == user.Id)
+                .OrderBy(x => x.Position)
+                .ToListAsync();
+            var showcaseIds = showcaseRows.Select(x => x.CardId).ToList();
+
+            // Seules les trois cartes de la vitrine sont rendues en entier.
+            var inventory = await _context.UserCardCollections
+                .AsNoTracking()
+                .Where(x => x.UserId == user.Id && x.Quantity > 0 && showcaseIds.Contains(x.CardId))
                 .Include(x => x.Card)
                     .ThenInclude(x => x.Region)
                 .Include(x => x.Card)
@@ -352,34 +373,17 @@ namespace web_tcg.Controllers
                     x => x.CardId,
                     x => x.HealthPoints);
 
-            var ownedCards = inventory
-                .Select(item => new ProfileCardViewModel
-                {
-                    CardId = item.CardId,
-                    Card = BuildCardViewModel(
-                        item.Card,
-                        leaderHealthPoints,
-                        characterHealthPoints)
-                })
-                .OrderBy(x => x.Card.Name)
-                .ToList();
-
-            var ownedById = ownedCards
-                .ToDictionary(x => x.CardId);
-
-            var showcaseRows = await _context.UserProfileShowcaseCards
-                .AsNoTracking()
-                .Where(x => x.UserId == user.Id)
-                .OrderBy(x => x.Position)
-                .ToListAsync();
+            var showcaseById = inventory.ToDictionary(
+                x => x.CardId,
+                x => BuildCardViewModel(x.Card, leaderHealthPoints, characterHealthPoints));
 
             var showcaseCards = showcaseRows
-                .Where(x => ownedById.ContainsKey(x.CardId))
+                .Where(x => showcaseById.ContainsKey(x.CardId))
                 .Select(x => new ProfileCardViewModel
                 {
                     CardId = x.CardId,
                     Position = x.Position,
-                    Card = ownedById[x.CardId].Card
+                    Card = showcaseById[x.CardId]
                 })
                 .ToList();
 
@@ -391,7 +395,9 @@ namespace web_tcg.Controllers
                 XP = user.XP,
                 CreatedAt = user.CreatedAt,
                 ShowcaseCards = showcaseCards,
-                OwnedCards = ownedCards
+                OwnedCards = ownedCards,
+                TotalCopies = ownedCards.Sum(x => x.Quantity),
+                Overview = await web_tcg.Services.PlayerOverview.LoadAsync(_context, user.Id)
             };
         }
 

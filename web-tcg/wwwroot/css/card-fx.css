@@ -13,18 +13,16 @@
 
 .tcg-card[data-fx], .tcg-card-back[data-fx] { touch-action: pan-y; }
 
-/* Sans WebGL : un film fixe, discret mais différent selon le matériau. */
-[data-fx="css"][data-material]:not([data-material="gloss"])::after {
+/* Au repos : un reflet fixe, sans mode de fusion ni canevas, qui signale la rareté. */
+.tcg-card:is(.tcg-card-sr, .tcg-card-ur, .tcg-card-altart, .tcg-card-fullart):not(.tcg-card-secret):not([data-fx="gl"])::after {
     content: "";
     position: absolute;
     inset: 0;
     z-index: 60;
     border-radius: inherit;
     pointer-events: none;
-    mix-blend-mode: color-dodge;
-    opacity: .3;
-    background: linear-gradient(115deg, #0000 20%, #ff7ab8 34%, #ffe27a 44%, #7affd2 54%, #7ab4ff 64%, #0000 78%);
+    background: linear-gradient(115deg, #0000 38%, #cfe6ff14 46%, #ffffff1f 50%, #ffe3c414 54%, #0000 62%);
 }
-[data-fx="css"][data-material="gold"]::after, [data-fx="css"][data-material="leader"]::after {
-    background: linear-gradient(115deg, #0000 22%, #8a6a14 38%, #ffe08a 50%, #8a6a14 62%, #0000 78%);
+.tcg-card-ur:not([data-fx="gl"])::after {
+    background: linear-gradient(115deg, #0000 36%, #ffd76a1f 46%, #fff3c42e 50%, #ffd76a1f 54%, #0000 64%) !important;
 }

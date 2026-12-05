@@ -1,8 +1,12 @@
-<link rel="stylesheet" href="~/css/card-back.css" asp-append-version="true" />
+@if (!ViewContext.HttpContext.Items.ContainsKey("card-back-assets"))
+{
+    ViewContext.HttpContext.Items["card-back-assets"] = true;
+    <link rel="stylesheet" href="~/css/card-back.css" asp-append-version="true" />
+}
 
 <div class="tcg-card-back" role="img" aria-label="Dos de carte Worlds TCG">
     <span class="tcg-card-back__seal" aria-hidden="true"></span>
-    <img class="tcg-card-back__logo" src="~/worlds-tcg-logo.png"
+    <img class="tcg-card-back__logo" src="~/worlds-tcg-logo.webp"
          asp-append-version="true" alt="" decoding="async" />
     <span class="tcg-card-back__brand" aria-hidden="true">
         WORLDS TCG

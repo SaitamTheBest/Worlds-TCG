@@ -10,6 +10,10 @@ namespace web_tcg.Models.Deck
         public int LeaderCardId { get; init; }
         public int TotalCards { get; init; }
         public bool IsComplete { get; init; }
+        public DateTime UpdatedAt { get; init; }
+        public string? LeaderImageUrl { get; init; }
+        public string? RegionColor { get; init; }
+        public List<string?> KeyImageUrls { get; init; } = new();
     }
 
     public sealed class DeckDetailDto
@@ -68,6 +72,7 @@ namespace web_tcg.Models.Deck
 
     public sealed class DeckDisplayViewModel
     {
+        public Guid Id { get; init; }
         public string Name { get; init; } = string.Empty;
         public web_tcg.Models.Card.CardViewModel Leader { get; init; } = null!;
         public List<(web_tcg.Models.Card.CardViewModel Card, int Quantity)> Cards { get; init; } = new();

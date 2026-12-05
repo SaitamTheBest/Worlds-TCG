@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using web_tcg.Models.Card;
 
 namespace web_tcg.Models.Profile
@@ -14,9 +14,15 @@ namespace web_tcg.Models.Profile
         public IReadOnlyList<ProfileCardViewModel> ShowcaseCards { get; init; } =
             Array.Empty<ProfileCardViewModel>();
 
-        public IReadOnlyList<ProfileCardViewModel> OwnedCards { get; init; } =
-            Array.Empty<ProfileCardViewModel>();
+        /// <summary>Entrées légères du sélecteur de vitrine : pas de rendu de carte complet.</summary>
+        public IReadOnlyList<ProfileCardOption> OwnedCards { get; init; } =
+            Array.Empty<ProfileCardOption>();
+
+        public int TotalCopies { get; init; }
+        public web_tcg.Models.Pvp.PvpLobbyViewModel Overview { get; init; } = new();
     }
+
+    public sealed record ProfileCardOption(int CardId, string Name, string? ImageUrl, string Number, web_tcg.Data.Enums.CardRarity? Rarity, int Quantity);
 
     public sealed class ProfileCardViewModel
     {

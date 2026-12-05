@@ -36,24 +36,40 @@ namespace web_tcg.Controllers
                 await _context.Set<DeckEntity>()
                     .AsNoTracking()
                     .Where(x => x.UserId == UserId)
-                    .Include(x => x.LeaderCard)
-                    .Include(x => x.Cards)
-                    .OrderBy(x => x.Name)
+                    .OrderByDescending(x => x.UpdatedAt)
+                    .Select(x => new
+                    {
+                        x.Id,
+                        x.Name,
+                        x.UpdatedAt,
+                        x.LeaderCardId,
+                        LeaderName = x.LeaderCard.Name,
+                        LeaderImageUrl = x.LeaderCard.ImageUrl,
+                        RegionColor = x.LeaderCard.Region.Color,
+                        Total = x.Cards.Sum(c => c.Quantity),
+                        // Les cartes les plus chères servent d'illustrations à la couverture du deck.
+                        KeyImageUrls = x.Cards
+                            .OrderByDescending(c => c.Card.BaseCard != null ? c.Card.BaseCard.UsageCost : c.Card.UsageCost)
+                            .ThenBy(c => c.CardId)
+                            .Select(c => c.Card.ImageUrl)
+                            .Take(4)
+                            .ToList()
+                    })
                     .ToListAsync();
 
-            var result =
-                decks.Select(x => new DeckSummaryDto
-                {
-                    Id = x.Id,
-                    Name = x.Name,
-                    LeaderName = x.LeaderCard.Name,
-                    LeaderCardId = x.LeaderCardId,
-                    TotalCards = x.Cards.Sum(c => c.Quantity),
-                    IsComplete = x.Cards.Sum(c => c.Quantity) == 40
-                })
-                .ToList();
-
-            return Json(result);
+            return Json(decks.Select(x => new DeckSummaryDto
+            {
+                Id = x.Id,
+                Name = x.Name,
+                LeaderName = x.LeaderName,
+                LeaderCardId = x.LeaderCardId,
+                TotalCards = x.Total,
+                IsComplete = x.Total == 40,
+                UpdatedAt = x.UpdatedAt,
+                LeaderImageUrl = x.LeaderImageUrl,
+                RegionColor = x.RegionColor,
+                KeyImageUrls = x.KeyImageUrls
+            }));
         }
 
         [HttpGet("{id:guid}")]
@@ -428,7 +444,7 @@ namespace web_tcg.Controllers
             var leader = cards.FirstOrDefault(x => x.Id == deck.LeaderCardId);
             if (leader == null) return NotFound();
             return View("Display", new DeckDisplayViewModel {
-                Name = deck.Name, Leader = leader,
+                Id = deck.Id, Name = deck.Name, Leader = leader,
                 Cards = deck.Cards.Where(x => cards.Any(c => c.Id == x.CardId))
                     .Select(x => (cards.First(c => c.Id == x.CardId), x.Quantity))
                     .OrderBy(x => x.Item1.Name).ToList()

@@ -1,63 +1,119 @@
 @using web_tcg.Data.Entities
 @model web_tcg.Models.Friends.FriendsIndexViewModel
-@{ ViewData["Title"]="Amis"; }
-<link rel="stylesheet" href="~/css/friends.css" asp-append-version="true" />
-<main class="friends-page" data-friends-page>
-    <header class="friends-header"><div><span class="friends-kicker">COMMUNAUTÉ</span><h1>Amis</h1><p>Retrouvez vos amis, discutez et échangez vos cartes.</p></div></header>
-    @await Html.PartialAsync("_Feedback")
-    <p class="friends-refresh" data-friends-refresh hidden>Votre liste d'amis a changé. <button type="button" onclick="location.reload()">Actualiser</button></p>
-    @if(Model.Duels.Count>0) {
-        <section class="friends-panel"><h2>Duels en attente</h2>
-        @foreach(var duel in Model.Duels) {
-            <article class="friends-person"><strong>@(duel.InviterId==Model.UserId?"Votre invitation au duel":"Invitation au duel reçue")</strong>
-                <a href="/Friends/Duel/@duel.Id" class="friends-button">@(duel.InviterId==Model.UserId?"Reprendre l’attente":"Voir l’invitation")</a></article>
-        }
-        </section>
-    }
-    <section class="friends-panel"><h2>Rechercher des joueurs</h2>
-        <form method="get" class="friends-search"><input name="search" value="@Model.Search" placeholder="Pseudo du joueur" maxlength="100" aria-label="Rechercher un joueur" /><button class="friends-button">Rechercher</button></form>
-        @if(Model.Search.Length>0) {
-            @if(Model.Results.Count==0) {<p>Aucun joueur trouvé.</p>}
-            <div class="friends-list">
-            @foreach(var player in Model.Results) {
-                var relation=Model.Relations.FirstOrDefault(x=>x.FirstUserId==player.Id||x.SecondUserId==player.Id);
-                <article class="friends-person"><div class="friends-person-name">
-                    @if(player.AvatarUrl!=null) {<img src="@player.AvatarUrl" alt="" />}<strong>@player.UserName</strong></div>
-                    @if(relation==null) {<form method="post" asp-action="SendInvitation"><input type="hidden" name="targetId" value="@player.Id" /><button class="friends-button">Ajouter en ami</button></form>}
-                    else {<span>@(relation.Status==FriendshipStatus.Accepted?"Déjà amis":"Invitation en attente")</span>}
-                </article>
-            }
-            </div>
-        }
-    </section>
-    <section class="friends-panel"><h2>Invitations reçues</h2>
-        @{var incoming=Model.Relations.Where(x=>x.Status==FriendshipStatus.Pending&&x.RequesterId!=Model.UserId).ToList();}
-        @if(incoming.Count==0) {<p>Aucune invitation en attente.</p>}
-        @foreach(var relation in incoming) {
-            var player=relation.FirstUserId==Model.UserId?relation.SecondUser:relation.FirstUser;
-            <article class="friends-person"><strong>@player.UserName</strong><form method="post" asp-action="Invitation" asp-route-id="@relation.Id" class="friends-actions">
-                <button name="accept" value="true" class="friends-button">Accepter</button><button name="accept" value="false" class="friends-button secondary">Refuser</button>
-            </form></article>
-        }
-    </section>
-    <section class="friends-panel"><h2>Mes amis</h2>
-        @{var accepted=Model.Relations.Where(x=>x.Status==FriendshipStatus.Accepted).ToList();}
-        @if(accepted.Count==0) {<p>Recherchez un joueur pour envoyer votre première invitation.</p>}
-        <div class="friends-list">
-        @foreach(var relation in accepted) {
-            var player=relation.FirstUserId==Model.UserId?relation.SecondUser:relation.FirstUser;
-            <article class="friends-person"><div class="friends-person-name">@if(player.AvatarUrl!=null){<img src="@player.AvatarUrl" alt="" />}<strong>@player.UserName</strong></div>
-                <div class="friends-actions"><a asp-action="Conversation" asp-route-id="@relation.Id" class="friends-button secondary"><i data-lucide="message-circle"></i>Messages</a>
-                <a asp-action="CreateTrade" asp-route-id="@relation.Id" class="friends-button"><i data-lucide="arrow-left-right"></i>Échanger</a>
-                <a href="/Friends/Duel/Create/@relation.Id" class="friends-button"><i data-lucide="swords"></i>Duel PVP</a></div>
-            </article>
-        }
+@{
+    ViewData["Title"] = "Amis";
+    var accepted = Model.Relations.Where(x => x.Status == FriendshipStatus.Accepted).ToList();
+    var incoming = Model.Relations.Where(x => x.Status == FriendshipStatus.Pending && x.RequesterId != Model.UserId).ToList();
+    var outgoing = Model.Relations.Where(x => x.Status == FriendshipStatus.Pending && x.RequesterId == Model.UserId).ToList();
+    ApplicationUser Other(Friendship relation) => relation.FirstUserId == Model.UserId ? relation.SecondUser : relation.FirstUser;
+
+    void Person(ApplicationUser player, string? detail = null)
+    {
+        <div class="friends-person-name">
+            <span class="wt-avatar" aria-hidden="true">
+                @if (player.AvatarUrl != null) { <img src="@player.AvatarUrl" alt="" loading="lazy" /> }
+                else { @((player.UserName ?? "?")[..1]) }
+            </span>
+            <div><strong>@player.UserName</strong>@if (detail != null) { <small>@detail</small> }</div>
         </div>
-    </section>
-    <section class="friends-panel"><h2>Invitations envoyées</h2>
-        @{var outgoing=Model.Relations.Where(x=>x.Status==FriendshipStatus.Pending&&x.RequesterId==Model.UserId).ToList();}
-        @if(outgoing.Count==0) {<p>Aucune invitation envoyée en attente.</p>}
-        @foreach(var relation in outgoing) {<p>@(relation.FirstUserId==Model.UserId?relation.SecondUser.UserName:relation.FirstUser.UserName) · En attente de réponse</p>}
-    </section>
+    }
+}
+<link rel="stylesheet" href="~/css/friends.css" asp-append-version="true" />
+<main class="wt-page friends-page" data-friends-page>
+    <div class="wt-wrap">
+        <header class="wt-head">
+            <div><h1>Amis</h1><p>Discutez, échangez des cartes et défiez-vous en duel.</p></div>
+            <form method="get" class="friends-search" role="search">
+                <input type="search" name="search" class="wt-input" value="@Model.Search" placeholder="Pseudo d’un joueur" maxlength="100" aria-label="Rechercher un joueur" />
+                <button class="friends-button">Rechercher</button>
+            </form>
+        </header>
+
+        @await Html.PartialAsync("_Feedback")
+        <p class="friends-refresh" data-friends-refresh hidden>Votre liste d'amis a changé. <button type="button" onclick="location.reload()">Actualiser</button></p>
+
+        @if (Model.Search.Length > 0)
+        {
+            <section class="friends-panel">
+                <h2>Résultats pour « @Model.Search »</h2>
+                @if (Model.Results.Count == 0) { <p>Aucun joueur trouvé. Vérifiez l’orthographe du pseudo.</p> }
+                <div class="friends-list">
+                    @foreach (var player in Model.Results)
+                    {
+                        var relation = Model.Relations.FirstOrDefault(x => x.FirstUserId == player.Id || x.SecondUserId == player.Id);
+                        <article class="friends-person">
+                            @{ Person(player); }
+                            @if (relation == null)
+                            {
+                                <form method="post" asp-action="SendInvitation"><input type="hidden" name="targetId" value="@player.Id" /><button class="friends-button">Ajouter en ami</button></form>
+                            }
+                            else { <span class="wt-chip">@(relation.Status == FriendshipStatus.Accepted ? "Déjà amis" : "Invitation en attente")</span> }
+                        </article>
+                    }
+                </div>
+            </section>
+        }
+
+        <div class="friends-layout">
+            <section class="friends-panel">
+                <h2>Mes amis <span class="friends-count">@accepted.Count</span></h2>
+                @if (accepted.Count == 0)
+                {
+                    <div class="wt-empty"><p>Personne ici pour l’instant. Cherchez un pseudo pour envoyer votre première invitation.</p></div>
+                }
+                <div class="friends-roster">
+                    @foreach (var relation in accepted)
+                    {
+                        <article class="friends-person">
+                            @{ Person(Other(relation)); }
+                            <div class="friends-actions">
+                                <a href="/Friends/Duel/Create/@relation.Id" class="friends-button"><i data-lucide="swords"></i>Duel</a>
+                                <a asp-action="CreateTrade" asp-route-id="@relation.Id" class="friends-button secondary"><i data-lucide="arrow-left-right"></i>Échanger</a>
+                                <a asp-action="Conversation" asp-route-id="@relation.Id" class="friends-button secondary"><i data-lucide="message-circle"></i>Messages</a>
+                            </div>
+                        </article>
+                    }
+                </div>
+            </section>
+
+            <div class="friends-side">
+                @if (Model.Duels.Count > 0)
+                {
+                    <section class="friends-panel friends-panel--alert">
+                        <h2>Duels en attente</h2>
+                        @foreach (var duel in Model.Duels)
+                        {
+                            <article class="friends-person">
+                                <strong>@(duel.InviterId == Model.UserId ? "Votre invitation au duel" : "Invitation au duel reçue")</strong>
+                                <a href="/Friends/Duel/@duel.Id" class="friends-button">@(duel.InviterId == Model.UserId ? "Reprendre l’attente" : "Voir l’invitation")</a>
+                            </article>
+                        }
+                    </section>
+                }
+                <section class="friends-panel">
+                    <h2>Invitations reçues <span class="friends-count">@incoming.Count</span></h2>
+                    @if (incoming.Count == 0) { <p>Aucune invitation en attente.</p> }
+                    @foreach (var relation in incoming)
+                    {
+                        <article class="friends-person">
+                            @{ Person(Other(relation)); }
+                            <form method="post" asp-action="Invitation" asp-route-id="@relation.Id" class="friends-actions">
+                                <button name="accept" value="true" class="friends-button">Accepter</button>
+                                <button name="accept" value="false" class="friends-button secondary">Refuser</button>
+                            </form>
+                        </article>
+                    }
+                </section>
+                <section class="friends-panel">
+                    <h2>Invitations envoyées <span class="friends-count">@outgoing.Count</span></h2>
+                    @if (outgoing.Count == 0) { <p>Aucune invitation envoyée en attente.</p> }
+                    @foreach (var relation in outgoing)
+                    {
+                        <article class="friends-person">@{ Person(Other(relation), "En attente de réponse"); }</article>
+                    }
+                </section>
+            </div>
+        </div>
+    </div>
 </main>
 @section Scripts {<script src="~/js/friends.js" asp-append-version="true"></script>}

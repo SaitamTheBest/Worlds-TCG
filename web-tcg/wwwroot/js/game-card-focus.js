@@ -16,6 +16,7 @@
         const id = card.querySelector('[data-card-component]')?.dataset.cardComponent;
         if (!id) return hide();
         const mount = document.createElement('div');
+        mount.dataset.cardMode = 'inspection';
         mount.className = 'game-card-focus-mount';
         mount.dataset.cardComponent = id;
         visual.replaceChildren(mount);
