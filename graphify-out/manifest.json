@@ -2244,9 +2244,9 @@
     "semantic_hash": ""
   },
   "web-tcg/wwwroot/css/game.css": {
-    "mtime": 1796478053.068504,
-    "seen": 1796479351.6453521,
-    "ast_hash": "82717d3829eef95e55b44c670248f797",
+    "mtime": 1796479820.21233,
+    "seen": 1796479963.7964444,
+    "ast_hash": "aea29b7148502e7d5c5ff855c7e21576",
     "semantic_hash": ""
   },
   "web-tcg/wwwroot/css/home.css": {
@@ -2436,9 +2436,9 @@
     "semantic_hash": ""
   },
   "web-tcg/wwwroot/js/game.js": {
-    "mtime": 1796478270.4473052,
-    "seen": 1796479351.6518044,
-    "ast_hash": "e06b8e95c1e6566af4286fbccb49d6ee",
+    "mtime": 1796479820.210267,
+    "seen": 1796479963.805644,
+    "ast_hash": "88425e2df90ae8f9463c18b694aa50db",
     "semantic_hash": ""
   },
   "web-tcg/wwwroot/js/inventory-discard.js": {

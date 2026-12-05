@@ -443,7 +443,7 @@
         if (!board?.clientHeight) return;
         const rows = page.querySelectorAll(".game-board-row");
         const height = Math.min(...[...rows].map(row => row.clientHeight));
-        const width = Math.max(28, Math.floor(Math.min(180, (board.clientWidth - 88) / 5.85, (height - 64) * 63 / 88)));
+        const width = Math.max(28, Math.floor(Math.min(180, (board.clientWidth - 88) / 5.85, (height - 44) * 63 / 88)));
         page.style.setProperty("--game-card-width", `${width}px`);
         updateHandSpacing();
         if (opponentPreview) renderOpponentPreview();
