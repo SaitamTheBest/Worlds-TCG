@@ -34,7 +34,8 @@
     refreshActivity();
     if (!pvpSelect || !iaSelect || !join || !play) return;
     const originalLabel = join.innerHTML;
-    let connection, connecting, mode = 'idle';
+    const picker = byId('lobbyDeckPicker');
+    let connection, connecting, mode = 'idle', clock = 0;
     function status(element, message, error = false) {
         element.textContent = message;
         element.setAttribute('role', error ? 'alert' : 'status');
@@ -49,8 +50,32 @@
         if (pvpSection) pvpSection.hidden = !['joining', 'waiting', 'matched'].includes(mode);
         if (iaSection) iaSection.hidden = mode !== 'ai';
         if (home) join.innerHTML = mode === 'waiting' ? 'Annuler la recherche' : originalLabel;
+        if (picker) picker.disabled = mode !== 'idle';
+        tick(mode === 'waiting');
         if (window.lucide) window.lucide.createIcons();
     }
+    // Durée réelle d'attente : le compteur ne tourne que pendant la recherche.
+    function tick(on) {
+        const output = byId('lobbyTimer');
+        if (!output || on === !!clock) return;
+        if (!on) { window.clearInterval(clock); clock = 0; return; }
+        const since = Date.now();
+        const show = () => { const s = Math.floor((Date.now() - since) / 1000); output.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+        show();
+        clock = window.setInterval(show, 1000);
+    }
+    // Le deck choisi alimente les deux modes et la mise en scène.
+    picker?.addEventListener('change', event => {
+        const { value, dataset } = event.target;
+        pvpSelect.value = iaSelect.value = value;
+        byId('lobbyDeckName').textContent = dataset.name;
+        byId('lobbyLeaderName').textContent = dataset.leader;
+        const champion = byId('lobbyChampion'), art = document.createElement('img');
+        art.alt = ''; art.src = dataset.art || '';
+        champion.replaceChildren(...(dataset.art ? [art] : []));
+        champion.closest('.lobby-stage').style.setProperty('--region', dataset.region);
+        update();
+    });
     function message(error) {
         const text = error?.message || String(error) || 'La demande a échoué.';
         const marker = text.indexOf('HubException:');

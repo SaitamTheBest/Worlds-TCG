@@ -1,36 +1,39 @@
 @model web_tcg.Models.Deck.DeckDisplayViewModel
-@{ ViewData["Title"] = Model.Name; }
+@{
+    ViewData["Title"] = Model.Name;
+    var total = Model.Cards.Sum(x => x.Quantity);
+}
 <link rel="stylesheet" href="~/css/deck-management.css" asp-append-version="true" />
-<main class="worlds-deck-management">
-    <div class="worlds-container">
-        <header class="worlds-deck-header">
-            <div><span class="worlds-kicker">DECK</span><h1>@Model.Name</h1>
-                <p class="worlds-deck-subtitle">@Model.Cards.Sum(x => x.Quantity) / 40 cartes · 1 leader</p>
+<main class="wt-page dk">
+    <div class="wt-wrap">
+        <header class="wt-head">
+            <div>
+                <h1>@Model.Name</h1>
+                <p>@(total == 40 ? "Prêt à jouer" : "Incomplet") · @total / 40 cartes · Leader : @Model.Leader.Name</p>
             </div>
-            <a class="worlds-btn worlds-btn-secondary" href="@Url.Action("Manage", "Deck")"><i data-lucide="arrow-left"></i>Mes decks</a>
+            <div class="dk-head-actions">
+                <a class="wt-btn" href="@Url.Action("Manage", "Deck")">Mes decks</a>
+                <a class="wt-btn wt-btn--gold" href="/Deck/Manage?edit=@Model.Id">Modifier</a>
+            </div>
         </header>
-        <div class="worlds-deck-display-content">
-        <aside>
-        <h2>Leader</h2>
-        <div class="worlds-deck-display-leader">
-            <div class="worlds-deck-card-mount">@await Component.InvokeAsync("Card", new { model = Model.Leader })</div>
-            <strong>@Model.Leader.Name</strong>
-        </div>
-        </aside>
-        <section>
-        <h2>Cartes (@Model.Cards.Sum(x => x.Quantity))</h2>
-        <div class="worlds-deck-display-grid">
-            @foreach (var item in Model.Cards)
-            {
-                <article class="worlds-deck-display-card">
-                    <span class="worlds-deck-display-quantity">×@item.Quantity</span>
-                    <div class="worlds-deck-card-mount">@await Component.InvokeAsync("Card", new { model = item.Card })</div>
-                    <strong>@item.Card.Name</strong>
-                </article>
-            }
-        </div>
-        @if (Model.Cards.Count == 0) { <p class="worlds-deck-subtitle">Ce deck ne contient pas encore de cartes.</p> }
-        </section>
+        <div class="dk-display">
+            <aside>
+                <h2>Leader</h2>
+                <div class="worlds-deck-card-mount dk-display-leader">@await Component.InvokeAsync("Card", new { model = Model.Leader })</div>
+            </aside>
+            <section>
+                <h2>Cartes</h2>
+                @if (Model.Cards.Count == 0) { <p class="wt-empty">Ce deck ne contient pas encore de cartes.</p> }
+                <div class="dk-display-grid">
+                    @foreach (var item in Model.Cards)
+                    {
+                        <article aria-label="@item.Card.Name, @item.Quantity exemplaire(s)">
+                            <div class="worlds-deck-card-mount">@await Component.InvokeAsync("Card", new { model = item.Card })</div>
+                            <span class="dk-quantity">×@item.Quantity</span>
+                        </article>
+                    }
+                </div>
+            </section>
         </div>
     </div>
 </main>

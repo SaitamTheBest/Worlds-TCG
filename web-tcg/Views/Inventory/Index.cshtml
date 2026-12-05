@@ -1,459 +1,123 @@
+@using web_tcg.Data.Enums
 @model web_tcg.Models.Inventory.InventoryViewModel
 
 @{
     ViewData["Title"] = "Mon Inventaire";
+    var filtered = !string.IsNullOrWhiteSpace(Model.SearchQuery) || Model.Type != null || Model.Rarity != null || Model.Duplicates;
+    string PageUrl(int page) => Url.Action("Index", "Inventory", new { page, search = Model.SearchQuery, sortBy = Model.CurrentSort, type = Model.Type, rarity = Model.Rarity, duplicates = Model.Duplicates ? "true" : null })!;
+    var categories = new (CardType? Value, string Label)[] { (null, "Toutes"), (CardType.Leader, "Leaders"), (CardType.Character, "Personnages"), (CardType.PoliticalDecision, "Décisions"), (CardType.Location, "Lieux"), (CardType.Secret, "Secrètes") };
+    var rarities = new (CardRarity Value, string Label)[] { (CardRarity.Common, "Commune"), (CardRarity.Rare, "Rare"), (CardRarity.SuperRare, "Super rare"), (CardRarity.UltraRare, "Ultra rare"), (CardRarity.Gold, "Or") };
+    var sorts = new (string Value, string Label)[] { ("name", "Nom"), ("rarity", "Rareté"), ("type", "Type"), ("date", "Date d’ajout"), ("quantity", "Quantité") };
 }
 
-<link rel="stylesheet"
-      href="~/css/inventory.css"
-      asp-append-version="true" />
+<link rel="stylesheet" href="~/css/inventory.css" asp-append-version="true" />
 
-<div class="inventory-page inventory-compact">
-    @if (TempData["InventorySuccess"] is string success)
-    { <p class="inventory-feedback" role="status">@success</p> }
-    @if (TempData["InventoryError"] is string error)
-    { <p class="inventory-feedback inventory-feedback-error" role="alert">@error</p> }
-
-    <!-- =========================================================
-         HERO
-         ========================================================= -->
-
-    <section class="inventory-hero">
-
-        <div class="inventory-hero-grid"></div>
-
-        <div class="inventory-hero-glow inventory-hero-glow-left"></div>
-        <div class="inventory-hero-glow inventory-hero-glow-right"></div>
-
-        <div class="inventory-hero-content">
-
-            <div class="inventory-eyebrow">
-                <span class="inventory-eyebrow-dot"></span>
-                COLLECTION PERSONNELLE
+<div class="wt-page">
+    <div class="wt-wrap">
+        <header class="wt-head">
+            <div>
+                <h1>Inventaire</h1>
+                <p>@Model.CollectionUnique carte(s) différente(s) · @Model.CollectionTotal exemplaire(s)</p>
             </div>
+            <a class="wt-btn wt-btn--gold" asp-controller="Booster" asp-action="Index">Ouvrir un booster</a>
+        </header>
 
-            <h1 class="inventory-title">
-                Mon
-                <span>Inventaire</span>
-            </h1>
+        @if (TempData["InventorySuccess"] is string success) { <p class="wt-note" role="status">@success</p> }
+        @if (TempData["InventoryError"] is string error) { <p class="wt-note wt-note--error" role="alert">@error</p> }
 
-            <p class="inventory-subtitle">
-                Retrouvez et explorez toutes les cartes
-                que vous avez collectées.
-            </p>
-
-        </div>
-
-    </section>
-
-
-    <!-- =========================================================
-         STATISTIQUES
-         ========================================================= -->
-
-    <section class="inventory-stats-section">
-
-        <div class="inventory-stat-card">
-
-            <div class="inventory-stat-icon">
-                <i data-lucide="layers"></i>
-            </div>
-
-            <div class="inventory-stat-content">
-
-                <span class="inventory-stat-label">
-                    CARTES TOTALES
-                </span>
-
-                <strong class="inventory-stat-value">
-                    @Model.TotalCards
-                </strong>
-
-            </div>
-
-        </div>
-
-
-        <div class="inventory-stat-card">
-
-            <div class="inventory-stat-icon">
-                <i data-lucide="sparkles"></i>
-            </div>
-
-            <div class="inventory-stat-content">
-
-                <span class="inventory-stat-label">
-                    CARTES UNIQUES
-                </span>
-
-                <strong class="inventory-stat-value">
-                    @Model.UniqueCards
-                </strong>
-
-            </div>
-
-        </div>
-
-
-        <div class="inventory-stat-card">
-
-            <div class="inventory-stat-icon">
-                <i data-lucide="package"></i>
-            </div>
-
-            <div class="inventory-stat-content">
-
-                <span class="inventory-stat-label">
-                    COLLECTION
-                </span>
-
-                <strong class="inventory-stat-value">
-                    @Model.UniqueCards
-                </strong>
-
-            </div>
-
-        </div>
-
-    </section>
-
-
-    <!-- =========================================================
-         CONTENT
-         ========================================================= -->
-
-    <section class="inventory-content">
-
-        <!-- =====================================================
-             TOOLBAR
-             ===================================================== -->
-
-        <div class="inventory-toolbar">
-
-            <div class="inventory-toolbar-heading">
-
-                <span class="inventory-section-label">
-                    COLLECTION
-                </span>
-
-                <h2>
-                    Mes cartes
-                </h2>
-
-            </div>
-
-
-            <form method="get"
-                  class="inventory-controls">
-
-                <div class="inventory-search">
-
-                    <i data-lucide="search"></i>
-
-                    <input type="text"
-                           name="search"
-                           placeholder="Rechercher une carte..."
-                           value="@Model.SearchQuery"
-                           autocomplete="off" />
-
-                </div>
-
-
-                <div class="inventory-sort">
-
-                    <i data-lucide="arrow-up-down"></i>
-
-                    <select name="sortBy"
-                            id="sortBy"
-                            onchange="this.form.submit()">
-
-                        <option value="name"
-                                selected="@(Model.CurrentSort == "name")">
-                            Nom
-                        </option>
-
-                        <option value="rarity"
-                                selected="@(Model.CurrentSort == "rarity")">
-                            Rareté
-                        </option>
-
-                        <option value="type"
-                                selected="@(Model.CurrentSort == "type")">
-                            Type
-                        </option>
-
-                        <option value="date"
-                                selected="@(Model.CurrentSort == "date")">
-                            Date d'ajout
-                        </option>
-
-                        <option value="quantity"
-                                selected="@(Model.CurrentSort == "quantity")">
-                            Quantité
-                        </option>
-
-                    </select>
-
-                </div>
-
-
-                <button type="submit"
-                        class="inventory-search-button">
-
-                    <i data-lucide="search"></i>
-
-                    <span>
-                        Rechercher
-                    </span>
-
-                </button>
-
-            </form>
-
-        </div>
-
-
-        @if (!Model.Items.Any())
+        @if (Model.CollectionUnique == 0)
         {
-            <!-- =================================================
-                 EMPTY STATE
-                 ================================================= -->
-
-            <div class="inventory-empty">
-
-                <div class="inventory-empty-visual">
-
-                    <div class="inventory-empty-ring"></div>
-
-                    <div class="inventory-empty-icon">
-                        <i data-lucide="library"></i>
-                    </div>
-
-                </div>
-
-                <span class="inventory-empty-label">
-                    COLLECTION VIDE
-                </span>
-
-                <h2>
-                    Votre inventaire est vide
-                </h2>
-
-                <p>
-                    Ouvrez votre premier booster pour commencer
-                    à construire votre collection.
-                </p>
-
-                <a href="@Url.Action("Index", "Booster")"
-                   class="inventory-primary-button">
-
-                    <i data-lucide="package-open"></i>
-
-                    Voir les boosters
-
-                </a>
-
+            <div class="wt-empty">
+                <h2>Votre collection est vide</h2>
+                <p>Ouvrez un premier booster pour obtenir vos premières cartes.</p>
+                <a class="wt-btn wt-btn--gold" asp-controller="Booster" asp-action="Index">Voir les boosters</a>
             </div>
         }
         else
         {
-            <!-- =================================================
-                 COLLECTION HEADER
-                 ================================================= -->
-
-            <div class="inventory-collection-header">
-
-                <div class="inventory-collection-count">
-
-                    <span>
-                        COLLECTION
-                    </span>
-
-                    <strong>
-                        @Model.UniqueCards carte(s) unique(s)
-                    </strong>
-
-                </div>
-
-                <div class="inventory-collection-status">
-
-                    <span class="inventory-status-dot"></span>
-
-                    @Model.TotalCards CARTE(S)
-
-                </div>
-
-            </div>
-
-
-            <!-- =================================================
-                 CARD GRID
-                 ================================================= -->
-
-            <form method="post" asp-action="DiscardSelection" id="inventoryBulkDiscard" class="inventory-selection-toolbar">
-                <input type="hidden" name="returnUrl" value="@Url.Action("Index", "Inventory", new { page = Model.Page, search = Model.SearchQuery, sortBy = Model.CurrentSort })" />
-                <button type="button" id="inventorySelectionToggle" aria-pressed="false">Sélectionner des cartes</button>
-                <button type="button" id="inventorySelectionAll" hidden>Tout sélectionner sur cette page</button>
-                <span id="inventorySelectionCount" role="status" hidden></span>
-                <button type="submit" id="inventorySelectionDiscard" hidden disabled>Défausser la sélection</button>
-                <div id="inventorySelectionInputs"></div>
-            </form>
-            <div class="inventory-card-grid" id="inventorySelectionGrid">
-                @foreach (var item in Model.Items)
-                {
-                    <article class="inventory-card-item">
-                        <label class="inventory-selection-choice" hidden>
-                            <input type="checkbox" data-inventory-select value="@item.Id" data-quantity="@item.Quantity" data-name="@item.Card.Name" aria-label="Sélectionner tous les exemplaires de @item.Card.Name" />
-                            Sélectionner
+            <form method="get" asp-action="Index" class="inv-filters" role="search">
+                <fieldset class="inv-categories">
+                    <legend class="inv-sr">Catégorie</legend>
+                    @foreach (var category in categories)
+                    {
+                        <label>
+                            <input type="radio" name="type" value="@category.Value" checked="@(Model.Type == category.Value)" onchange="this.form.requestSubmit()" />
+                            <span>@category.Label</span>
                         </label>
+                    }
+                </fieldset>
+                <div class="inv-filter-row">
+                    <input type="search" name="search" class="wt-input" value="@Model.SearchQuery" placeholder="Nom, région, pays ou extension" aria-label="Rechercher une carte" autocomplete="off" />
+                    <select name="rarity" class="wt-input" aria-label="Rareté" onchange="this.form.requestSubmit()">
+                        <option value="">Toutes les raretés</option>
+                        @foreach (var item in rarities) { <option value="@item.Value" selected="@(Model.Rarity == item.Value)">@item.Label</option> }
+                    </select>
+                    <select name="sortBy" class="wt-input" aria-label="Trier par" onchange="this.form.requestSubmit()">
+                        @foreach (var sort in sorts) { <option value="@sort.Value" selected="@(Model.CurrentSort == sort.Value)">Tri : @sort.Label</option> }
+                    </select>
+                    <label class="inv-toggle"><input type="checkbox" name="duplicates" value="true" checked="@Model.Duplicates" onchange="this.form.requestSubmit()" /> Doublons seulement</label>
+                    <button type="submit" class="wt-btn">Rechercher</button>
+                </div>
+            </form>
 
-                        <a href="@Url.Action("Detail", "Inventory", new { id = item.Id })"
-                           class="inventory-card-clickable"
-                           aria-label="Voir les détails de @item.Card.Name">
+            @if (!Model.Items.Any())
+            {
+                <div class="wt-empty">
+                    <h2>Aucune carte trouvée</h2>
+                    <p>Aucune carte de votre collection ne correspond à ces filtres.</p>
+                    <a class="wt-btn" asp-action="Index">Effacer les filtres</a>
+                </div>
+            }
+            else
+            {
+                <form method="post" asp-action="DiscardSelection" id="inventoryBulkDiscard" class="inv-selection">
+                    <input type="hidden" name="returnUrl" value="@PageUrl(Model.Page)" />
+                    @if (filtered) { <span class="wt-muted">@Model.UniqueCards résultat(s)</span> }
+                    <button type="button" id="inventorySelectionToggle" class="wt-btn" aria-pressed="false">Sélectionner des cartes</button>
+                    <button type="button" id="inventorySelectionAll" class="wt-btn" hidden>Tout sélectionner sur cette page</button>
+                    <span id="inventorySelectionCount" role="status" hidden></span>
+                    <button type="submit" id="inventorySelectionDiscard" class="wt-btn wt-btn--danger" hidden disabled>Défausser la sélection</button>
+                    <div id="inventorySelectionInputs"></div>
+                </form>
 
-                            <div class="inventory-card-quantity">
-                                <span>×</span>
-                                <strong>@item.Quantity</strong>
-                            </div>
+                <div class="inv-grid" id="inventorySelectionGrid">
+                    @foreach (var item in Model.Items)
+                    {
+                        <article class="inventory-card-item">
+                            <label class="inventory-selection-choice" hidden>
+                                <input type="checkbox" data-inventory-select value="@item.Id" data-quantity="@item.Quantity" data-name="@item.Card.Name" aria-label="Sélectionner tous les exemplaires de @item.Card.Name" />
+                                Sélectionner
+                            </label>
+                            <a href="@Url.Action("Detail", "Inventory", new { id = item.Id })" class="inventory-card-clickable" aria-label="Voir @item.Card.Name, @item.Quantity exemplaire(s)">
+                                <div class="inventory-card-mount">@await Component.InvokeAsync("Card", new { model = item.Card })</div>
+                                @if (item.Quantity > 1) { <span class="inv-quantity">×@item.Quantity</span> }
+                                <strong>@item.Card.Name</strong>
+                            </a>
+                            <details class="inv-more">
+                                <summary>Défausser</summary>
+                                <form method="post" asp-action="DiscardCard" data-inventory-discard data-card-name="@item.Card.Name" data-owned="@item.Quantity">
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <input type="hidden" name="returnUrl" value="@PageUrl(Model.Page)" />
+                                    <input type="number" name="quantity" class="wt-input" min="1" max="@item.Quantity" step="1" value="1" required aria-label="Quantité de @item.Card.Name à défausser" />
+                                    <button type="submit" class="wt-btn wt-btn--danger" aria-label="Défausser @item.Card.Name">OK</button>
+                                </form>
+                            </details>
+                        </article>
+                    }
+                </div>
 
-                            <div class="inventory-card-render">
-                                <div class="inventory-card-mount">
-                                @await Component.InvokeAsync(
-                                    "Card",
-                                    new
-                                    {
-                                        model = item.Card
-                                    }
-                                )
-                                </div>
-                            </div>
-
-                            <div class="inventory-card-details">
-                                <strong>
-                                    @item.Card.Name
-                                </strong>
-
-                                <span>
-                                    Ajoutée le @item.AcquiredDate.ToString("dd/MM/yyyy")
-                                </span>
-                            </div>
-
-                        </a>
-                        <form method="post" asp-action="DiscardCard" class="inventory-discard-form"
-                              data-inventory-discard data-card-name="@item.Card.Name" data-owned="@item.Quantity">
-                            <input type="hidden" name="id" value="@item.Id" />
-                            <input type="hidden" name="returnUrl" value="@Url.Action("Index", "Inventory", new { page = Model.Page, search = Model.SearchQuery, sortBy = Model.CurrentSort })" />
-                            <input type="number" name="quantity" min="1" max="@item.Quantity" step="1" value="1" required
-                                   aria-label="Quantité de @item.Card.Name à défausser" />
-                            <button type="submit" aria-label="Défausser @item.Card.Name">Défausser</button>
-                        </form>
-
-                    </article>
-                }
-            </div>
-            <nav class="inventory-pagination" aria-label="Pages de l'inventaire">
-                @if (Model.Page > 1) {
-                    <a asp-action="Index" asp-route-page="@(Model.Page - 1)" asp-route-search="@Model.SearchQuery" asp-route-sortBy="@Model.CurrentSort">← Précédent</a>
-                }
-                <span>Page @Model.Page / @Model.TotalPages · 50 cartes par page</span>
-                @if (Model.Page < Model.TotalPages) {
-                    <a asp-action="Index" asp-route-page="@(Model.Page + 1)" asp-route-search="@Model.SearchQuery" asp-route-sortBy="@Model.CurrentSort">Suivant →</a>
-                }
-            </nav>
-            <p class="inventory-discard-help">Défausser 1 carte rapporte 1 ¤ de monnaie marché. Défausser votre dernier exemplaire peut rendre un deck incomplet.</p>
+                <nav class="inv-pagination" aria-label="Pages de l'inventaire">
+                    @if (Model.Page > 1) { <a class="wt-btn" href="@PageUrl(Model.Page - 1)">← Précédent</a> }
+                    <span>Page @Model.Page / @Model.TotalPages · 50 cartes par page</span>
+                    @if (Model.Page < Model.TotalPages) { <a class="wt-btn" href="@PageUrl(Model.Page + 1)">Suivant →</a> }
+                </nav>
+                <p class="wt-muted">Défausser 1 carte rapporte 1 ¤ de monnaie marché. Défausser votre dernier exemplaire peut rendre un deck incomplet.</p>
+            }
         }
-
-    </section>
-
+    </div>
 </div>
-
 
 @section Scripts {
     <script src="~/js/inventory-discard.js" asp-append-version="true"></script>
     <script src="~/js/inventory-selection.js" asp-append-version="true"></script>
-
-    <script>
-
-        if (typeof lucide !== "undefined") {
-            lucide.createIcons();
-        }
-
-
-        async function deleteCard(id) {
-
-            if (!await window.worldsConfirmation.ask(
-                "Êtes-vous sûr de vouloir supprimer cette carte de votre inventaire ?"
-            )) {
-                return;
-            }
-
-            try {
-
-                const response = await fetch(
-                    '@Url.Action("RemoveCard", "Inventory")',
-                    {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json"
-                        },
-                        body: JSON.stringify({
-                            id
-                        })
-                    }
-                );
-
-                const data =
-                    await response.json();
-
-                if (data.success) {
-
-                    location.reload();
-
-                    return;
-                }
-
-                alert(
-                    data.message ||
-                    "Erreur lors de la suppression."
-                );
-
-            }
-            catch (error) {
-
-                console.error(
-                    "Erreur lors de la suppression :",
-                    error
-                );
-
-                alert(
-                    "Une erreur est survenue."
-                );
-            }
-        }
-
-
-        const searchInput =
-            document.querySelector(
-                'input[name="search"]'
-            );
-
-        if (searchInput) {
-
-            searchInput.addEventListener(
-                "keydown",
-                function(event) {
-
-                    if (event.key !== "Enter") {
-                        return;
-                    }
-
-                    event.preventDefault();
-
-                    this.form.submit();
-                }
-            );
-        }
-
-    </script>
-
 }

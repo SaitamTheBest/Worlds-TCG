@@ -282,6 +282,23 @@ namespace web_tcg.Services
                 cancellationToken);
         }
 
+        /// <summary>Journal et chat persistés, pour les rendre après un rechargement ou une reconnexion.</summary>
+        public async Task<object> GetHistoryAsync(Guid matchId, CancellationToken cancellationToken = default)
+        {
+            var logs = await _context.Set<GameLogEntry>().AsNoTracking()
+                .Where(x => x.GameMatchId == matchId)
+                .OrderByDescending(x => x.Id).Take(100)
+                .Select(x => new { message = x.Message, createdAt = x.CreatedAt })
+                .ToListAsync(cancellationToken);
+            var chat = await _context.Set<GameChatMessage>().AsNoTracking()
+                .Where(x => x.GameMatchId == matchId)
+                .OrderByDescending(x => x.Id).Take(100)
+                .Join(_context.Users, x => x.UserId, u => u.Id, (x, u) => new { x.Id, username = u.UserName, message = x.Message, createdAt = x.CreatedAt })
+                .ToListAsync(cancellationToken);
+            logs.Reverse();
+            return new { logs, chat = chat.OrderBy(x => x.Id) };
+        }
+
         public async Task SendChatMessageAsync(
             Guid matchId,
             string userId,

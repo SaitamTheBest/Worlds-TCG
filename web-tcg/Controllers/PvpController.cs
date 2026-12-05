@@ -5,7 +5,7 @@ using System.Security.Claims;
 using web_tcg.Data;
 using web_tcg.Data.Entities;
 using web_tcg.Game.Engine;
-using web_tcg.Models.Home;
+using web_tcg.Models.Pvp;
 using web_tcg.Services;
 
 namespace web_tcg.Controllers
@@ -52,24 +52,7 @@ namespace web_tcg.Controllers
         [HttpGet("Play")]
         public async Task<IActionResult> Play()
         {
-            var userDecks =
-                await _context.Set<Deck>()
-                    .AsNoTracking()
-                    .Where(x => x.UserId == UserId)
-                    .Select(x => new HomeDeckOption
-                    {
-                        Id = x.Id,
-                        Name = x.Name
-                    })
-                    .OrderBy(x => x.Name)
-                    .ToListAsync();
-
-            var model = new HomeViewModel
-            {
-                UserDecks = userDecks
-            };
-
-            return View(model);
+            return View(await web_tcg.Services.PlayerOverview.LoadAsync(_context, UserId));
         }
 
         /// <summary>

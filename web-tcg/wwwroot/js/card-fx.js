@@ -1,6 +1,6 @@
 /* Moteur des matériaux : un seul contexte WebGL partagé, recopié dans deux calques 2D par carte.
-   Une carte au repos est dessinée une fois ; seules les cartes survolées ou présentées sont animées.
-   L'éclairage vient de l'orientation réelle de la carte (transformations GSAP des ancêtres comprises). */
+   Au repos une carte n'a aucun calque (film CSS) : ils naissent au survol, à l'inspection ou à la
+   révélation puis sont retirés. L'éclairage vient de l'orientation réelle de la carte (transformations GSAP des ancêtres comprises). */
 (function () {
     'use strict';
     if (window.worldsCardFx) return;
@@ -12,8 +12,11 @@
         || document.documentElement.dataset.fxReduced === 'true';
     const gsap = () => window.gsap;
     const ASPECT = 88 / 63, MIN_WIDTH = 84, REST = [-.09, .07];
-    const states = new WeakMap(), active = new Set(), visible = new Set(), queue = new Set();
+    const states = new WeakMap(), active = new Set(), engaged = new Set(), queue = new Set();
     const images = new Map();
+    // Appareil modeste ou économie de données : pas de WebGL au survol.
+    const lite = () => window.navigator?.connection?.saveData === true
+        || (window.navigator?.deviceMemory || 8) <= 2 || (window.navigator?.hardwareConcurrency || 8) <= 2;
     let gl = null, glCanvas = null, program = null, uniforms = {}, textures = new Map(), scheduled = false, running = false;
     let quality = 1, slow = 0, lastFrame = 0;
 
@@ -26,7 +29,7 @@
         gl = glCanvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
         if (!gl || !compile()) { gl = false; return false; }
         glCanvas.addEventListener('webglcontextlost', event => { event.preventDefault(); textures = new Map(); program = null; });
-        glCanvas.addEventListener('webglcontextrestored', () => { if (compile()) visible.forEach(invalidate); });
+        glCanvas.addEventListener('webglcontextrestored', () => { if (compile()) engaged.forEach(invalidate); });
         return true;
     }
 
@@ -118,7 +121,7 @@
         return { x, y, w: element.offsetWidth, h: element.offsetHeight };
     }
 
-    const TEXT = '.tcg-card-type-banner, .tcg-card-stat, .tcg-card-ability, .tcg-card-name, .tcg-card-region, .tcg-card-bottom-meta, .tcg-card-back__brand, .tcg-card-back__logo';
+    const TEXT = '.tcg-card-type-banner, .tcg-card-stat, .tcg-card-ability, .tcg-card-name, .tcg-card-region, .tcg-card-bottom-meta';
 
     // Masque de zones déduit de la mise en page : rouge = fenêtre d'illustration, vert = textes.
     function zones(state) {
@@ -199,7 +202,7 @@
     function render(state, time) {
         const card = state.element;
         const cssWidth = card.offsetWidth;
-        if (!card.isConnected || cssWidth < MIN_WIDTH || !init() || !program) return;
+        if (!state.layers || !card.isConnected || cssWidth < MIN_WIDTH || !init() || !program) return;
         if (state.width !== cssWidth) { state.width = cssWidth; state.zones = null; }
         if (!state.zones) zones(state);
 
@@ -266,8 +269,9 @@
         gl.uniform1f(u.uBoost, state.boost);
         gl.uniform1f(u.uReveal, state.reveal);
         gl.uniform1f(u.uSeed, state.seed);
-        gl.uniform1f(u.uFoil, config.foilIntensity);
-        gl.uniform1f(u.uSpec, config.specularIntensity);
+        const gain = state.pinned ? 1 : materials.GAIN[state.mode] ?? materials.GAIN.rest;
+        gl.uniform1f(u.uFoil, config.foilIntensity * gain);
+        gl.uniform1f(u.uSpec, config.specularIntensity * gain);
         gl.uniform1f(u.uSharp, config.reflectionSharpness);
         gl.uniform1f(u.uMetal, config.metallic);
         gl.uniform1f(u.uRough, config.roughness);
@@ -290,7 +294,7 @@
     }
 
     function invalidate(state) {
-        if (!state || !visible.has(state) || active.has(state)) return;
+        if (!state || !engaged.has(state) || active.has(state)) return;
         queue.add(state);
         schedule();
     }
@@ -304,7 +308,7 @@
             let budget = 4;
             for (const state of queue) {
                 queue.delete(state);
-                if (visible.has(state)) render(state, 0);
+                if (state.visible) render(state, 0);
                 if (!--budget) break;
             }
             schedule();
@@ -319,13 +323,52 @@
         if (slow > 40 && quality > .65) { quality -= .2; slow = 0; }
         lastFrame = now;
         active.forEach(state => {
-            if (!state.element.isConnected) { active.delete(state); return; }
-            if (visible.has(state)) render(state, now / 1000);
+            if (!state.element.isConnected) { release(state); return; }
+            if (state.visible) render(state, now / 1000);
         });
         window.requestAnimationFrame(frame);
     }
 
+    // Calques et observateurs n'existent que le temps où la carte en a besoin.
+    function engage(state) {
+        if (state.layers || !init()) return;
+        const element = state.element;
+        state.layers = ['tcg-fx tcg-fx--foil', 'tcg-fx tcg-fx--light'].map(className => {
+            const canvas = document.createElement('canvas');
+            canvas.className = className;
+            canvas.setAttribute('aria-hidden', 'true');
+            canvas.width = canvas.height = 0;
+            element.appendChild(canvas);
+            return { canvas, pen: canvas.getContext('2d') };
+        });
+        if (state.config.blend) state.layers[0].canvas.style.mixBlendMode = state.config.blend;
+        element.dataset.fx = 'gl';
+        state.visible = true;
+        state.zones = null;
+        engaged.add(state);
+        observer?.observe(element);
+        resize?.observe(element);
+    }
+
+    function release(state) {
+        active.delete(state);
+        queue.delete(state);
+        engaged.delete(state);
+        observer?.unobserve(state.element);
+        resize?.unobserve(state.element);
+        state.layers?.forEach(layer => { layer.canvas.width = layer.canvas.height = 0; layer.canvas.remove(); });
+        state.layers = null;
+        state.zones = null;
+        delete state.element.dataset.fx;
+        state.element.style.removeProperty('--tcg-holo-angle');
+    }
+
+    // Les cartes présentées ou réglées à la main restent dessinées au repos.
+    const keeps = state => state.pinned || state.mode === 'cinematic' || state.mode === 'inspection';
+
     function activate(state) {
+        engage(state);
+        if (!state.layers) return;
         active.add(state);
         queue.delete(state);
         if (running) return;
@@ -337,7 +380,8 @@
     function settle(state) {
         if (state.live || state.hover) return;
         active.delete(state);
-        invalidate(state);
+        if (keeps(state) && state.element.isConnected) invalidate(state);
+        else release(state);
     }
 
     /* ---------- Cartes ---------- */
@@ -346,14 +390,13 @@
     const observer = 'IntersectionObserver' in window ? new window.IntersectionObserver(entries => entries.forEach(entry => {
         const state = states.get(entry.target);
         if (!state) return;
+        state.visible = entry.isIntersecting;
         if (entry.isIntersecting) {
-            visible.add(state);
             if (active.has(state)) activate(state); else invalidate(state);
         } else {
-            visible.delete(state);
             queue.delete(state);
             // Hors écran : la mémoire des calques est rendue.
-            state.layers.forEach(layer => { layer.canvas.width = layer.canvas.height = 0; });
+            state.layers?.forEach(layer => { layer.canvas.width = layer.canvas.height = 0; });
         }
     }), { rootMargin: '200px' }) : null;
 
@@ -372,30 +415,17 @@
         element.dataset.material = config.id;
         if (!init()) { element.dataset.fx = 'css'; return null; }
 
-        const layers = ['tcg-fx tcg-fx--foil', 'tcg-fx tcg-fx--light'].map(className => {
-            const canvas = document.createElement('canvas');
-            canvas.className = className;
-            canvas.setAttribute('aria-hidden', 'true');
-            canvas.width = canvas.height = 0;
-            element.appendChild(canvas);
-            return { canvas, pen: canvas.getContext('2d') };
-        });
-        if (config.blend) layers[0].canvas.style.mixBlendMode = config.blend;
-
         const seed = [...(description.setCode || '')].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % 17 / 37;
         const state = {
-            element, description, config, layers, seed, id: ++counter, version: 0, width: 0, zones: null,
+            element, description, config, layers: null, mode: materials.modeOf(element), pinned: false, visible: true, seed, id: ++counter, version: 0, width: 0, zones: null,
             artRect: [0, 0, 1, 1], pointer: [0, 0], boost: 0, reveal: 1, autoWeight: 0, forcedTilt: null,
             phase: (counter % 7) * .9, live: false, hover: false
         };
         states.set(element, state);
-        element.dataset.fx = 'gl';
         bindPointer(state);
-        resize?.observe(element);
-        if (observer) observer.observe(element);
-        else { visible.add(state); invalidate(state); }
         // Vue détaillée : la carte est mise en valeur sans qu'on y touche.
-        if (element.closest('.card-detail-component, [data-fx-auto]')) live(element, true);
+        if (state.mode === 'inspection') live(element, true);
+        else if (state.mode === 'cinematic') { engage(state); invalidate(state); }
         return state;
     }
 
@@ -406,7 +436,7 @@
         let tilting = null;
 
         function start() {
-            if (reduced()) return;
+            if (reduced() || state.mode === 'gameplay' || (state.mode === 'rest' && lite())) return;
             state.hover = true;
             activate(state);
             const g = gsap();
@@ -424,9 +454,11 @@
             g.to(element, { scale: 1.035, duration: .45, ease: 'power3.out' });
         }
 
+        state.start = start;
         function move(event) {
             if (reduced()) return;
             if (!state.hover) start();
+            if (!state.hover) return;
             const r = element.getBoundingClientRect();
             const x = Math.max(-.5, Math.min(.5, (event.clientX - r.left) / r.width - .5));
             const y = Math.max(-.5, Math.min(.5, (event.clientY - r.top) / r.height - .5));
@@ -474,10 +506,10 @@
         state.live = on && !reduced();
         const g = gsap();
         const target = state.live && auto ? 1 : 0;
+        if (state.live) activate(state);
         if (g) g.to(state, { autoWeight: target, duration: 1.1, ease: 'sine.inOut', overwrite: 'auto' });
         else state.autoWeight = target;
-        if (state.live) activate(state);
-        else { state.autoWeight = 0; settle(state); }
+        if (!state.live) { state.autoWeight = 0; settle(state); }
     }
 
     // Révélation : le motif apparaît en balayage et le métal s'embrase brièvement.
@@ -496,8 +528,10 @@
         if (!state) return null;
         if (replace) state.config = materials.resolve(replace, state.description);
         Object.assign(state.config, changes);
-        element.dataset.material = state.config.id;
-        state.layers[0].canvas.style.mixBlendMode = state.config.blend || '';
+        state.element.dataset.material = state.config.id;
+        state.pinned = true;
+        engage(state);
+        if (state.layers) state.layers[0].canvas.style.mixBlendMode = state.config.blend || '';
         invalidate(state);
         return state.config;
     }
@@ -506,12 +540,19 @@
         const state = stateOf(element);
         if (!state) return;
         state.forcedTilt = tilt;
+        state.pinned = true;
+        engage(state);
         invalidate(state);
     }
 
+    // Seules les cartes présentées sont préparées d'office ; les autres le sont à leur premier survol.
     function scan(root) {
-        if (root.matches?.('.tcg-card, .tcg-card-back')) attach(root);
-        root.querySelectorAll?.('.tcg-card, .tcg-card-back').forEach(attach);
+        const cards = root.querySelectorAll ? [...root.querySelectorAll('.tcg-card, .tcg-card-back')] : [];
+        if (root.matches?.('.tcg-card, .tcg-card-back')) cards.push(root);
+        cards.forEach(card => {
+            const mode = materials.modeOf(card);
+            if (mode === 'inspection' || mode === 'cinematic') attach(card);
+        });
     }
 
     function start() {
@@ -519,7 +560,12 @@
         new window.MutationObserver(records => records.forEach(record => record.addedNodes.forEach(node => {
             if (node.nodeType === 1 && !node.classList.contains('tcg-fx')) scan(node);
         }))).observe(document.body, { childList: true, subtree: true });
-        document.fonts?.ready.then(() => visible.forEach(state => { state.zones = null; invalidate(state); }));
+        document.addEventListener('pointerover', event => {
+            const card = event.target.closest?.('.tcg-card, .tcg-card-back');
+            if (!card || states.has(card)) return;
+            attach(card)?.start?.();
+        }, { passive: true });
+        document.fonts?.ready.then(() => engaged.forEach(state => { state.zones = null; invalidate(state); }));
         document.addEventListener('visibilitychange', () => {
             if (!document.hidden && active.size && !running) { running = true; lastFrame = 0; window.requestAnimationFrame(frame); }
         });
@@ -527,7 +573,7 @@
 
     window.worldsCardFx = {
         attach: stateOf, live, reveal, configure, orient,
-        stats: () => ({ animated: active.size, visible: visible.size, textures: textures.size, quality, webgl: !!gl })
+        stats: () => ({ animated: active.size, engaged: engaged.size, visible: [...engaged].filter(state => state.visible).length, textures:textures.size, quality, webgl: !!gl })
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
     else start();

@@ -424,6 +424,8 @@
             attachHandDrag(cardEl, card);
             el.selfHand.appendChild(cardEl);
         });
+        // Éventail : chaque carte connaît son écart au milieu de la main.
+        [...el.selfHand.children].forEach((node, index) => node.style?.setProperty?.("--fan", String(index - (player.hand.length - 1) / 2)));
         updateHandSpacing();
     }
 
@@ -441,7 +443,7 @@
         if (!board?.clientHeight) return;
         const rows = page.querySelectorAll(".game-board-row");
         const height = Math.min(...[...rows].map(row => row.clientHeight));
-        const width = Math.max(28, Math.floor(Math.min(180, (board.clientWidth - 88) / 5.85, (height - 64) * 63 / 88)));
+        const width = Math.max(28, Math.floor(Math.min(180, (board.clientWidth - 88) / 5.85, (height - 44) * 63 / 88)));
         page.style.setProperty("--game-card-width", `${width}px`);
         updateHandSpacing();
         if (opponentPreview) renderOpponentPreview();
@@ -539,10 +541,17 @@
             }
         };
         avatar(state.me, "Me"); avatar(state.opponent, "Opponent");
+        // Face à face : les deux leaders réellement engagés dans la partie.
+        for (const [prefix, player] of [["Me", state.me], ["Opponent", state.opponent]]) {
+            const slot = document.getElementById(`gameVersus${prefix}`);
+            if (slot && player.leader) slot.replaceChildren(createCardElement(player.leader));
+        }
         const coin = document.getElementById("gameOpeningCoin");
         coin.style.setProperty("--coin-end", winner.userId === state.me.userId ? "1800deg" : "1980deg");
         coin.classList.add("is-tossing");
         dialog.addEventListener("cancel", event => event.preventDefault());
+        // La présentation ne bloque jamais : un clic mène au plateau.
+        dialog.addEventListener("click", () => dialog.close());
         dialog.showModal();
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         window.setTimeout(() => {
@@ -618,6 +627,15 @@
             const difference = Math.round((value - oldValue) * 100) / 100;
             const signed = `${difference > 0 ? "+" : ""}${difference}`;
             notify(`${label} : ${signed} (${oldValue} → ${value})`, difference * benefitSign > 0, signed);
+            if (difference < 0 && label.endsWith("· PV")) impact(anchor);
+        }
+        // Dégâts réellement reçus : la carte encaisse.
+        function impact(node) {
+            if (!node?.animate || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+            node.animate([
+                { translate: "0", filter: "brightness(1)" }, { translate: "-7px 2px", filter: "brightness(2.2) sepia(1) hue-rotate(-40deg)", offset: .2 },
+                { translate: "6px -1px", offset: .4 }, { translate: "-3px", offset: .65 }, { translate: "0", filter: "brightness(1)" }
+            ], { duration: 420, delay: 280, easing: "ease-out" });
         }
         const visible = player => [player.leader, player.location, ...player.characters, ...player.hand].filter(Boolean);
         for (const side of ["me", "opponent"]) {
@@ -662,10 +680,17 @@
             if (!target.width || !source.width || !node.animate) return;
             const dx = source.left - target.left, dy = source.top - target.top;
             if (Math.abs(dx) + Math.abs(dy) < 2) return;
-            node.animate([
+            const frames = [
                 { transformOrigin: "top left", transform: `translate(${dx}px, ${dy}px) scale(${source.width / target.width}, ${source.height / target.height})`, opacity: previous ? 1 : 0.35 },
                 { transformOrigin: "top left", transform: "translate(0, 0) scale(1)", opacity: 1 }
-            ], { duration: 620, easing: "cubic-bezier(.2,.8,.2,1)" });
+            ];
+            // Arrivée sur le terrain : une onde marque l'emplacement.
+            if (!previous?.onBoard && node.closest(".game-board-row")) {
+                frames[0].boxShadow = "0 0 0 0 #ffe58a00";
+                frames.splice(1, 0, { transformOrigin: "top left", transform: "translate(0, 0) scale(1)", boxShadow: "0 0 0 2px #ffe58a", offset: .7 });
+                frames[2].boxShadow = "0 0 0 14px #ffe58a00";
+            }
+            node.animate(frames, { duration: 620, easing: "cubic-bezier(.2,.8,.2,1)" });
         });
         positions.forEach((previous, id) => {
             if (currentIds.has(id) || !previous.node.animate) return;
@@ -1178,6 +1203,14 @@
 
     connection.on("ChatMessageReceived", data => appendChatMessage(data));
 
+    // Envoyé à chaque JoinGame : on remplace, pour ne rien dupliquer à la reconnexion.
+    connection.on("GameHistory", history => {
+        el.history.replaceChildren();
+        el.chatMessages.replaceChildren();
+        history.logs.forEach(entry => appendLog(entry.message, entry.createdAt));
+        history.chat.forEach(appendChatMessage);
+    });
+
     connection.on("GameFinished", data => {
         document.getElementById("gameOpeningDialog")?.close();
         if (latestState) showResult({ ...latestState, winnerUserId: data.winnerUserId, endReason: data.reason,
@@ -1207,6 +1240,12 @@
     connection.onreconnected?.(async () => {
         try { await connection.invoke("JoinGame", matchId); actionPending = false; updateControls(); connectionStatus("En direct"); }
         catch (error) { showError(error); }
+    });
+
+    const journal = document.getElementById("gameJournalToggle");
+    journal?.addEventListener("click", () => {
+        const open = page.classList.toggle("is-journal-open");
+        journal.setAttribute("aria-expanded", String(open));
     });
 
     if (window.lucide) {

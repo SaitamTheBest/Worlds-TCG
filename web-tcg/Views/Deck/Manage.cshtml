@@ -2,221 +2,134 @@
 @model IList<DeckSummaryDto>
 
 @{
-    ViewData["Title"] = "Gestion des Decks";
+    ViewData["Title"] = "Mes decks";
 }
 
-<link rel="stylesheet"
-      href="~/css/deck-management.css"
-      asp-append-version="true" />
+<link rel="stylesheet" href="~/css/deck-management.css" asp-append-version="true" />
 
 @Html.AntiForgeryToken()
 
-<main class="worlds-deck-management">
-
-    <div class="worlds-container">
-
-        <!-- =========================================================
-             EN-TÊTE
-             ========================================================= -->
-
-        <header class="worlds-deck-header">
-
+<main class="wt-page dk worlds-deck-management">
+    <div class="wt-wrap">
+        <header class="wt-head">
             <div>
-                <span class="worlds-kicker">
-                    COLLECTION
-                </span>
-
-                <h1>
-                    Mes Decks
-                </h1>
-
-                <p class="worlds-deck-subtitle">
-                    Gérez vos decks pour les parties PVP et contre l'IA.
-                </p>
+                <h1>Mes decks</h1>
+                <p>Un Leader et 40 cartes pour jouer. Un deck incomplet reste enregistré.</p>
             </div>
-
-            <button type="button"
-                    id="worldsDeckCreateButton"
-                    class="worlds-btn worlds-btn-gold">
-
-                <i data-lucide="plus"></i>
-
-                <span>
-                    Nouveau Deck
-                </span>
-
+            <button type="button" id="worldsDeckCreateButton" class="wt-btn wt-btn--gold wt-btn--big">
+                <i data-lucide="plus"></i><span>Nouveau deck</span>
             </button>
-
         </header>
 
-        <!-- =========================================================
-             LISTE DES DECKS
-             ========================================================= -->
-
-        <section class="worlds-deck-empty-state"
-                 id="worldsDeckEmptyState"
-                 @if (Model.Count > 0) { <text>style="display:none"</text> }>
-
-            <article class="worlds-deck-empty-card">
-
-                <div class="worlds-deck-empty-icon">
-                    <i data-lucide="inbox"></i>
-                </div>
-
-                <h2>
-                    Aucun deck créé
-                </h2>
-
-                <p>
-                    Commencez par créer votre premier deck pour pouvoir jouer en PVP ou contre l'IA.
-                </p>
-
-                <button type="button"
-                        id="worldsDeckCreateButtonEmpty"
-                        class="worlds-btn worlds-btn-gold">
-
-                    <i data-lucide="plus"></i>
-
-                    <span>
-                        Créer un deck
-                    </span>
-
-                </button>
-
-            </article>
-
+        <section class="wt-empty" id="worldsDeckEmptyState" @if (Model.Count > 0) { <text>style="display:none"</text> }>
+            <h2>Aucun deck pour l’instant</h2>
+            <p>Créez-en un pour jouer contre un autre joueur ou contre l’IA.</p>
+            <button type="button" id="worldsDeckCreateButtonEmpty" class="wt-btn wt-btn--gold">Créer mon premier deck</button>
         </section>
 
-        <section class="worlds-deck-list-container"
-                 @if (Model.Count == 0) { <text>style="display:none"</text> }>
-
-            <div id="worldsDeckList"
-                 class="worlds-deck-list">
+        <section class="worlds-deck-list-container" @if (Model.Count == 0) { <text>style="display:none"</text> }>
+            <div class="dk-toolbar">
+                <input type="search" id="worldsDeckListSearch" class="wt-input" placeholder="Chercher un deck ou un Leader" aria-label="Chercher un deck" />
+                <select id="worldsDeckListSort" class="wt-input" aria-label="Trier les decks">
+                    <option value="recent">Modifiés récemment</option>
+                    <option value="name">Nom (A–Z)</option>
+                    <option value="incomplete">Incomplets d’abord</option>
+                </select>
             </div>
-
+            <div id="worldsDeckList" class="dk-list"></div>
         </section>
-
     </div>
 
-    <!-- =========================================================
-         MODALE CRÉATION / MODIFICATION DE DECK
-         ========================================================= -->
+    <!-- Constructeur partagé : création et modification -->
+    <div id="worldsDeckModal" class="dk-modal" hidden>
+        <div class="dk-backdrop" id="worldsDeckModalBackdrop"></div>
+        <div class="dk-builder" role="dialog" aria-modal="true" aria-labelledby="worldsDeckModalTitle">
+            <header class="dk-builder-head">
+                <h2 id="worldsDeckModalTitle">Nouveau deck</h2>
+                <input type="hidden" id="worldsDeckId" value="" />
+                <input type="text" id="worldsDeckName" class="wt-input" maxlength="100" placeholder="Nom du deck" aria-label="Nom du deck" />
+                <strong id="worldsDeckCountLabel" class="dk-count" role="status">0 / 40 cartes</strong>
+                <button type="button" id="worldsDeckModalClose" class="wt-btn wt-btn--icon" aria-label="Fermer le constructeur de deck"><i data-lucide="x"></i></button>
+            </header>
 
-    <div id="worldsDeckModal"
-         class="worlds-deck-modal"
-         hidden>
+            <nav class="dk-views" aria-label="Vue du constructeur">
+                <button type="button" class="wt-chip" data-view-button="cards" aria-pressed="true">Cartes</button>
+                <button type="button" class="wt-chip" data-view-button="leader" aria-pressed="false">Leader</button>
+                <button type="button" class="wt-chip dk-view-deck" data-view-button="deck" aria-pressed="false">Mon deck</button>
+            </nav>
 
-        <div class="worlds-deck-modal-backdrop"
-             id="worldsDeckModalBackdrop"></div>
-
-        <div class="worlds-deck-modal-panel" role="dialog" aria-modal="true" aria-labelledby="worldsDeckModalTitle">
-
-            <div class="worlds-deck-modal-header">
-                <h3 id="worldsDeckModalTitle">
-                    Nouveau deck
-                </h3>
-
-                <button type="button"
-                        id="worldsDeckModalClose"
-                        aria-label="Fermer le constructeur de deck"
-                        class="worlds-deck-modal-close">
-                    <i data-lucide="x"></i>
-                </button>
-            </div>
-
-            <div class="worlds-deck-modal-body worlds-deck-builder-layout">
-                <aside class="worlds-deck-builder-focus" aria-label="Carte en détail">
-                    <h4>Carte en détail</h4>
+            <div class="dk-body">
+                <aside class="dk-focus" aria-label="Carte en détail" data-card-mode="inspection">
                     <div id="worldsDeckFocusCard" class="worlds-deck-focus-slot"></div>
                     <strong id="worldsDeckFocusName">Survolez une carte</strong>
-                    <p id="worldsDeckFocusInfo">Survolez ou sélectionnez une carte pour la lire en grand.</p>
-                    <div class="worlds-deck-focus-controls">
-                        <button type="button" id="worldsDeckFocusRemove" aria-label="Retirer un exemplaire" disabled>−</button>
+                    <p id="worldsDeckFocusInfo" class="wt-muted">Survolez ou sélectionnez une carte pour la lire en grand.</p>
+                    <div class="dk-focus-controls">
+                        <button type="button" class="wt-btn wt-btn--icon" id="worldsDeckFocusRemove" aria-label="Retirer un exemplaire" disabled>−</button>
                         <span id="worldsDeckFocusQuantity"></span>
-                        <button type="button" id="worldsDeckFocusAdd" aria-label="Ajouter un exemplaire" disabled>+</button>
+                        <button type="button" class="wt-btn wt-btn--icon" id="worldsDeckFocusAdd" aria-label="Ajouter un exemplaire" disabled>+</button>
                     </div>
                 </aside>
-                <section class="worlds-deck-builder-collection" aria-label="Construire le deck">
 
-                <input type="hidden" id="worldsDeckId" value="" />
-
-                <div class="worlds-deck-field">
-                    <label for="worldsDeckName">Nom du deck</label>
-                    <input type="text"
-                           id="worldsDeckName"
-                           maxlength="100"
-                           placeholder="Ex. Deck Offensif" />
-                </div>
-
-                <div class="worlds-deck-field">
-                    <label for="worldsDeckLeaderSearch">Leader</label>
-                    <div class="worlds-deck-filters">
-                        <input type="search" id="worldsDeckLeaderSearch" placeholder="Nom ou numéro du leader" />
-                        <select id="worldsDeckLeaderExtension" aria-label="Extension des leaders"></select>
+                <section class="dk-collection" aria-label="Ma collection">
+                    <div class="dk-cards-view">
+                        <div class="dk-filters">
+                            <input type="search" id="worldsDeckCardSearch" class="wt-input" placeholder="Nom ou numéro" aria-label="Chercher une carte" />
+                            <select id="worldsDeckCardType" class="wt-input" aria-label="Type de carte">
+                                <option value="">Tous les types</option>
+                                <option value="2">Personnages</option>
+                                <option value="3">Décisions politiques</option>
+                                <option value="4">Lieux</option>
+                            </select>
+                            <select id="worldsDeckCardExtension" class="wt-input" aria-label="Extension des cartes"></select>
+                            <select id="worldsDeckCardSort" class="wt-input" aria-label="Trier les cartes">
+                                <option value="name">Nom (A–Z)</option>
+                                <option value="cost">Coût en énergie</option>
+                                <option value="number">Numéro de collection</option>
+                                <option value="party">Parti politique (A–Z)</option>
+                                <option value="orientation">Orientation politique</option>
+                            </select>
+                            <label class="dk-toggle"><input type="checkbox" id="worldsDeckOnlySelected" /> Dans mon deck</label>
+                        </div>
+                        <div id="worldsDeckCardGrid" class="dk-grid"></div>
+                        <nav class="dk-pagination" aria-label="Pages des cartes disponibles">
+                            <button type="button" class="wt-btn wt-btn--icon" id="worldsDeckPreviousPage" aria-label="Page précédente">←</button>
+                            <span id="worldsDeckPageLabel" role="status"></span>
+                            <button type="button" class="wt-btn wt-btn--icon" id="worldsDeckNextPage" aria-label="Page suivante">→</button>
+                        </nav>
                     </div>
-                    <input type="hidden" id="worldsDeckLeaderSelect" />
-                    <p id="worldsDeckSelectedLeader" class="worlds-deck-selected-leader" aria-live="polite"></p>
-                    <div id="worldsDeckLeaderGrid" class="worlds-deck-leader-grid" aria-label="Leaders disponibles"></div>
-                </div>
-
-                <div class="worlds-deck-builder-status">
-                    <span id="worldsDeckCountLabel">0 / 40 cartes</span>
-                    <span id="worldsDeckError" class="worlds-deck-error" role="alert"></span>
-                </div>
-
-                <div class="worlds-deck-field">
-                    <label for="worldsDeckCardSearch">Collection</label>
-                    <div class="worlds-deck-filters worlds-deck-card-filters">
-                        <input type="search" id="worldsDeckCardSearch" placeholder="Nom ou numéro de carte" />
-                        <select id="worldsDeckCardExtension" aria-label="Extension des cartes"></select>
-                        <select id="worldsDeckCardSort" aria-label="Trier les cartes">
-                            <option value="name">Nom (A–Z)</option>
-                            <option value="number">Numéro de collection</option>
-                            <option value="party">Parti politique (A–Z)</option>
-                            <option value="orientation">Orientation politique</option>
-                        </select>
+                    <div class="dk-leader-view">
+                        <div class="dk-filters">
+                            <input type="search" id="worldsDeckLeaderSearch" class="wt-input" placeholder="Nom ou numéro du Leader" aria-label="Chercher un Leader" />
+                            <select id="worldsDeckLeaderExtension" class="wt-input" aria-label="Extension des Leaders"></select>
+                        </div>
+                        <input type="hidden" id="worldsDeckLeaderSelect" />
+                        <p id="worldsDeckSelectedLeader" class="wt-note" aria-live="polite"></p>
+                        <div id="worldsDeckLeaderGrid" class="dk-grid" aria-label="Leaders disponibles"></div>
                     </div>
-                </div>
-                <div id="worldsDeckCardGrid"
-                     class="worlds-deck-card-grid">
-                </div>
-                <nav class="worlds-deck-pagination" aria-label="Pages des cartes disponibles">
-                    <button type="button" id="worldsDeckPreviousPage" aria-label="Page précédente">←</button>
-                    <span id="worldsDeckPageLabel" role="status"></span>
-                    <button type="button" id="worldsDeckNextPage" aria-label="Page suivante">→</button>
-                </nav>
                 </section>
-                <aside class="worlds-deck-builder-preview" aria-label="Aperçu du deck">
-                    <h4>Mon deck</h4>
-                    <strong id="worldsDeckPreviewName">Nouveau deck</strong>
-                    <div id="worldsDeckPreviewLeader"></div>
-                    <p id="worldsDeckPreviewCount" aria-live="polite">0 / 40 cartes</p>
-                    <div id="worldsDeckPreviewCards" class="worlds-deck-preview-cards"></div>
+
+                <aside class="dk-deck" aria-label="Mon deck">
+                    <div class="dk-deck-head">
+                        <div id="worldsDeckPreviewLeader" data-card-mode="gameplay"></div>
+                        <div>
+                            <strong id="worldsDeckPreviewName">Nouveau deck</strong>
+                            <p id="worldsDeckPreviewCount" aria-live="polite">0 / 40 cartes</p>
+                        </div>
+                    </div>
+                    <ul id="worldsDeckChecklist" class="dk-checklist" aria-label="Conditions du deck"></ul>
+                    <div id="worldsDeckStats" class="dk-stats"></div>
+                    <div id="worldsDeckPreviewCards" class="dk-rows"></div>
                 </aside>
-
             </div>
 
-            <div class="worlds-deck-modal-footer">
-                <button type="button"
-                        id="worldsDeckDeleteButton"
-                        class="worlds-btn worlds-btn-ghost"
-                        hidden>
-                    Supprimer
-                </button>
-
-                <button type="button"
-                        id="worldsDeckSaveButton"
-                        class="worlds-btn worlds-btn-gold">
-                    Enregistrer
-                </button>
-            </div>
-
+            <footer class="dk-builder-foot">
+                <button type="button" id="worldsDeckDeleteButton" class="wt-btn wt-btn--danger" hidden>Supprimer</button>
+                <span id="worldsDeckError" class="dk-error" role="alert"></span>
+                <button type="button" id="worldsDeckSaveButton" class="wt-btn wt-btn--gold">Enregistrer</button>
+            </footer>
         </div>
-
     </div>
-
 </main>
 
 <script src="~/js/card-components.js" asp-append-version="true"></script>
-<script src="~/js/deck-management-page.js"
-        asp-append-version="true"></script>
+<script src="~/js/deck-management-page.js" asp-append-version="true"></script>

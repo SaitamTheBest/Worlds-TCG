@@ -48,7 +48,10 @@ namespace web_tcg.Controllers
         public async Task<IActionResult> Index(
             string? search = null,
             string? sortBy = "name",
-            int page = 1)
+            int page = 1,
+            CardType? type = null,
+            CardRarity? rarity = null,
+            bool duplicates = false)
         {
             var user = await _userManager.GetUserAsync(User);
 
@@ -96,6 +99,13 @@ namespace web_tcg.Controllers
                         )
                     );
                 }
+
+                if (type != null)
+                    query = query.Where(x => (x.Card.BaseCard != null ? x.Card.BaseCard.Type : x.Card.Type) == type);
+                if (rarity != null)
+                    query = query.Where(x => x.Card.Rarity == rarity);
+                if (duplicates)
+                    query = query.Where(x => x.Quantity > 1);
 
                 // =========================================================
                 // TRI
@@ -257,7 +267,12 @@ namespace web_tcg.Controllers
                     Page = page,
                     TotalPages = totalPages,
                     SearchQuery = search,
-                    CurrentSort = sortBy
+                    CurrentSort = sortBy,
+                    Type = type,
+                    Rarity = rarity,
+                    Duplicates = duplicates,
+                    CollectionUnique = await _context.UserCardCollections.CountAsync(x => x.UserId == user.Id && x.Quantity > 0),
+                    CollectionTotal = await _context.UserCardCollections.Where(x => x.UserId == user.Id && x.Quantity > 0).SumAsync(x => (int?)x.Quantity) ?? 0
                 };
 
                 _logger.LogInformation(

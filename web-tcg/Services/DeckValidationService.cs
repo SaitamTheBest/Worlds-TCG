@@ -53,14 +53,21 @@ namespace web_tcg.Services
                 deck.LeaderCard.BaseCardId ??
                 deck.LeaderCard.Id;
 
-            var leaderGameplay =
+            // Toutes les cartes de jeu en une requête, pas une par carte du deck.
+            var gameplayIds = deck.Cards
+                .Select(x => x.Card.BaseCardId ?? x.Card.Id)
+                .Append(leaderGameplayId)
+                .Distinct()
+                .ToList();
+
+            var gameplayCards =
                 await _context.Cards
                     .AsNoTracking()
-                    .FirstOrDefaultAsync(
-                        x =>
-                            x.Id ==
-                            leaderGameplayId,
-                        cancellationToken);
+                    .Where(x => gameplayIds.Contains(x.Id))
+                    .ToDictionaryAsync(x => x.Id, cancellationToken);
+
+            var leaderGameplay =
+                gameplayCards.GetValueOrDefault(leaderGameplayId);
 
             if (leaderGameplay?.Type != CardType.Leader)
             {
@@ -77,13 +84,8 @@ namespace web_tcg.Services
                     deckCard.Card.Id;
 
                 var gameplayCard =
-                    await _context.Cards
-                        .AsNoTracking()
-                        .FirstAsync(
-                            x =>
-                                x.Id ==
-                                gameplayId,
-                            cancellationToken);
+                    gameplayCards.GetValueOrDefault(gameplayId)
+                    ?? throw new GameRuleException("Une carte du deck est introuvable.");
 
                 if (gameplayCard.Type ==
                     CardType.Leader)

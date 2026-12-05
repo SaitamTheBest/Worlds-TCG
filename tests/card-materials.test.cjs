@@ -32,3 +32,11 @@ test('un réglage de carte prime sur celui de son extension', () => {
     delete materials.SET_OVERRIDES.T01;
     delete materials.CARD_OVERRIDES['T01-2'];
 });
+
+test('le contexte d’affichage décide du niveau de rendu', () => {
+    const inside = selector => ({ closest: list => list.includes(selector) ? {} : null });
+    assert.equal(materials.modeOf(inside('.bo-card')), 'cinematic');
+    assert.equal(materials.modeOf(inside('[data-fx-auto]')), 'inspection');
+    assert.equal(materials.modeOf(inside('[data-card-mode="gameplay"]')), 'gameplay');
+    assert.equal(materials.modeOf({ closest: () => null }), 'rest');
+});

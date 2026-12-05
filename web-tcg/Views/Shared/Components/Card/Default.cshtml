@@ -83,8 +83,12 @@
     if (abilityCount > 0) cardClasses += " tcg-card-with-abilities";
 }
 
-<link rel="stylesheet" href="~/css/card.css" asp-append-version="true" />
-<script src="~/js/card-layout.js" asp-append-version="true" defer></script>
+@if (!ViewContext.HttpContext.Items.ContainsKey("card-assets"))
+{
+    ViewContext.HttpContext.Items["card-assets"] = true;
+    <link rel="stylesheet" href="~/css/card.css" asp-append-version="true" />
+    <script src="~/js/card-layout.js" asp-append-version="true" defer></script>
+}
 
 @if (Model.Type == CardType.Secret)
 {

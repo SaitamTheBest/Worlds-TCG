@@ -1,458 +1,156 @@
-﻿@model web_tcg.Models.Profile.ProfileViewModel
+@using web_tcg.Data.Enums
+@model web_tcg.Models.Profile.ProfileViewModel
 
 @{
     ViewData["Title"] = "Profil";
-
-    var selectedIds = Model.ShowcaseCards
-        .OrderBy(x => x.Position)
-        .Select(x => x.CardId)
-        .ToList();
+    var overview = Model.Overview;
+    var selectedIds = Model.ShowcaseCards.OrderBy(x => x.Position).Select(x => x.CardId).ToList();
+    var rarities = new (CardRarity Value, string Label)[] { (CardRarity.Common, "Communes"), (CardRarity.Rare, "Rares"), (CardRarity.SuperRare, "Super rares"), (CardRarity.UltraRare, "Ultra rares"), (CardRarity.Gold, "Or") };
 }
 
-<link rel="stylesheet"
-      href="~/css/card.css"
-      asp-append-version="true" />
+<link rel="stylesheet" href="~/css/card.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/profile.css" asp-append-version="true" />
 
-<link rel="stylesheet"
-      href="~/css/profile.css"
-      asp-append-version="true" />
+<main class="wt-page profile">
+    <div class="wt-wrap">
+        @if (TempData["ProfileSuccess"] is string success) { <p class="wt-note" role="status">@success</p> }
+        @if (TempData["ProfileError"] is string error) { <p class="wt-note wt-note--error" role="alert">@error</p> }
 
-<main class="profile-page">
-    <div class="profile-shell">
-
-        @if (TempData["ProfileSuccess"] is string success)
-        {
-            <div class="profile-message profile-message-success">
-                <i data-lucide="circle-check"></i>
-                <span>@success</span>
+        <header class="profile-hero">
+            <span class="wt-avatar profile-hero-avatar">
+                @if (!string.IsNullOrWhiteSpace(Model.AvatarUrl)) { <img src="@Model.AvatarUrl" alt="Avatar de @Model.Username" /> }
+                else { @(string.IsNullOrWhiteSpace(Model.Username) ? "?" : Model.Username[..1]) }
+            </span>
+            <div class="profile-identity">
+                <h1>@Model.Username</h1>
+                <p class="profile-xp">@Model.XP.ToString("N0") XP</p>
+                <p class="wt-muted">Membre depuis le @Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</p>
             </div>
-        }
+            <dl class="profile-record">
+                <div><dt>Parties jouées</dt><dd>@overview.Played</dd></div>
+                <div><dt>Victoires</dt><dd>@overview.Wins</dd></div>
+                <div><dt>Cartes différentes</dt><dd>@Model.OwnedCards.Count</dd></div>
+            </dl>
+        </header>
 
-        @if (TempData["ProfileError"] is string error)
-        {
-            <div class="profile-message profile-message-error">
-                <i data-lucide="circle-alert"></i>
-                <span>@error</span>
+        <section class="profile-showcase" aria-labelledby="profileShowcaseTitle">
+            <div class="wt-panel-head">
+                <h2 id="profileShowcaseTitle">Vitrine</h2>
+                @if (Model.OwnedCards.Count > 0) { <button type="button" class="wt-btn" id="profileShowcaseOpen">Choisir mes cartes</button> }
             </div>
-        }
-
-        <section class="profile-header">
-            <div class="profile-user">
-                <div class="profile-avatar-large">
-                    @if (!string.IsNullOrWhiteSpace(Model.AvatarUrl))
-                    {
-                        <img src="@Model.AvatarUrl"
-                             alt="Avatar de @Model.Username" />
-                    }
-                    else
-                    {
-                        <span>
-                            @(string.IsNullOrWhiteSpace(Model.Username)
-                                ? "?"
-                                : Model.Username[..1].ToUpperInvariant())
-                        </span>
-                    }
-                </div>
-
-                <div class="profile-user-main">
-                    <span class="profile-kicker">PROFIL JOUEUR</span>
-
-                    <h1>@Model.Username</h1>
-
-                    <span class="profile-member-since">
-                        Membre depuis @Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")
-                    </span>
-                </div>
-            </div>
-
-            <div class="profile-stats">
-                <div>
-                    <span>SOLDE</span>
-                    <strong>@Model.Balance.ToString("N0")</strong>
-                </div>
-
-                <div>
-                    <span>XP</span>
-                    <strong>@Model.XP.ToString("N0")</strong>
-                </div>
-
-                <div>
-                    <span>CARTES</span>
-                    <strong>@Model.OwnedCards.Count</strong>
-                </div>
-            </div>
-        </section>
-
-        <section class="profile-layout">
-
-            <!-- =====================================================
-                 COMPTE
-                 ===================================================== -->
-
-            <div class="profile-column">
-                <article class="profile-panel">
-                    <header class="profile-panel-header">
-                        <div>
-                            <span>COMPTE</span>
-                            <h2>Informations du profil</h2>
-                        </div>
-
-                        <i data-lucide="user-round"></i>
-                    </header>
-
-                    <div class="profile-settings">
-
-                        <form asp-controller="Profile"
-                              asp-action="UpdateUsername"
-                              method="post"
-                              class="profile-setting-block">
-
-                            <div class="profile-setting-copy">
-                                <strong>Pseudo</strong>
-                                <span>Votre nom visible sur Worlds TCG.</span>
-                            </div>
-
-                            <div class="profile-setting-form">
-                                <input type="text"
-                                       name="Username"
-                                       value="@Model.Username"
-                                       minlength="3"
-                                       maxlength="30"
-                                       autocomplete="nickname"
-                                       required />
-
-                                <button type="submit">
-                                    Modifier
-                                </button>
-                            </div>
-                        </form>
-
-                        <div class="profile-divider"></div>
-
-                        <div class="profile-setting-block">
-                            <div class="profile-setting-copy">
-                                <strong>Photo de profil</strong>
-                                <span>PNG, JPG ou WebP. Maximum 4 Mo.</span>
-                            </div>
-
-                            <div class="profile-avatar-actions">
-
-                                <form asp-controller="Profile"
-                                      asp-action="UpdateAvatar"
-                                      method="post"
-                                      enctype="multipart/form-data"
-                                      class="profile-avatar-upload">
-
-                                    <label class="profile-file-button">
-                                        <i data-lucide="image-plus"></i>
-
-                                        <span id="profileAvatarFileName">
-                                            Choisir une image
-                                        </span>
-
-                                        <input type="file"
-                                               name="avatar"
-                                               id="profileAvatarInput"
-                                               accept="image/png,image/jpeg,image/webp"
-                                               hidden />
-                                    </label>
-
-                                    <button type="submit"
-                                            class="profile-action-primary">
-                                        Enregistrer
-                                    </button>
-                                </form>
-
-                                @if (!string.IsNullOrWhiteSpace(Model.AvatarUrl))
-                                {
-                                    <form asp-controller="Profile"
-                                          asp-action="RemoveAvatar"
-                                          method="post">
-
-                                        <button type="submit"
-                                                class="profile-action-secondary">
-                                            Supprimer
-                                        </button>
-                                    </form>
-                                }
-
-                            </div>
-                        </div>
-
-                    </div>
-                </article>
-            </div>
-
-            <!-- =====================================================
-                 VITRINE
-                 ===================================================== -->
-
-            <div class="profile-column profile-column-showcase">
-                <article class="profile-panel profile-showcase-panel">
-
-                    <header class="profile-panel-header">
-                        <div>
-                            <span>PERSONNALISATION</span>
-                            <h2>Vitrine de cartes</h2>
-                        </div>
-
-                        <i data-lucide="sparkles"></i>
-                    </header>
-
-                    <p class="profile-panel-description">
-                        Sélectionnez jusqu'à trois cartes de votre collection
-                        pour les afficher sur votre profil.
-                    </p>
-
-                    <div class="profile-showcase">
-
-                        @for (var position = 1; position <= 3; position++)
-                        {
-                            var showcaseCard = Model.ShowcaseCards
-                                .FirstOrDefault(x => x.Position == position);
-
-                            <div class="profile-showcase-slot @(showcaseCard != null ? "has-card" : "")">
-
-                                @if (showcaseCard != null)
-                                {
-                                    <div class="profile-showcase-card-render">
-                                        @await Component.InvokeAsync(
-                                            "Card",
-                                            new
-                                            {
-                                                model = showcaseCard.Card
-                                            }
-                                        )
-                                    </div>
-                                }
-                                else
-                                {
-                                    <div class="profile-showcase-empty">
-                                        <i data-lucide="plus"></i>
-
-                                        <span>
-                                            Emplacement @position
-                                        </span>
-                                    </div>
-                                }
-
-                            </div>
-                        }
-
-                    </div>
-
-                    <form asp-controller="Profile"
-                          asp-action="UpdateShowcase"
-                          method="post"
-                          id="profileShowcaseForm">
-
-                        <div id="profileShowcaseInputs">
-                            @foreach (var cardId in selectedIds)
-                            {
-                                <input type="hidden"
-                                       name="CardIds"
-                                       value="@cardId" />
-                            }
-                        </div>
-
-                        <div class="profile-showcase-actions">
-                            <span id="profileShowcaseCounter">
-                                @selectedIds.Count / 3 sélectionnées
-                            </span>
-
-                            <button type="submit"
-                                    class="profile-action-primary">
-                                Enregistrer la vitrine
-                            </button>
-                        </div>
-
-                    </form>
-                </article>
-            </div>
-        </section>
-
-        <!-- =========================================================
-             COLLECTION / SÉLECTION DE LA VITRINE
-             ========================================================= -->
-
-        <section class="profile-panel profile-owned-panel">
-
-            <header class="profile-panel-header">
-                <div>
-                    <span>COLLECTION</span>
-                    <h2>Choisir les cartes à afficher</h2>
-                </div>
-
-                <i data-lucide="library"></i>
-            </header>
-
-            <p class="profile-panel-description">
-                Cliquez sur une carte pour l'ajouter ou la retirer de votre vitrine.
-                Vous pouvez sélectionner jusqu'à trois cartes différentes.
-            </p>
-
-            @if (Model.OwnedCards.Count == 0)
+            @if (Model.ShowcaseCards.Count == 0)
             {
-                <div class="profile-empty">
-                    <i data-lucide="package-open"></i>
-
-                    <span>
-                        Vous ne possédez encore aucune carte.
-                    </span>
+                <div class="wt-empty">
+                    <p>@(Model.OwnedCards.Count == 0 ? "Ouvrez un booster pour obtenir vos premières cartes." : "Mettez jusqu’à trois de vos cartes en avant.")</p>
+                    @if (Model.OwnedCards.Count == 0) { <a class="wt-btn wt-btn--gold" asp-controller="Booster" asp-action="Index">Voir les boosters</a> }
                 </div>
             }
             else
             {
-                <div class="profile-owned-grid"
-                     id="profileOwnedCards">
-
-                    @foreach (var item in Model.OwnedCards)
+                <div class="profile-podium">
+                    @foreach (var card in Model.ShowcaseCards.OrderBy(x => x.Position))
                     {
-                        var isSelected = selectedIds.Contains(item.CardId);
-
-                        <button type="button"
-                                class="profile-owned-card @(isSelected ? "is-selected" : "")"
-                                data-card-id="@item.CardId"
-                                aria-pressed="@(isSelected ? "true" : "false")">
-
-                            <span class="profile-owned-card-selection">
-                                <i data-lucide="check"></i>
-                            </span>
-
-                            <div class="profile-owned-card-render">
-                                @await Component.InvokeAsync(
-                                    "Card",
-                                    new
-                                    {
-                                        model = item.Card
-                                    }
-                                )
-                            </div>
-
-                        </button>
+                        <div class="profile-podium-card">@await Component.InvokeAsync("Card", new { model = card.Card })</div>
                     }
-
                 </div>
             }
-
         </section>
 
+        <div class="profile-columns">
+            <section class="wt-panel">
+                <div class="wt-panel-head"><h2>Decks</h2><a asp-controller="Deck" asp-action="Manage">Gérer</a></div>
+                @if (overview.Decks.Count == 0) { <p class="wt-muted">Aucun deck pour l’instant.</p> }
+                <ul class="profile-decks">
+                    @foreach (var deck in overview.Decks.Take(4))
+                    {
+                        <li>
+                            <a href="/Deck/View/@deck.Id">
+                                @if (!string.IsNullOrWhiteSpace(deck.LeaderImageUrl)) { <img src="@deck.LeaderImageUrl" alt="" loading="lazy" /> }
+                                <span><strong>@deck.Name</strong><small>@deck.LeaderName · @deck.CardCount / 40</small></span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </section>
+
+            <section class="wt-panel">
+                <h2>Dernières parties</h2>
+                @if (overview.Recent.Count == 0) { <p class="wt-muted">Aucune partie terminée.</p> }
+                <ol class="profile-history">
+                    @foreach (var match in overview.Recent)
+                    {
+                        var kind = match.Won == null ? "none" : match.Won.Value ? "win" : "loss";
+                        <li data-result="@kind">
+                            <b>@(match.Won == null ? "Sans vainqueur" : match.Won.Value ? "Victoire" : "Défaite")</b>
+                            <span>contre @match.Opponent</span>
+                            @if (match.FinishedAt is { } at) { <time datetime="@at.ToString("O")">@at.ToLocalTime().ToString("dd/MM")</time> }
+                        </li>
+                    }
+                </ol>
+            </section>
+
+            <section class="wt-panel">
+                <div class="wt-panel-head"><h2>Collection</h2><a asp-controller="Inventory" asp-action="Index">Ouvrir</a></div>
+                <p>@Model.TotalCopies.ToString("N0") exemplaire(s)</p>
+                <ul class="profile-rarities">
+                    @foreach (var rarity in rarities)
+                    {
+                        <li><span>@rarity.Label</span><b>@Model.OwnedCards.Count(x => x.Rarity == rarity.Value)</b></li>
+                    }
+                </ul>
+            </section>
+        </div>
+
+        <details class="wt-panel profile-account">
+            <summary>Modifier mon compte</summary>
+            <form asp-controller="Profile" asp-action="UpdateUsername" method="post" class="profile-form">
+                <label class="wt-field">Pseudo
+                    <input type="text" name="Username" class="wt-input" value="@Model.Username" minlength="3" maxlength="30" autocomplete="nickname" required />
+                </label>
+                <button type="submit" class="wt-btn wt-btn--gold">Modifier le pseudo</button>
+            </form>
+            <form asp-controller="Profile" asp-action="UpdateAvatar" method="post" enctype="multipart/form-data" class="profile-form">
+                <label class="wt-field">Photo de profil (PNG, JPG ou WebP, 4 Mo maximum)
+                    <input type="file" name="avatar" class="wt-input" accept="image/png,image/jpeg,image/webp" required />
+                </label>
+                <button type="submit" class="wt-btn">Enregistrer la photo</button>
+            </form>
+            @if (!string.IsNullOrWhiteSpace(Model.AvatarUrl))
+            {
+                <form asp-controller="Profile" asp-action="RemoveAvatar" method="post">
+                    <button type="submit" class="wt-btn wt-btn--danger">Supprimer la photo</button>
+                </form>
+            }
+        </details>
     </div>
+
+    <dialog id="profilePicker" class="profile-picker" aria-labelledby="profilePickerTitle">
+        <form asp-controller="Profile" asp-action="UpdateShowcase" method="post">
+            <header>
+                <h2 id="profilePickerTitle">Choisir mes cartes</h2>
+                <span id="profileShowcaseCounter" role="status">@selectedIds.Count / 3</span>
+                <input type="search" id="profilePickerSearch" class="wt-input" placeholder="Nom ou numéro" aria-label="Rechercher une carte" />
+            </header>
+            <div id="profileShowcaseInputs">
+                @foreach (var cardId in selectedIds) { <input type="hidden" name="CardIds" value="@cardId" /> }
+            </div>
+            <div class="profile-picker-grid" id="profilePickerGrid">
+                @foreach (var card in Model.OwnedCards)
+                {
+                    <button type="button" data-card-id="@card.CardId" data-search="@card.Name @card.Number" aria-pressed="@(selectedIds.Contains(card.CardId) ? "true" : "false")">
+                        @if (!string.IsNullOrWhiteSpace(card.ImageUrl)) { <img src="@card.ImageUrl" alt="" loading="lazy" decoding="async" /> }
+                        <strong>@card.Name</strong><small>@card.Number</small>
+                    </button>
+                }
+            </div>
+            <footer>
+                <button type="button" class="wt-btn" id="profilePickerClose">Annuler</button>
+                <button type="submit" class="wt-btn wt-btn--gold">Enregistrer la vitrine</button>
+            </footer>
+        </form>
+    </dialog>
 </main>
 
 @section Scripts {
-    <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            const maxShowcaseCards = 3;
-
-            const ownedCards = [
-                ...document.querySelectorAll(".profile-owned-card")
-            ];
-
-            const inputsContainer =
-                document.getElementById("profileShowcaseInputs");
-
-            const counter =
-                document.getElementById("profileShowcaseCounter");
-
-            let selected = [
-                ...inputsContainer.querySelectorAll('input[name="CardIds"]')
-            ]
-                .map(input => Number(input.value))
-                .filter(id => Number.isFinite(id) && id > 0);
-
-            selected = [...new Set(selected)]
-                .slice(0, maxShowcaseCards);
-
-            function refreshSelection() {
-                ownedCards.forEach(card => {
-                    const cardId =
-                        Number(card.dataset.cardId);
-
-                    const isSelected =
-                        selected.includes(cardId);
-
-                    card.classList.toggle(
-                        "is-selected",
-                        isSelected
-                    );
-
-                    card.setAttribute(
-                        "aria-pressed",
-                        isSelected ? "true" : "false"
-                    );
-                });
-
-                inputsContainer.innerHTML = "";
-
-                selected.forEach(cardId => {
-                    const input =
-                        document.createElement("input");
-
-                    input.type = "hidden";
-                    input.name = "CardIds";
-                    input.value = cardId;
-
-                    inputsContainer.appendChild(input);
-                });
-
-                if (counter) {
-                    counter.textContent =
-                        `${selected.length} / ${maxShowcaseCards} sélectionnées`;
-                }
-            }
-
-            ownedCards.forEach(card => {
-                card.addEventListener("click", event => {
-                    event.preventDefault();
-
-                    const cardId =
-                        Number(card.dataset.cardId);
-
-                    if (!Number.isFinite(cardId))
-                        return;
-
-                    if (selected.includes(cardId)) {
-                        selected =
-                            selected.filter(
-                                id => id !== cardId
-                            );
-
-                        refreshSelection();
-                        return;
-                    }
-
-                    if (selected.length >= maxShowcaseCards)
-                        return;
-
-                    selected.push(cardId);
-
-                    refreshSelection();
-                });
-            });
-
-            const avatarInput =
-                document.getElementById("profileAvatarInput");
-
-            const avatarFileName =
-                document.getElementById("profileAvatarFileName");
-
-            avatarInput?.addEventListener("change", () => {
-                const file =
-                    avatarInput.files?.[0];
-
-                if (!avatarFileName)
-                    return;
-
-                avatarFileName.textContent =
-                    file?.name || "Choisir une image";
-            });
-
-            refreshSelection();
-
-            if (typeof lucide !== "undefined") {
-                lucide.createIcons();
-            }
-        });
-    </script>
+    <script src="~/js/profile.js" asp-append-version="true"></script>
 }

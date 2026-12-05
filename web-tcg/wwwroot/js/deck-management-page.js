@@ -46,7 +46,6 @@
      * Initialisation au chargement du DOM
      */
     function initDOM() {
-        console.log('Initialisation du DOM...');
 
         DOM.deckEmptyState = document.getElementById('worldsDeckEmptyState');
         DOM.deckListContainer = document.querySelector('.worlds-deck-list-container');
@@ -76,17 +75,17 @@
      */
     async function init() {
         try {
-            console.log('Démarrage de l\'initialisation...');
             initDOM();
 
             attachEventListeners();
             await loadDecks();
+            const edit = new URLSearchParams(globalThis.location?.search || '').get('edit');
+            if (edit) await editDeck(edit);
 
             if (typeof lucide !== 'undefined') {
                 lucide.createIcons();
             }
 
-            console.log('Initialisation complétée');
         } catch (error) {
             console.error('Erreur lors de l\'initialisation:', error);
             setError('Erreur lors du chargement de la page');
@@ -98,13 +97,11 @@
      */
     async function loadBuilderData() {
         try {
-            console.log('Chargement des données du builder...');
 
             const response = await fetch('/Deck/BuilderData');
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
             const data = await response.json();
-            console.log('Données reçues:', data);
 
             state.leaders = data.leaders || [];
             const playableCards = data.playableCards || [];
@@ -123,7 +120,6 @@
                 state.cardsGrouped.get(card.gameplayCardId).variants.push(card);
             });
 
-            console.log(`Leaders: ${state.leaders.length}, Groupes de cartes: ${state.cardsGrouped.size}`);
             populateLeaderSelect();
             populateFilters(data);
         } catch (error) {
@@ -153,12 +149,13 @@
 
     function populateFilters(data) {
         for (const kind of ['Leader', 'Card']) {
-            document.getElementById(`worldsDeck${kind}Search`).value = '';
             const select = document.getElementById(`worldsDeck${kind}Extension`);
             const cards = kind === 'Leader' ? data.leaders : data.playableCards;
             const sets = new Map((cards || []).map(card => [card.cardSetId, `${card.cardSetCode} — ${card.cardSetName}`]));
+            const previous = select.value; // le contexte de recherche survit à la fermeture du constructeur
             select.replaceChildren(new Option('Toutes les extensions', ''));
             [...sets].sort((a, b) => a[1].localeCompare(b[1], 'fr')).forEach(([id, name]) => select.add(new Option(name, id)));
+            if ([...sets.keys()].some(id => String(id) === previous)) select.value = previous;
         }
     }
 
@@ -167,13 +164,11 @@
      */
     async function loadDecks() {
         try {
-            console.log('Chargement des decks...');
 
             const response = await fetch('/Deck/MyDecks');
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
             const decks = await response.json();
-            console.log(`Decks chargés: ${decks.length}`);
 
             if (decks.length === 0) {
                 showEmptyState();
@@ -195,55 +190,52 @@
         if (DOM.deckList) DOM.deckList.innerHTML = '';
     }
 
-    /**
-     * Afficher la liste des decks
-     */
     function renderDecksList(decks) {
         if (!DOM.deckList) return;
-
+        state.decks = decks;
         if (DOM.deckEmptyState) DOM.deckEmptyState.style.display = 'none';
         if (DOM.deckListContainer) DOM.deckListContainer.style.display = '';
 
-        DOM.deckList.innerHTML = decks.map(deck => `
-            <div class="worlds-deck-card" data-deck-id="${deck.id}">
-                <div class="worlds-deck-leader-preview"><div class="worlds-deck-card-mount" data-card-component="${deck.leaderCardId}"></div></div>
-                <div class="worlds-deck-card-header">
-                    <strong>${escapeHtml(deck.name)}</strong>
-                    <small>${escapeHtml(deck.leaderName || 'Pas de leader')}</small>
-                </div>
+        const query = normalizeSearch(document.getElementById('worldsDeckListSearch')?.value);
+        const sort = document.getElementById('worldsDeckListSort')?.value || 'recent';
+        const shown = decks
+            .filter(deck => !query || normalizeSearch(`${deck.name} ${deck.leaderName}`).includes(query))
+            .sort((a, b) => sort === 'name' ? cardCollator.compare(a.name, b.name)
+                : sort === 'incomplete' ? Number(a.isComplete) - Number(b.isComplete)
+                : String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+        const art = (url, extra = '') => url ? `<img src="${escapeHtml(url)}" alt="" loading="lazy" decoding="async"${extra}>` : '<span></span>';
+        const color = value => /^#[0-9a-f]{3,8}$/i.test(value || '') ? value : '#f4c430';
 
-                <div class="worlds-deck-card-stats">
-                    <div class="worlds-deck-stat-item ${deck.isComplete ? 'complete' : 'incomplete'}">
-                        <i data-lucide="layers-3"></i>
-                        <span>${deck.totalCards} / 40</span>
+        DOM.deckList.innerHTML = shown.map(deck => `
+            <article class="dk-cover" data-deck-id="${deck.id}" style="--region:${color(deck.regionColor)}">
+                <button type="button" class="dk-cover-art" data-action="edit" aria-label="Modifier ${escapeHtml(deck.name)}">
+                    ${art(deck.leaderImageUrl, ' class="dk-cover-leader"')}
+                    <span class="dk-cover-keys" data-fx-skip aria-hidden="true">${(deck.keyCardIds || []).map(id => `<span class="dk-cover-key" data-card-component="${Number(id)}"></span>`).join('')}</span>
+                </button>
+                <div class="dk-cover-body">
+                    <h2>${escapeHtml(deck.name)}</h2>
+                    <p class="wt-muted">${escapeHtml(deck.leaderName || 'Pas de leader')}</p>
+                    <p class="dk-cover-state ${deck.isComplete ? 'is-ready' : 'is-incomplete'}">
+                        ${deck.isComplete ? '✓ Prêt à jouer' : '! Incomplet'} · ${deck.totalCards} / 40
+                    </p>
+                    <span class="dk-meter" aria-hidden="true"><i style="width:${Math.min(100, deck.totalCards * 2.5)}%"></i></span>
+                    <div class="dk-cover-actions">
+                        <button type="button" class="wt-btn wt-btn--gold" data-action="edit">Modifier</button>
+                        <a class="wt-btn" href="/Deck/View/${deck.id}">Voir</a>
+                        <button type="button" class="wt-btn wt-btn--danger wt-btn--icon" data-action="delete" aria-label="Supprimer ${escapeHtml(deck.name)}"><i data-lucide="trash-2"></i></button>
                     </div>
                 </div>
-
-                <div class="worlds-deck-card-actions">
-                    <a class="worlds-btn worlds-btn-secondary" href="/Deck/View/${deck.id}"><i data-lucide="eye"></i><span>Afficher</span></a>
-                    <button type="button" class="worlds-btn worlds-btn-secondary" data-action="edit">
-                        <i data-lucide="edit-3"></i>
-                        <span>Éditer</span>
-                    </button>
-                    <button type="button" class="worlds-btn worlds-btn-ghost" data-action="delete">
-                        <i data-lucide="trash-2"></i>
-                    </button>
-                </div>
-            </div>
-        `).join('');
+            </article>
+        `).join('') || '<p class="wt-empty">Aucun deck ne correspond à votre recherche.</p>';
 
         window.worldsCardComponents?.hydrate(DOM.deckList);
 
-        // Attacher les événements
-        document.querySelectorAll('.worlds-deck-card').forEach(card => {
-            const deckId = card.dataset.deckId;
-            card.querySelector('[data-action="edit"]').addEventListener('click', () => editDeck(deckId));
-            card.querySelector('[data-action="delete"]').addEventListener('click', () => deleteDeckConfirm(deckId));
+        DOM.deckList.querySelectorAll('.dk-cover').forEach(cover => {
+            const deckId = cover.dataset.deckId;
+            cover.querySelectorAll('[data-action="edit"]').forEach(button => button.addEventListener('click', () => editDeck(deckId)));
+            cover.querySelector('[data-action="delete"]').addEventListener('click', () => deleteDeckConfirm(deckId));
         });
-
-        if (typeof lucide !== 'undefined') {
-            lucide.createIcons();
-        }
+        if (typeof lucide !== 'undefined') lucide.createIcons();
     }
 
     /**
@@ -251,7 +243,6 @@
      */
     async function openCreateModal() {
         try { await loadBuilderData(); } catch (error) { setError('Impossible de charger la collection.'); return; }
-        console.log('Ouverture de la modale de création');
         state.isEditing = false;
         state.currentEditingDeckId = null;
         state.selectedCards.clear();
@@ -272,14 +263,12 @@
      */
     async function editDeck(deckId) {
         try {
-            console.log('Édition du deck:', deckId);
             await loadBuilderData();
 
             const response = await fetch(`/Deck/${deckId}`);
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
             const deck = await response.json();
-            console.log('Deck chargé:', deck);
 
             state.isEditing = true;
             state.currentEditingDeckId = deckId;
@@ -316,14 +305,16 @@
     function renderCardGrid() {
         if (!DOM.deckCardGrid) return;
 
-        console.log('Rendu de la grille, cartes groupées:', state.cardsGrouped.size);
 
+        // Le rendu remplace les boutons : on garde le défilement et le focus clavier.
+        const scroll = DOM.deckCardGrid.scrollTop, active = document.activeElement?.dataset;
+        const keep = active?.action && active.variantId ? `[data-action="${active.action}"][data-variant-id="${active.variantId}"]` : null;
         const available = filteredCards();
         const pages = Math.max(1, Math.ceil(available.length / CARDS_PER_PAGE));
         state.cardPage = Math.max(1, Math.min(state.cardPage, pages));
         DOM.deckCardGrid.innerHTML = available.slice((state.cardPage - 1) * CARDS_PER_PAGE, state.cardPage * CARDS_PER_PAGE)
             .map(({ gameplayId, card, variant }) => renderCardGroup(gameplayId, card, [variant]))
-            .join('') || '<p class="worlds-deck-subtitle">Aucune carte ne correspond à votre recherche.</p>';
+            .join('') || '<p class="wt-empty">Aucune carte ne correspond à ces filtres.</p>';
         const label = document.getElementById('worldsDeckPageLabel');
         if (label) label.textContent = `${state.cardPage} / ${pages} · ${available.length} cartes · 50 par page`;
         const previous = document.getElementById('worldsDeckPreviousPage'), next = document.getElementById('worldsDeckNextPage');
@@ -344,6 +335,8 @@
 
         updateCardCount();
         window.worldsCardComponents?.hydrate(DOM.deckCardGrid);
+        DOM.deckCardGrid.scrollTop = scroll;
+        if (keep) DOM.deckCardGrid.querySelector?.(keep)?.focus();
         if (typeof lucide !== 'undefined') {
             lucide.createIcons();
         }
@@ -354,6 +347,7 @@
         const mode = document.getElementById('worldsDeckCardSort')?.value || 'name';
         const byName = () => cardCollator.compare(a.name || '', b.name || '');
         const byNumber = () => cardCollator.compare(a.cardNumber || '', b.cardNumber || '');
+        if (mode === 'cost') return (a.usageCost || 0) - (b.usageCost || 0) || byName();
         if (mode === 'number') return byNumber() || byName();
         if (mode === 'party') {
             const missing = Number(!a.politicalPartyName) - Number(!b.politicalPartyName);
@@ -367,8 +361,11 @@
         return card.variants.filter(variant => matchesFilter(variant, 'Card')).sort(compareCards);
     }
     function filteredCards() {
+        const type = document.getElementById('worldsDeckCardType')?.value;
+        const onlySelected = document.getElementById('worldsDeckOnlySelected')?.checked;
         return Array.from(state.cardsGrouped.entries()).flatMap(([gameplayId, card]) =>
             visibleVariants(card).map(variant => ({ gameplayId, card, variant })))
+            .filter(({ card, variant }) => (!type || String(card.type) === type) && (!onlySelected || state.selectedCards.get(variant.cardId) > 0))
             .sort((a, b) => compareCards(a.variant, b.variant));
     }
     function changeCardPage(delta) {
@@ -386,36 +383,31 @@
         const isMaxed = totalQty >= 4;
 
         return `
-            <div class="worlds-card-group" data-gameplay-id="${gameplayId}">
+            <div class="worlds-card-group${totalQty ? ' is-in-deck' : ''}" data-gameplay-id="${gameplayId}">
                 <div class="worlds-card-group-header">
-                    <h4 title="${escapeHtml(card.name)}">${escapeHtml(card.name)}</h4>
-                    <span class="worlds-card-group-total">${totalQty}/4</span>
+                    <h3 title="${escapeHtml(card.name)}">${escapeHtml(card.name)}</h3>
+                    <span class="worlds-card-group-total" title="Exemplaires dans le deck, variantes comprises">${totalQty}/4</span>
                 </div>
-
-                <div class="worlds-variants-list">
-                    ${variants.map((variant, idx) => {
-                        const qty = state.selectedCards.get(variant.cardId) || 0;
-                        const total = Array.from(state.selectedCards.values()).reduce((sum, value) => sum + value, 0);
-                        const canAdd = qty < variant.ownedQuantity && !isMaxed && total < 40;
-                        const canRemove = qty > 0;
-
-                        return `
-                            <div class="worlds-variant-item" data-variant-id="${variant.cardId}">
-                                <button type="button" class="worlds-variant-preview" data-focus-card="${variant.cardId}" aria-label="Voir ${escapeHtml(card.name)} en grand">
-                                    <div class="worlds-deck-card-mount" data-card-component="${variant.cardId}"></div>
-                                </button>
-
-                                <div class="worlds-variant-controls">
-                                    <button class="worlds-qty-btn" data-action="decrease" data-variant-id="${variant.cardId}" ${!canRemove ? 'disabled' : ''}>−</button>
-                                    <span class="worlds-qty-value">${qty}</span>
-                                    <button class="worlds-qty-btn" data-action="increase" data-variant-id="${variant.cardId}" ${!canAdd ? 'disabled' : ''}>+</button>
-                                </div>
-
-                                <small class="worlds-variant-owned">${escapeHtml(variant.cardNumber || '')}<br>${getArtTypeBadge(variant.artType)} · Possédée: ${variant.ownedQuantity}</small>
+                ${variants.map(variant => {
+                    const qty = state.selectedCards.get(variant.cardId) || 0;
+                    const total = Array.from(state.selectedCards.values()).reduce((sum, value) => sum + value, 0);
+                    const refusal = isMaxed ? '4 exemplaires maximum, variantes comprises'
+                        : qty >= variant.ownedQuantity ? `Vous n’en possédez que ${variant.ownedQuantity}`
+                        : total >= 40 ? 'Le deck contient déjà 40 cartes' : '';
+                    return `
+                        <div class="worlds-variant-item" data-variant-id="${variant.cardId}" draggable="${!refusal}">
+                            <button type="button" class="worlds-variant-preview" data-focus-card="${variant.cardId}" aria-label="Voir ${escapeHtml(card.name)} en grand">
+                                <div class="worlds-deck-card-mount" data-card-component="${variant.cardId}"></div>
+                            </button>
+                            <div class="worlds-variant-controls">
+                                <button type="button" class="worlds-qty-btn" data-action="decrease" data-variant-id="${variant.cardId}" aria-label="Retirer ${escapeHtml(card.name)}" ${qty ? '' : 'disabled'}>−</button>
+                                <span class="worlds-qty-value">${qty}</span>
+                                <button type="button" class="worlds-qty-btn" data-action="increase" data-variant-id="${variant.cardId}" aria-label="Ajouter ${escapeHtml(card.name)}" title="${refusal}" ${refusal ? 'disabled' : ''}>+</button>
                             </div>
-                        `;
-                    }).join('')}
-                </div>
+                            <small class="worlds-variant-owned">${escapeHtml(variant.cardNumber || '')} · ${getArtTypeBadge(variant.artType)} · Possédée: ${variant.ownedQuantity}</small>
+                        </div>
+                    `;
+                }).join('')}
             </div>
         `;
     }
@@ -519,6 +511,7 @@
         const total = Array.from(state.selectedCards.values()).reduce((sum, qty) => sum + qty, 0);
         document.getElementById('worldsDeckPreviewName').textContent = DOM.deckName.value.trim() || 'Nouveau deck';
         document.getElementById('worldsDeckPreviewCount').textContent = `${total} / 40 cartes`;
+        renderDeckSummary(total);
         const leader = state.leaders.find(item => String(item.cardId) === DOM.deckLeaderSelect.value);
         const leaderPreview = document.getElementById('worldsDeckPreviewLeader');
         const leaderKey = String(leader?.cardId || '');
@@ -529,14 +522,50 @@
             window.worldsCardComponents?.hydrate(leaderPreview);
         }
         const variants = Array.from(state.cardsGrouped.values()).flatMap(group => group.variants.map(card => ({ ...card, name: card.name || group.name })));
-        const selected = variants.filter(card => (state.selectedCards.get(card.cardId) || 0) > 0);
+        const selected = variants.filter(card => (state.selectedCards.get(card.cardId) || 0) > 0)
+            .sort((a, b) => (a.usageCost || 0) - (b.usageCost || 0) || cardCollator.compare(a.name || '', b.name || ''));
         const key = selected.map(card => `${card.cardId}:${state.selectedCards.get(card.cardId)}`).join('|');
         if (preview.dataset.selection !== key) {
             preview.dataset.selection = key;
-            preview.innerHTML = selected.map(card => `<article class="worlds-deck-preview-card"><button type="button" class="worlds-deck-preview-card-slot" data-focus-card="${card.cardId}" aria-label="Voir ${escapeHtml(card.name)} en grand"><div class="worlds-deck-card-mount" data-card-component="${card.cardId}"></div></button><strong title="${escapeHtml(card.name)}">${escapeHtml(card.name)}</strong><small>${escapeHtml(card.cardNumber || '')}</small><span>×${state.selectedCards.get(card.cardId)}</span><button type="button" class="worlds-deck-preview-remove" data-remove-card="${card.cardId}" aria-label="Retirer un exemplaire de ${escapeHtml(card.name)}">−</button></article>`).join('')
-                || '<p class="worlds-deck-subtitle">Ajoutez des cartes pour voir votre deck.</p>';
+            preview.innerHTML = selected.map(card => `<article class="worlds-deck-preview-card" draggable="true" data-preview-card="${card.cardId}"><button type="button" class="worlds-deck-preview-card-slot" data-card-mode="gameplay" data-focus-card="${card.cardId}" aria-label="Voir ${escapeHtml(card.name)} en grand"><div class="worlds-deck-card-mount" data-card-component="${card.cardId}"></div></button><div><strong title="${escapeHtml(card.name)}">${escapeHtml(card.name)}</strong><small>Coût ${card.usageCost ?? 0} · ${escapeHtml(card.cardNumber || '')}</small></div><span>×${state.selectedCards.get(card.cardId)}</span><button type="button" class="worlds-deck-preview-remove" data-remove-card="${card.cardId}" aria-label="Retirer un exemplaire de ${escapeHtml(card.name)}">−</button></article>`).join('')
+                || '<p class="wt-empty">Ajoutez des cartes avec + ou glissez-les ici.</p>';
             window.worldsCardComponents?.hydrate(preview);
         }
+    }
+
+    function renderDeckSummary(total) {
+        const checklist = document.getElementById('worldsDeckChecklist');
+        const stats = document.getElementById('worldsDeckStats');
+        const line = (ok, text) => `<li class="${ok ? 'is-ok' : ''}">${ok ? '✓' : '✗'} ${text}</li>`;
+        if (checklist) checklist.innerHTML =
+            line(!!DOM.deckName.value.trim(), 'Un nom (obligatoire pour enregistrer)') +
+            line(!!DOM.deckLeaderSelect.value, 'Un Leader (obligatoire pour enregistrer)') +
+            line(total === 40, total === 40 ? '40 cartes' : `${40 - total} carte(s) à ajouter avant de pouvoir jouer`);
+        if (!stats) return;
+        const buckets = [['0–25', 25], ['26–50', 50], ['51–100', 100], ['101+', Infinity]].map(([label, max]) => ({ label, max, count: 0 }));
+        const types = { 2: 0, 3: 0, 4: 0 };
+        for (const group of state.cardsGrouped.values()) for (const card of group.variants) {
+            const quantity = state.selectedCards.get(card.cardId) || 0;
+            if (!quantity) continue;
+            buckets.find(bucket => (card.usageCost || 0) <= bucket.max).count += quantity;
+            if (card.type in types) types[card.type] += quantity;
+        }
+        const highest = Math.max(1, ...buckets.map(bucket => bucket.count));
+        stats.innerHTML = `<p>${types[2]} personnages · ${types[3]} décisions · ${types[4]} lieux</p><ul aria-label="Répartition par coût en énergie">${buckets
+            .map(bucket => `<li><b>${bucket.count}</b><i style="height:${Math.round(bucket.count / highest * 100)}%"></i><span>${bucket.label}</span></li>`).join('')}</ul>`;
+    }
+
+    function snapshot() {
+        return JSON.stringify([DOM.deckName.value.trim(), String(DOM.deckLeaderSelect.value), [...state.selectedCards].sort((a, b) => a[0] - b[0])]);
+    }
+
+    function isDirty() {
+        return !!DOM.deckModal && !DOM.deckModal.hidden && state.snapshot !== undefined && snapshot() !== state.snapshot;
+    }
+
+    function setView(view) {
+        if (DOM.deckModal?.dataset) DOM.deckModal.dataset.view = view;
+        DOM.deckModal?.querySelectorAll('[data-view-button]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.viewButton === view)));
     }
 
     /**
@@ -562,7 +591,6 @@
                 cards: cards
             };
 
-            console.log('Envoi du deck:', request);
 
             const response = await fetch('/Deck/Save', {
                 method: 'POST',
@@ -578,10 +606,9 @@
             }
 
             state.saving = false;
-            closeModal();
+            closeModal(true);
             await loadDecks();
             document.dispatchEvent(new CustomEvent('worlds:decks-updated'));
-            console.log('Deck enregistré');
         } catch (error) {
             console.error('Erreur saveDeck:', error);
             setError(error.message);
@@ -618,10 +645,9 @@
             if (!response.ok) throw new Error(await response.text() || `HTTP ${response.status}`);
 
             state.saving = false;
-            closeModal();
+            closeModal(true);
             await loadDecks();
             document.dispatchEvent(new CustomEvent('worlds:decks-updated'));
-            console.log('Deck supprimé');
         } catch (error) {
             console.error('Erreur deleteDeck:', error);
             setError(error.message);
@@ -636,6 +662,9 @@
      */
     function showModal() {
         renderLeaderPreview();
+        updateCardCount();
+        state.snapshot = snapshot();
+        setView(DOM.deckLeaderSelect.value ? 'cards' : 'leader');
         state.focusCardId = null;
         const initial = Number(DOM.deckLeaderSelect.value) || state.leaders[0]?.cardId;
         if (initial) focusCard(initial);
@@ -651,8 +680,13 @@
     /**
      * Fermer la modale
      */
-    function closeModal() {
+    function closeModal(force) {
         if (state.saving) return;
+        if (force !== true && isDirty()) {
+            window.worldsConfirmation.ask('Vos modifications ne sont pas enregistrées.', { title: 'Quitter sans enregistrer ?', confirmText: 'Quitter' })
+                .then(leave => { if (leave) closeModal(true); });
+            return;
+        }
         if (DOM.deckModal) {
             DOM.deckModal.setAttribute('hidden', '');
             document.body.style.overflow = state.previousOverflow || '';
@@ -693,12 +727,11 @@
      * Attacher tous les événements
      */
     function attachEventListeners() {
-        console.log('Attachement des événements');
 
         DOM.createButtonHeader?.addEventListener('click', openCreateModal);
         DOM.createButtonEmpty?.addEventListener('click', openCreateModal);
-        DOM.deckModalClose?.addEventListener('click', closeModal);
-        DOM.deckModalBackdrop?.addEventListener('click', closeModal);
+        DOM.deckModalClose?.addEventListener('click', () => closeModal());
+        DOM.deckModalBackdrop?.addEventListener('click', () => closeModal());
         DOM.deckSaveButton?.addEventListener('click', saveDeck);
         DOM.deckLeaderSelect?.addEventListener('change', updateCardCount);
         DOM.deckLeaderSelect?.addEventListener('change', renderLeaderPreview);
@@ -716,15 +749,23 @@
         document.getElementById('worldsDeckFocusAdd')?.addEventListener('click', () => { if (!state.saving) increaseVariant(state.focusCardId); });
         document.getElementById('worldsDeckFocusRemove')?.addEventListener('click', () => { if (!state.saving) decreaseVariant(state.focusCardId); });
         document.getElementById('worldsDeckCardSort')?.addEventListener('change', resetCardPage);
+        for (const id of ['worldsDeckCardType', 'worldsDeckOnlySelected']) document.getElementById(id)?.addEventListener('change', resetCardPage);
+        const renderList = () => { if (state.decks?.length) renderDecksList(state.decks); };
+        document.getElementById('worldsDeckListSearch')?.addEventListener('input', renderList);
+        document.getElementById('worldsDeckListSort')?.addEventListener('change', renderList);
+        DOM.deckModal?.querySelectorAll('[data-view-button]').forEach(button => button.addEventListener('click', () => setView(button.dataset.viewButton)));
+        attachDragAndDrop();
+        globalThis.addEventListener?.('beforeunload', event => { if (isDirty()) { event.preventDefault(); event.returnValue = ''; } });
         document.getElementById('worldsDeckPreviousPage')?.addEventListener('click', () => changeCardPage(-1));
         document.getElementById('worldsDeckNextPage')?.addEventListener('click', () => changeCardPage(1));
         for (const kind of ['Leader', 'Card']) {
             const render = kind === 'Leader' ? renderLeaderPreview : resetCardPage;
-            document.getElementById(`worldsDeck${kind}Search`)?.addEventListener('input', render);
+            let pending;
+            document.getElementById(`worldsDeck${kind}Search`)?.addEventListener('input', () => { clearTimeout(pending); pending = setTimeout(render, 160); });
             document.getElementById(`worldsDeck${kind}Extension`)?.addEventListener('change', render);
         }
         document.addEventListener('keydown', event => {
-            if (DOM.deckModal.hidden) return;
+            if (DOM.deckModal.hidden || window.worldsConfirmation?.isOpen) return;
             if (event.key === 'Escape' && !DOM.deckModal.hidden) closeModal();
             if (event.key === 'Tab') {
                 const elements = Array.from(DOM.deckModal.querySelectorAll('button:not(:disabled), input:not([type="hidden"]), select')).filter(element => !element.hidden && element.getClientRects().length);
@@ -738,6 +779,30 @@
             const deckId = DOM.deckId.value;
             if (deckId) deleteDeckConfirm(deckId);
         });
+    }
+
+    // Glisser une carte de la collection vers le deck l'ajoute ; l'inverse la retire. Les boutons + et − restent l'équivalent clavier.
+    function attachDragAndDrop() {
+        let dragged = null;
+        const target = event => dragged && event.target.closest(dragged.add ? '.dk-deck' : '.dk-collection');
+        const clear = () => DOM.deckModal.querySelectorAll('.is-drop').forEach(node => node.classList.remove('is-drop'));
+        DOM.deckModal?.addEventListener('dragstart', event => {
+            const added = event.target.closest?.('.worlds-variant-item'), removed = event.target.closest?.('[data-preview-card]');
+            if (!added && !removed) return;
+            dragged = added ? { add: true, id: Number(added.dataset.variantId) } : { add: false, id: Number(removed.dataset.previewCard) };
+            event.dataTransfer.setData('text/plain', String(dragged.id));
+        });
+        DOM.deckModal?.addEventListener('dragover', event => {
+            const zone = target(event);
+            if (!zone) return;
+            event.preventDefault();
+            zone.classList.add('is-drop');
+        });
+        DOM.deckModal?.addEventListener('dragleave', event => { if (!event.currentTarget.contains(event.relatedTarget)) clear(); });
+        DOM.deckModal?.addEventListener('drop', event => {
+            if (target(event)) { event.preventDefault(); if (!state.saving) (dragged.add ? increaseVariant : decreaseVariant)(dragged.id); }
+        });
+        DOM.deckModal?.addEventListener('dragend', () => { dragged = null; clear(); });
     }
 
     function renderLeaderPreview() {
@@ -757,6 +822,7 @@
             DOM.deckLeaderSelect.value = button.dataset.leaderId;
             renderLeaderPreview();
             updateCardCount();
+            setView('cards');
         }));
         window.worldsCardComponents?.hydrate(grid);
     }

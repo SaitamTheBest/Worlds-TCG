@@ -43,6 +43,8 @@ namespace web_tcg.Hubs
                         .SendStateToPlayerAsync(
                             matchId,
                             UserId);
+
+                    await Clients.Caller.SendAsync("GameHistory", await _gameService.GetHistoryAsync(matchId));
                 });
         }
 

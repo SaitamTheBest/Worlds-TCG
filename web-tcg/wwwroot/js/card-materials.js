@@ -48,13 +48,13 @@
         // Holo rare : l'inverse, seule l'illustration est holographique.
         holo: {
             label: 'Holo Rare', pattern: 'cosmos', foilIntensity: 1.25, specularIntensity: .9, reflectionSharpness: .55,
-            metallic: .55, roughness: .35, iridescenceIntensity: .9, chromaticShift: .8, textureIntensity: .9,
-            embossDepth: .25, zones: { art: 1, frame: .7, body: .08, text: .12 }
+            metallic: .55, roughness: .35, iridescenceIntensity: .7, chromaticShift: .6, textureIntensity: .75,
+            embossDepth: .25, zones: { art: .65, frame: .7, body: .08, text: .12 }
         },
         prism: {
             label: 'Prismatique', pattern: 'prismes', foilIntensity: 1.25, specularIntensity: 1.1, reflectionSharpness: .7,
             metallic: .75, roughness: .28, iridescenceIntensity: .85, chromaticShift: 1, textureIntensity: 1,
-            embossDepth: .55, contour: .4, tint: '#ffe7a8', tiltIntensity: 14, zones: { art: .85, frame: 1, body: .6, text: .18 }
+            embossDepth: .55, contour: .4, tint: '#ffe7a8', tiltIntensity: 14, zones: { art: .45, frame: 1, body: .6, text: .18 }
         },
         leader: {
             label: 'Leader métal', pattern: 'brosse', foilIntensity: .9, specularIntensity: 1.1, reflectionSharpness: .6,
@@ -65,28 +65,37 @@
         alt: {
             label: 'Parallel gravée', pattern: 'gravure', foilIntensity: 1.3, specularIntensity: 1.1, reflectionSharpness: .75,
             metallic: .95, roughness: .22, iridescenceIntensity: .42, chromaticShift: .55, textureIntensity: .85,
-            embossDepth: .95, contour: 1.5, tiltIntensity: 15, tint: '#e8f1ff', zones: { art: .55, frame: 1, body: 1, text: .2 }
+            embossDepth: .95, contour: 1.5, tiltIntensity: 15, tint: '#e8f1ff', zones: { art: .35, frame: 1, body: 1, text: .2 }
         },
         // Full art : voile irisé à trame soyeuse qui traverse toute l'illustration.
         fullart: {
             label: 'Illustration irisée', pattern: 'soie', foilIntensity: 1.2, specularIntensity: .95, reflectionSharpness: .35,
-            metallic: .35, roughness: .42, iridescenceIntensity: 1, chromaticShift: 1.25, textureIntensity: 1.2,
+            metallic: .3, roughness: .45, iridescenceIntensity: .65, chromaticShift: .7, textureIntensity: .9,
             embossDepth: .55, contour: .9, tiltIntensity: 16, animationSpeed: .8, tint: '#ffe3f4',
-            zones: { art: 1, frame: 1, body: 1, text: .18 }
+            zones: { art: .5, frame: 1, body: 1, text: .18 }
         },
         // Secrète : or massif gravé, presque sans autre couleur.
         gold: {
             label: 'Or gravé', pattern: 'or', foilIntensity: 1.1, specularIntensity: 1.05, reflectionSharpness: .72,
             metallic: 1, roughness: .24, iridescenceIntensity: .16, chromaticShift: .3, textureIntensity: 1.1,
-            embossDepth: 1.5, contour: 1.1, tiltIntensity: 15, tint: '#ffc94d', zones: { art: .7, frame: 1, body: 1, text: .22 }
+            embossDepth: 1.5, contour: 1.1, tiltIntensity: 15, tint: '#ffc94d', zones: { art: .45, frame: 1, body: 1, text: .22 }
         },
-        // Dos des cartes : guilloché métallique doré.
+        // Dos des cartes : mat, seule une lumière douce passe dessus.
         back: {
-            label: 'Dos holographique', pattern: 'guilloche', blend: 'screen', foilIntensity: .85, specularIntensity: 1,
-            reflectionSharpness: .6, metallic: .9, roughness: .3, iridescenceIntensity: .5, chromaticShift: .6,
-            textureIntensity: .6, embossDepth: .9, tint: '#f4c430', zones: { art: 1, frame: 1, body: 1, text: .3 }
+            label: 'Dos satiné', blend: 'screen', foilIntensity: .12, specularIntensity: .3, reflectionSharpness: .2,
+            metallic: 0, roughness: .8, iridescenceIntensity: 0, chromaticShift: 0, textureIntensity: 0,
+            embossDepth: 0, tiltIntensity: 10, tint: '#ffffff', zones: { art: 1, frame: 1, body: 1, text: .3 }
         }
     };
+
+    // Adoucissement général : mêmes finitions, en plus fin et plus discret sur une carte.
+    const SOFT = {
+        foilIntensity: .65, specularIntensity: .65, iridescenceIntensity: .8, textureIntensity: .6,
+        embossDepth: .6, contour: .6, patternScale: .65, tiltIntensity: .7
+    };
+    for (const material of Object.values(MATERIALS)) {
+        for (const [key, factor] of Object.entries(SOFT)) material[key] = (material[key] ?? BASE[key]) * factor;
+    }
 
     // Ajustements propres à une extension (« P01 ») ou à une carte (« P01-12 »). Exemple :
     // 'P01-12': { params: { foilIntensity: 1.6 }, masks: { holo: '/uploads/masks/p01-12-holo.png' } }
@@ -105,6 +114,20 @@
         if (rarity === 'rare') return 'reverse';
         return 'gloss';
     }
+
+    // Contexte d'affichage : le moteur n'allume le rendu avancé que là où il a un sens.
+    //   rest      : aucun canevas au repos (film CSS), WebGL seulement au survol
+    //   gameplay  : jamais de WebGL, le plateau reste lisible
+    //   inspection: carte présentée en continu
+    //   cinematic : révélation ; la carte reste dessinée entre deux animations
+    const CONTEXTS = [
+        ['cinematic', '[data-card-mode="cinematic"], .bo-card'],
+        ['inspection', '[data-card-mode="inspection"], [data-fx-auto], .card-detail-component'],
+        ['gameplay', '[data-card-mode="gameplay"]']
+    ];
+    // Part des effets selon le contexte : au survol l'illustration reste devant.
+    const GAIN = { rest: .65, inspection: .85, cinematic: 1 };
+    const modeOf = element => CONTEXTS.find(([, selector]) => element.closest(selector))?.[0] || 'rest';
 
     function resolve(name, { setCode, cardCode } = {}) {
         const id = MATERIALS[name] ? name : 'gloss';
@@ -130,7 +153,7 @@
         };
     }
 
-    const api = { PATTERNS, PARAMS, MATERIALS, BASE, SET_OVERRIDES, CARD_OVERRIDES, materialFor, resolve, describe };
+    const api = { PATTERNS, PARAMS, MATERIALS, BASE, SET_OVERRIDES, CARD_OVERRIDES, CONTEXTS, GAIN, modeOf, materialFor, resolve, describe };
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     else root.worldsCardMaterials = api;
 })(typeof window !== 'undefined' ? window : globalThis);
