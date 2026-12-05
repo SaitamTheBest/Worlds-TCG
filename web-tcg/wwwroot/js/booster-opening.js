@@ -40,6 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const audio = window.worldsBoosterAudio.create({ baseUrl: root.dataset.soundBaseUrl });
     const fx = window.worldsBoosterFx.create(one('.bo-fx'));
     const forced = 'preview' in root.dataset && new window.URLSearchParams(window.location.search).has('reduced');
+    if (forced) document.documentElement.dataset.fxReduced = 'true';
     const reduced = forced || (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false);
     const vfx = window.worldsBoosterVfx.create(reduced ? null : one('.bo-gl'), gsap);
     root.classList.toggle('has-gl', vfx.supported);
@@ -139,6 +140,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateProgress() {
         if (progressLabel) progressLabel.textContent = flow.revealed;
+    }
+
+    // Matière vivante : seules la carte jouée (ou la prochaine à jouer) sont rendues en continu.
+    function material(card, side, on, options) {
+        const face = card?.querySelector(side === 'back' ? '.bo-face-back' : '.bo-face-front');
+        if (face) window.worldsCardFx?.live(face, on, options);
     }
 
     /* ---------- Emballage ---------- */
@@ -366,16 +373,17 @@ document.addEventListener('DOMContentLoaded', () => {
         sequence = null;
         gsap.set(cards, { opacity: 1 });
         root.classList.add('is-revealing');
+        material(cards[0], 'back', true);
         if (quick) { toSummary({ flip: true }); return; }
         setPrimary('Révéler la carte');
         say('Touchez le paquet pour révéler la première carte.');
         primary?.focus({ preventScroll: true });
     }
 
+    // L'embrasement du matériau accompagne le retournement ; la lumière suit ensuite la carte.
     function sweep(card, duration = .9) {
-        const light = card.querySelector('.bo-sheen');
-        if (!light || reduced || info(card).profile.rank < 2) return;
-        gsap.fromTo(light, { xPercent: -130, opacity: .9 }, { xPercent: 130, opacity: 0, duration, ease: 'power2.inOut', delay: .15 });
+        const face = card.querySelector('.bo-face-front');
+        window.worldsCardFx?.reveal(face, { duration: duration + .2, strength: info(card).profile.rank < 3 ? .5 : 1 });
     }
 
     // La face apparaît : couleurs de sa rareté, et sa légende sauf si un titre composé la remplace.
@@ -383,6 +391,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const { key, profile } = info(card);
         showFace(card);
         card.classList.add('is-revealed');
+        material(card, 'front', true);
+        material(card, 'back', false);
         card.style.setProperty('--rarity', profile.color);
         stage.style.setProperty('--rarity', profile.color);
         stage.dataset.rarity = key;
@@ -399,6 +409,7 @@ document.addEventListener('DOMContentLoaded', () => {
         current = null;
         sfx('card-slide', { pan: -.2 });
         card.classList.add('is-stashed');
+        material(card, 'front', false);
         gsap.set(card.querySelectorAll('.bo-tilt, .bo-flip, .bo-face-front'), { clearProps: 'all' });
         move(card, tray, { duration: .5 });
     }
@@ -419,6 +430,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const card = cards[index], { key, profile } = info(card);
         current = card;
         card.classList.add('is-current');
+        material(card, 'back', true, { auto: false });
         updateProgress();
         const last = index === cards.length - 1;
         const kind = sequenceFor(key);
@@ -458,6 +470,7 @@ document.addEventListener('DOMContentLoaded', () => {
         sequence = null;
         sequences.reset();
         gsap.set(cards.flatMap(card => [...card.querySelectorAll('.bo-face-front')]), { clearProps: 'all' });
+        cards.forEach(card => { material(card, 'front', false); material(card, 'back', false); });
         quiet.pause();
         tearLoop?.stop(.05);
         tearLoop = null;
@@ -551,7 +564,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const copy = card.cloneNode(true);
         copy.removeAttribute('style');
         copy.style.setProperty('--rarity', info(card).profile.color);
-        copy.querySelectorAll('[style]').forEach(node => { if (node.matches('.bo-tilt, .bo-flip, .bo-sheen')) node.removeAttribute('style'); });
+        copy.querySelectorAll('[style]').forEach(node => { if (node.matches('.bo-tilt, .bo-flip')) node.removeAttribute('style'); });
         copy.querySelector('.bo-open-detail')?.remove();
         holder.replaceChildren(copy);
         const { profile, isNew } = info(card);

@@ -63,8 +63,6 @@
                             <div class="bo-flip">
                                 <div class="bo-face-front">
                                     @await Component.InvokeAsync("Card", new { model = card.Card })
-                                    <span class="bo-foil" aria-hidden="true"></span>
-                                    <span class="bo-sheen" aria-hidden="true"></span>
                                 </div>
                                 <div class="bo-face-back" aria-hidden="true">
                                     @await Component.InvokeAsync("Card", new { faceDown = true })
@@ -135,7 +133,7 @@
     }
 
     <dialog class="bo-detail" aria-labelledby="boDetailTitle">
-        <div class="bo-detail-card"></div>
+        <div class="bo-detail-card" data-fx-auto></div>
         <h2 id="boDetailTitle"></h2>
         <p></p>
         <button type="button" class="bo-btn" data-close autofocus>Fermer</button>

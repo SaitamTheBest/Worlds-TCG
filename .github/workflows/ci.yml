@@ -48,7 +48,7 @@ jobs:
           version=$(dotnet --version)
           echo "SDK sélectionné : $version"
           [[ "$version" == 10.0.* ]]
-      - run: node --test .github/scripts/release.test.mjs .github/scripts/prepare-deploy.test.mjs tests/frontend-regressions.test.cjs tests/friends-pagination.test.cjs tests/inventory-discard.test.cjs tests/popup-confirmation.test.cjs tests/friend-duel.test.cjs tests/booster-sounds.test.cjs
+      - run: node --test .github/scripts/release.test.mjs .github/scripts/prepare-deploy.test.mjs tests/frontend-regressions.test.cjs tests/friends-pagination.test.cjs tests/inventory-discard.test.cjs tests/popup-confirmation.test.cjs tests/friend-duel.test.cjs tests/booster-sounds.test.cjs tests/card-materials.test.cjs
       - run: dotnet run --project tests/RegressionChecks/RegressionChecks.csproj -p:NuGetAudit=false
       - name: Vérifier les enchères concurrentes et les transferts
         env:

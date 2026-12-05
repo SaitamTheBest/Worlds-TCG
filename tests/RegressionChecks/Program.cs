@@ -218,6 +218,9 @@ BoosterDropChecks.Run(Check);
 Check(await new web_tcg.Controllers.BoosterController(null!, null!, null!, null!)
         .Preview(new CardImageChecks.ImageEnvironment { EnvironmentName = "Production" }) is Microsoft.AspNetCore.Mvc.NotFoundResult,
     "boosters : la prévisualisation des animations n'existe pas hors développement");
+Check(await new web_tcg.Controllers.CardPresentationController(null!)
+        .MaterialLab(new CardImageChecks.ImageEnvironment { EnvironmentName = "Production" }, null!, null) is Microsoft.AspNetCore.Mvc.NotFoundResult,
+    "cartes : le laboratoire des matériaux n'existe pas hors développement");
 var releaseNow = new DateTime(2026, 10, 5, 12, 0, 0, DateTimeKind.Utc);
 var releaseSets = new[]
 {

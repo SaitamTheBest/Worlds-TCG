@@ -1,0 +1,30 @@
+/* Calques du moteur de matériaux, au-dessus du recto comme du dos. */
+.tcg-fx {
+    position: absolute;
+    inset: 0;
+    z-index: 60;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    pointer-events: none;
+}
+.tcg-fx--foil { mix-blend-mode: color-dodge; }
+.tcg-fx--light { z-index: 61; mix-blend-mode: hard-light; }
+
+.tcg-card[data-fx], .tcg-card-back[data-fx] { touch-action: pan-y; }
+
+/* Sans WebGL : un film fixe, discret mais différent selon le matériau. */
+[data-fx="css"][data-material]:not([data-material="gloss"])::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 60;
+    border-radius: inherit;
+    pointer-events: none;
+    mix-blend-mode: color-dodge;
+    opacity: .3;
+    background: linear-gradient(115deg, #0000 20%, #ff7ab8 34%, #ffe27a 44%, #7affd2 54%, #7ab4ff 64%, #0000 78%);
+}
+[data-fx="css"][data-material="gold"]::after, [data-fx="css"][data-material="leader"]::after {
+    background: linear-gradient(115deg, #0000 22%, #8a6a14 38%, #ffe08a 50%, #8a6a14 62%, #0000 78%);
+}

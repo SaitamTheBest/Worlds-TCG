@@ -1,22 +1,80 @@
-/* Navigation et pied de page de toute l'application. */
-@import url('https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@900&display=swap');
+/* Jetons et ossature communs à la navigation, à la barre de commandement et au pied de page. */
+:root {
+    --hud-bg: #0b0a07;
+    --hud-raise: #15130d;
+    --hud-sunk: #060504;
+    --hud-line: rgba(246, 242, 231, .1);
+    --hud-line-gold: rgba(244, 196, 48, .34);
+    --hud-ink: #f6f2e7;
+    --hud-ink-2: #c3bdac;
+    --hud-ink-3: #948e7e;
+    --hud-gold: #f4c430;
+    --hud-gold-hi: #ffe58a;
+    --hud-market: #ff8a73;
+    --hud-h: 60px;
+    --side-open: 236px;
+    --side-closed: 84px;
+    --sidebar-width: var(--side-open);
+    --cut: 8px;
+    --chamfer: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+    --hud-ease: cubic-bezier(.16, 1, .3, 1);
+    --hud-fast: .16s;
+    --hud-slow: .32s;
+    --hud-font: 'Barlow Semi Condensed', 'Roboto', sans-serif;
+    --hud-display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+    --z-topbar: 100;
+    --z-backdrop: 999;
+    --z-side: 1000;
+    --z-tip: 1010;
+}
 
-.tcg-topbar { position:sticky; top:0; z-index:100; background:#0b0a07; border-bottom:1px solid #f6f2e71a; }
-.sidebar { background:#0b0a07; border-right-color:#f6f2e71a; box-shadow:none; }
-.sidebar::after,.worlds-footer::before { display:none; }
-.worlds-footer { background:#050503; }
-.worlds-footer::after { content:"WORLDS TCG"; display:block; overflow:hidden; color:#f4c430; font:900 clamp(3rem,13.5vw,12rem)/.8 'Big Shoulders Display','Arial Narrow',sans-serif; text-align:center; white-space:nowrap; }
+html.nav-collapsed { --sidebar-width: var(--side-closed); }
 
-/* Sur téléphone, la barre latérale devient une barre d'onglets en bas : la page récupère toute la largeur.
-   Le plateau de jeu et l'ouverture de booster occupent tout l'écran et gardent la barre latérale. */
-@media(max-width:640px) {
-    body:not(:has(#gamePage,.booster-opening)) {
-        .main-with-sidebar { margin-left:0; padding-bottom:66px; }
-        .sidebar { inset:auto 0 0 0; width:100%; height:66px; flex-direction:row; padding:4px 6px; border-right:0; border-top:1px solid #f6f2e71a; overflow-x:auto; scrollbar-width:none; }
-        .sidebar-brand,.sidebar-divider { display:none; }
-        .sidebar-nav { display:flex; flex-direction:row; flex:0 0 auto; width:auto; margin:0; overflow:visible; }
-        .sidebar-footer { flex:0 0 auto; width:auto; margin:0; padding:0; border:0; }
-        .sidebar-nav-item { flex:0 0 62px; width:62px; min-height:56px; margin:0; }
-        .sidebar-nav-item.active::before { display:none; }
-    }
+/* Le plateau de jeu a besoin de toute la largeur : le menu y reste replié. */
+body:has(#gamePage) { --sidebar-width: var(--side-closed) !important; }
+
+.hud-icon {
+    width: 24px;
+    height: 24px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.hud-icon .f { fill: currentColor; stroke: none; opacity: .14; }
+
+.sidebar, .tcg-topbar, .hud-dock, .worlds-footer { font-family: var(--hud-font); }
+.sidebar .lucide, .tcg-topbar .lucide { stroke-width: 1.6; }
+
+.sidebar :focus-visible, .tcg-topbar :focus-visible, .hud-dock :focus-visible, .worlds-footer :focus-visible {
+    outline: 2px solid var(--hud-gold-hi);
+    outline-offset: -3px;
+}
+
+.main-with-sidebar {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    margin-left: var(--sidebar-width);
+    transition: margin-left var(--hud-slow) var(--hud-ease);
+}
+
+.main-with-sidebar > main { flex: 1; }
+
+/* Passage d'une page à l'autre : le menu reste en place et le repère glisse vers la destination. */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+    ::view-transition-group(*) { animation-duration: .34s; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+    .sidebar { view-transition-name: hud-side; }
+    .tcg-topbar { view-transition-name: hud-top; }
+    .sidebar [aria-current="page"].nav-item::before { view-transition-name: hud-mark; }
+    /* L'ouverture de booster recouvre tout : le menu s'efface en fondu au lieu de repasser devant. */
+    body:has(.booster-opening) :is(.sidebar, .tcg-topbar, .nav-item::before) { view-transition-name: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .main-with-sidebar, .sidebar, .sidebar *, .tcg-topbar *, .hud-dock *, .worlds-footer * { transition: none !important; animation: none !important; }
 }

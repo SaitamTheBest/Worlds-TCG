@@ -1,0 +1,106 @@
+@using System.Text.Json
+@using web_tcg.Data.Enums
+@model web_tcg.Models.Card.CardViewModel
+@{
+    ViewData["Title"] = "Laboratoire des matériaux";
+    var cards = (List<(int Id, string Label)>)ViewData["Cards"]!;
+
+    // Même illustration habillée de chaque matériau : seule l'apparence change.
+    web_tcg.Models.Card.CardViewModel Dress(CardRarity rarity, CardArtType art, CardType type)
+    {
+        var copy = JsonSerializer.Deserialize<web_tcg.Models.Card.CardViewModel>(JsonSerializer.Serialize(Model))!;
+        copy.Rarity = rarity; copy.ArtType = art; copy.Type = type;
+        return copy;
+    }
+    var other = Model.Type is CardType.Leader or CardType.Secret ? CardType.Character : Model.Type;
+    var variants = new (string Label, web_tcg.Models.Card.CardViewModel Card)[]
+    {
+        ("Commune · vernis", Dress(CardRarity.Common, CardArtType.Normal, other)),
+        ("Rare · Reverse Holo", Dress(CardRarity.Rare, CardArtType.Normal, other)),
+        ("Super Rare · Holo", Dress(CardRarity.SuperRare, CardArtType.Normal, other)),
+        ("Ultra Rare · prismes", Dress(CardRarity.UltraRare, CardArtType.Normal, other)),
+        ("Leader · métal", Dress(CardRarity.Common, CardArtType.Normal, CardType.Leader)),
+        ("Art alternatif · gravé", Dress(CardRarity.SuperRare, CardArtType.AlternateArt, other)),
+        ("Full art · irisé", Dress(CardRarity.UltraRare, CardArtType.FullArt, other)),
+        ("Secrète · or", Dress(CardRarity.Gold, CardArtType.FullArt, CardType.Secret))
+    };
+}
+<link rel="stylesheet" href="~/css/card-lab.css" asp-append-version="true" />
+
+<div class="lab">
+    <header class="lab-head">
+        <h1>Laboratoire des matériaux</h1>
+        <form method="get" asp-controller="CardPresentation" asp-action="MaterialLab">
+            <label>Carte
+                <select name="id" onchange="this.form.submit()">
+                    @foreach (var card in cards)
+                    {
+                        <option value="@card.Id" selected="@(card.Id == Model.Id)">@card.Label</option>
+                    }
+                </select>
+            </label>
+        </form>
+        <a asp-controller="Booster" asp-action="Preview" asp-route-scenario="mix">Voir une révélation de booster</a>
+        <output id="lab-stats"></output>
+    </header>
+
+    <section class="lab-bench" aria-label="Carte à l’essai">
+        <figure>
+            <div class="lab-card" data-fx-skip>@await Component.InvokeAsync("Card", new { model = Model })</div>
+            <figcaption>Sans matériau</figcaption>
+        </figure>
+        <figure>
+            <div class="lab-card lab-main" data-fx-no-tilt>
+                <div class="lab-flip">
+                    <div class="lab-face">@await Component.InvokeAsync("Card", new { model = Model })</div>
+                    <div class="lab-face lab-face-back">@await Component.InvokeAsync("Card", new { faceDown = true })</div>
+                </div>
+            </div>
+            <figcaption>Avec matériau (survolez pour l’éclairer)</figcaption>
+        </figure>
+
+        <form class="lab-controls" onsubmit="return false">
+            <label>Matériau <select id="lab-material"></select></label>
+            <label>Motif <select id="lab-pattern"></select></label>
+            <label>Teinte du métal <input type="color" id="lab-tint" /></label>
+            <div id="lab-params"></div>
+            <label>Direction de la lumière <input type="range" id="lab-light" min="0" max="360" step="1" /></label>
+            <fieldset><legend>Part du foil par zone</legend><div id="lab-zones"></div></fieldset>
+            <fieldset>
+                <legend>Inclinaison</legend>
+                <label>Horizontale <input type="range" id="lab-tilt-x" min="-30" max="30" value="0" /></label>
+                <label>Verticale <input type="range" id="lab-tilt-y" min="-30" max="30" value="0" /></label>
+                <label class="lab-check"><input type="checkbox" id="lab-auto" checked /> Lumière animée</label>
+            </fieldset>
+            <fieldset><legend>Masques (niveaux de gris)</legend><div id="lab-masks"></div></fieldset>
+            <div class="lab-actions">
+                <button type="button" id="lab-flip">Retourner la carte</button>
+                <button type="button" id="lab-reveal">Jouer la révélation</button>
+                <button type="button" id="lab-reset">Réinitialiser</button>
+                <button type="button" id="lab-copy">Copier la configuration</button>
+            </div>
+            <textarea id="lab-export" rows="6" readonly aria-label="Configuration du matériau"></textarea>
+        </form>
+    </section>
+
+    <section class="lab-compare" aria-label="Comparaison des raretés">
+        <h2>Comparaison</h2>
+        <div>
+            @foreach (var variant in variants)
+            {
+                <figure data-fx-auto>
+                    @await Component.InvokeAsync("Card", new { model = variant.Card })
+                    <figcaption>@variant.Label</figcaption>
+                </figure>
+            }
+            <figure data-fx-auto>
+                @await Component.InvokeAsync("Card", new { faceDown = true })
+                <figcaption>Dos</figcaption>
+            </figure>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script src="~/js/card-lab.js" asp-append-version="true" defer></script>
+}

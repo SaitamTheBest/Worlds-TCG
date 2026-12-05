@@ -7,129 +7,56 @@
         User.Identity?.IsAuthenticated == true;
 
     var release = await Releases.GetAsync(Context.RequestAborted);
+
+    // Version complète sur l'accueil et pour les visiteurs, bandeau compact sur les écrans de jeu.
+    var full = !isAuthenticated
+        || (string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Home", StringComparison.OrdinalIgnoreCase)
+            && string.Equals(ViewContext.RouteData.Values["action"]?.ToString(), "Index", StringComparison.OrdinalIgnoreCase));
 }
 
-<footer class="worlds-footer">
+<footer class="worlds-footer @(full ? "is-full" : "is-compact")">
     <div class="worlds-footer-shell">
+        <a asp-controller="Home" asp-action="Index" class="worlds-footer-brand">
+            <img src="~/worlds-tcg-logo.png" alt="" />
+            <span>Worlds <b>TCG</b></span>
+        </a>
 
-        <div class="worlds-footer-top">
+        @if (full)
+        {
+            <p class="worlds-footer-pitch">Collectionnez vos cartes, ouvrez des boosters et personnalisez votre collection.</p>
 
-            <div class="worlds-footer-brand">
-
-                <a asp-controller="Home"
-                   asp-action="Index"
-                   class="worlds-footer-brand-link">
-
-                    <span class="worlds-footer-logo">
-                        <img src="~/worlds-tcg-logo.png"
-                             alt="Worlds TCG" />
-                    </span>
-
-                    <span class="worlds-footer-brand-name">
-                        <strong>WORLDS TCG</strong>
-                        <small>TRADING CARD GAME</small>
-                    </span>
-
-                </a>
-
-                <p>
-                    Collectionnez vos cartes, ouvrez des boosters
-                    et personnalisez votre collection.
-                </p>
-
-            </div>
-
-            <nav class="worlds-footer-navigation"
-                 aria-label="Navigation du pied de page">
-
-                <div class="worlds-footer-column">
-                    <span class="worlds-footer-title">
-                        JEU
-                    </span>
-
-                    <a asp-controller="Home"
-                       asp-action="Index">
-                        Accueil
-                    </a>
-
-                    @if (isAuthenticated)
-                    {
-                        <a asp-controller="Booster"
-                           asp-action="Index">
-                            Boosters
-                        </a>
-
-                        <a asp-controller="Inventory"
-                           asp-action="Index">
-                            Inventaire
-                        </a>
-
-                        <a asp-controller="Profile"
-                           asp-action="Index">
-                            Profil
-                        </a>
-                    }
-                </div>
-
-                <div class="worlds-footer-column">
-                    <span class="worlds-footer-title">
-                        INFORMATIONS
-                    </span>
-
-                    <a asp-controller="Home"
-                       asp-action="Privacy">
-                        Confidentialité
-                    </a>
-
-                    <a asp-controller="Home"
-                       asp-action="Terms">
-                        Conditions d'utilisation
-                    </a>
-                </div>
-
+            <nav class="worlds-footer-column" aria-label="Jeu">
+                <strong>Jeu</strong>
+                <a asp-controller="Home" asp-action="Index">Accueil</a>
+                @if (isAuthenticated)
+                {
+                    <a asp-controller="Booster" asp-action="Index">Boosters</a>
+                    <a asp-controller="Inventory" asp-action="Index">Inventaire</a>
+                    <a asp-controller="Profile" asp-action="Index">Profil</a>
+                }
             </nav>
+        }
 
-        </div>
-
-        <div class="worlds-footer-divider"></div>
+        <nav class="worlds-footer-column worlds-footer-legal" aria-label="Informations">
+            @if (full)
+            {
+                <strong>Informations</strong>
+            }
+            <a asp-controller="Home" asp-action="Privacy">Confidentialité</a>
+            <a asp-controller="Home" asp-action="Terms">Conditions d’utilisation</a>
+        </nav>
 
         <div class="worlds-footer-bottom">
-
-            <div class="worlds-footer-copyright">
-                <span class="worlds-footer-status"></span>
-
-                <span>
-                    © @DateTime.Now.Year Worlds TCG
-                </span>
-
-                <span class="worlds-footer-separator">
-                    •
-                </span>
-
-                <span>
-                    Tous droits réservés
-                </span>
-            </div>
-
-            <div class="worlds-footer-meta">
-
-                <span>
-                    WORLDS TCG
-                </span>
-
-                @if (release.Url != null)
-                {
-                    <a class="worlds-footer-version" href="@release.Url" target="_blank" rel="noopener noreferrer"
-                       title="Dernière release publiée — consulter les nouveautés">@release.Version</a>
-                }
-                else
-                {
-                    <span class="worlds-footer-version" title="Version locale — release GitHub indisponible">@release.Version</span>
-                }
-
-            </div>
-
+            <span>© @DateTime.Now.Year Worlds TCG. Tous droits réservés.</span>
+            @if (release.Url != null)
+            {
+                <a class="worlds-footer-version" href="@release.Url" target="_blank" rel="noopener noreferrer"
+                   title="Dernière release publiée — consulter les nouveautés">@release.Version</a>
+            }
+            else
+            {
+                <span class="worlds-footer-version" title="Version locale — release GitHub indisponible">@release.Version</span>
+            }
         </div>
-
     </div>
 </footer>

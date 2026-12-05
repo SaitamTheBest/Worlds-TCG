@@ -85,12 +85,6 @@ body:has(.booster-opening) { overflow: hidden; background: #070604; }
 .bo-card[data-rarity="Common"].is-revealed .bo-flip { box-shadow: 0 1px 0 #d9b54a, 0 2px 0 #4a3a12, 0 18px 34px #000a; }
 
 /* Reflet de passage et film holographique, réservés aux bords pour laisser l'illustration lisible. */
-.bo-sheen { position: absolute; inset: -10% 0; z-index: 80; opacity: 0; pointer-events: none; mix-blend-mode: screen; background: linear-gradient(105deg, transparent 38%, #fff6 49%, color-mix(in srgb, var(--rarity, #fff) 55%, transparent) 55%, transparent 66%); }
-.bo-foil { position: absolute; inset: 0; z-index: 70; opacity: 0; pointer-events: none; mix-blend-mode: color-dodge; -webkit-mask: radial-gradient(ellipse at 50% 42%, transparent 38%, #000 82%); mask: radial-gradient(ellipse at 50% 42%, transparent 38%, #000 82%); }
-.bo-card.is-revealed:is([data-rarity="Rare"], [data-rarity="Leader"]) .bo-foil { opacity: .28; background: radial-gradient(circle at var(--mx, 30%) var(--my, 20%), #fff8, transparent 55%); }
-.bo-card.is-revealed:is([data-rarity="SuperRare"], [data-rarity="UltraRare"]) .bo-foil { opacity: .42; background: radial-gradient(circle at var(--mx, 30%) var(--my, 20%), #fff9, transparent 45%), repeating-linear-gradient(115deg, #0000 0 8px, color-mix(in srgb, var(--rarity) 55%, transparent) 10px, #0000 14px); background-position: 0 0, var(--mx, 30%) 0; }
-.bo-card.is-revealed:is([data-rarity="AlternateArt"], [data-rarity="FullArt"], [data-rarity="Secret"], [data-art-type="AlternateArt"], [data-art-type="FullArt"]) .bo-foil { opacity: .4; background: radial-gradient(circle at var(--mx, 30%) var(--my, 20%), #fff9, transparent 40%), conic-gradient(from calc(var(--mx, 30%) * 3.6) at var(--mx, 50%) var(--my, 50%), #ff5da8, #ffd84a, #4dffc3, #4aa8ff, #c46bff, #ff5da8); }
-.bo-card.is-revealed[data-rarity="Secret"] .bo-foil { background: radial-gradient(circle at var(--mx, 30%) var(--my, 20%), #fff, transparent 42%), repeating-linear-gradient(100deg, #8a6a1440 0 6px, #ffe08a 9px, #8a6a1440 13px); }
 
 .bo-new { position: absolute; z-index: 90; left: 50%; bottom: -11px; translate: -50% 0; display: none; padding: 1px 10px 2px; border-radius: 2px; background: #f4c430; color: #17130a; font-size: .8rem; font-weight: 700; white-space: nowrap; }
 .bo-card.is-revealed .bo-new { display: block; }

@@ -21,18 +21,34 @@
             ?.value || "";
     }
 
+    const error = document.getElementById("tcgNotificationError");
+    const filters = root.querySelectorAll("[data-filter]");
+    const motion = () => window.gsap && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isOpen = () => root.classList.contains("is-open");
+
+    function setError(message) {
+        error.textContent = message;
+        error.hidden = !message;
+    }
+
     function setPopupOpen(open) {
+        if (open === isOpen())
+            return;
+
         root.classList.toggle("is-open", open);
+        trigger.setAttribute("aria-expanded", open ? "true" : "false");
 
-        trigger.setAttribute(
-            "aria-expanded",
-            open ? "true" : "false"
-        );
+        if (!open) {
+            setError("");
+            return;
+        }
 
-        popup.setAttribute(
-            "aria-hidden",
-            open ? "false" : "true"
-        );
+        refreshDates();
+
+        if (motion()) {
+            window.gsap.fromTo(popup, { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: .32, ease: "power3.out", clearProps: "clipPath" });
+            window.gsap.from(list.querySelectorAll(".tcg-notification-item"), { x: 16, opacity: 0, duration: .26, stagger: .03, delay: .05, ease: "power2.out", clearProps: "all" });
+        }
     }
 
     function updateUnreadCount(value) {
@@ -58,6 +74,8 @@
 
         headerCount.textContent =
             `${unreadCount} non lue${unreadCount > 1 ? "s" : ""}`;
+
+        trigger.setAttribute("aria-label", `Notifications, ${headerCount.textContent}`);
     }
 
     function formatDate(value) {
@@ -66,31 +84,17 @@
         if (Number.isNaN(date.getTime()))
             return "";
 
-        const now = new Date();
+        const time = date.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
 
-        const sameDay =
-            now.toDateString() ===
-            date.toDateString();
+        if (new Date().toDateString() === date.toDateString())
+            return `aujourd’hui à ${time}`;
 
-        if (sameDay) {
-            return date.toLocaleTimeString(
-                "fr-FR",
-                {
-                    hour: "2-digit",
-                    minute: "2-digit"
-                }
-            );
-        }
+        if (yesterday.toDateString() === date.toDateString())
+            return `hier à ${time}`;
 
-        return date.toLocaleDateString(
-            "fr-FR",
-            {
-                day: "2-digit",
-                month: "2-digit",
-                hour: "2-digit",
-                minute: "2-digit"
-            }
-        );
+        return `le ${date.toLocaleDateString("fr-FR", { day: "numeric", month: "short" })} à ${time}`;
     }
 
     function refreshDates() {
@@ -104,23 +108,20 @@
             });
     }
 
+    const KINDS = {
+        success: ["circle-check", "Réussite"],
+        warning: ["triangle-alert", "Attention"],
+        error: ["circle-alert", "Erreur"],
+        info: ["info", "Information"]
+    };
+
+    function kindOf(type) {
+        const key = String(type || "").toLowerCase();
+        return KINDS[key] ? key : "info";
+    }
+
     function getIcon(type) {
-        switch (
-            String(type || "")
-                .toLowerCase()
-        ) {
-            case "success":
-                return "circle-check";
-
-            case "warning":
-                return "triangle-alert";
-
-            case "error":
-                return "circle-alert";
-
-            default:
-                return "info";
-        }
+        return KINDS[kindOf(type)][0];
     }
 
     function createNotificationElement(notification) {
@@ -131,6 +132,9 @@
 
         button.className =
             "tcg-notification-item is-unread";
+
+        button.dataset.type =
+            kindOf(notification.type);
 
         button.dataset.notificationId =
             notification.id;
@@ -143,9 +147,6 @@
 
         icon.className =
             "tcg-notification-item-icon";
-
-        icon.dataset.type =
-            notification.type || "info";
 
         icon.innerHTML =
             `<i data-lucide="${getIcon(notification.type)}"></i>`;
@@ -177,10 +178,18 @@
         time.textContent =
             formatDate(notification.createdAt);
 
+        const meta =
+            document.createElement("small");
+
+        meta.append(
+            `${KINDS[kindOf(notification.type)][1]} · `,
+            time
+        );
+
         content.append(
             title,
             message,
-            time
+            meta
         );
 
         const unreadDot =
@@ -188,6 +197,9 @@
 
         unreadDot.className =
             "tcg-notification-unread-dot";
+
+        unreadDot.innerHTML =
+            '<span class="sr-only">Non lue</span>';
 
         button.append(
             icon,
@@ -198,15 +210,7 @@
         return button;
     }
 
-    function removeEmptyState() {
-        document
-            .getElementById("tcgNotificationEmpty")
-            ?.remove();
-    }
-
     function addNotification(notification) {
-        removeEmptyState();
-
         const element =
             createNotificationElement(
                 notification
@@ -219,11 +223,18 @@
                 ".tcg-notification-item"
             ).length > 10
         ) {
-            list.lastElementChild?.remove();
+            [...list.querySelectorAll(".tcg-notification-item")].at(-1).remove();
         }
 
         if (typeof lucide !== "undefined") {
             lucide.createIcons();
+        }
+
+        if (motion()) {
+            if (isOpen())
+                window.gsap.from(element, { x: 24, opacity: 0, duration: .35, ease: "power3.out", clearProps: "all" });
+            else
+                window.gsap.fromTo(trigger.firstElementChild, { rotate: -16 }, { rotate: 0, duration: .8, ease: "elastic.out(1, .3)", transformOrigin: "50% 10%", clearProps: "all" });
         }
     }
 
@@ -246,8 +257,10 @@
                 }
             );
 
-        if (!response.ok)
+        if (!response.ok) {
+            setError("Impossible de marquer la notification comme lue. Réessayez.");
             return;
+        }
 
         element.classList.remove("is-unread");
         element.classList.add("is-read");
@@ -333,34 +346,30 @@
         }, 4500);
     }
 
-    trigger.addEventListener(
-        "click",
-        event => {
-            event.stopPropagation();
+    trigger.addEventListener("click", () => setPopupOpen(!isOpen()));
 
-            setPopupOpen(
-                !root.classList.contains(
-                    "is-open"
-                )
-            );
-        }
-    );
+    document.addEventListener("click", event => {
+        if (!root.contains(event.target))
+            setPopupOpen(false);
+    });
 
-    document.addEventListener(
-        "click",
-        event => {
-            if (!root.contains(event.target))
-                setPopupOpen(false);
-        }
-    );
+    root.addEventListener("focusout", event => {
+        if (event.relatedTarget && !root.contains(event.relatedTarget))
+            setPopupOpen(false);
+    });
 
-    document.addEventListener(
-        "keydown",
-        event => {
-            if (event.key === "Escape")
-                setPopupOpen(false);
-        }
-    );
+    document.addEventListener("keydown", event => {
+        if (event.key !== "Escape" || !isOpen())
+            return;
+
+        setPopupOpen(false);
+        trigger.focus();
+    });
+
+    filters.forEach(button => button.addEventListener("click", () => {
+        filters.forEach(other => other.setAttribute("aria-pressed", String(other === button)));
+        list.dataset.filter = button.dataset.filter;
+    }));
 
     list.addEventListener(
         "click",
@@ -376,11 +385,12 @@
             try {
                 await markAsRead(item);
             }
-            catch (error) {
+            catch (failure) {
                 console.error(
                     "Impossible de lire la notification.",
-                    error
+                    failure
                 );
+                setError("Impossible de marquer la notification comme lue. Vérifiez votre connexion.");
             }
 
             const url =
@@ -391,58 +401,40 @@
         }
     );
 
-    readAllButton.addEventListener(
-        "click",
-        async () => {
-            if (unreadCount <= 0)
-                return;
+    readAllButton.addEventListener("click", async () => {
+        if (unreadCount <= 0)
+            return;
 
-            try {
-                const response =
-                    await fetch(
-                        "/api/notifications/read-all",
-                        {
-                            method: "POST",
-                            headers: {
-                                "RequestVerificationToken":
-                                    getAntiForgeryToken()
-                            }
-                        }
-                    );
+        setError("");
+        readAllButton.disabled = true;
+        readAllButton.textContent = "Lecture…";
 
-                if (!response.ok)
-                    return;
+        try {
+            const response = await fetch("/api/notifications/read-all", {
+                method: "POST",
+                headers: { "RequestVerificationToken": getAntiForgeryToken() }
+            });
 
-                list
-                    .querySelectorAll(
-                        ".tcg-notification-item"
-                    )
-                    .forEach(item => {
-                        item.classList.remove(
-                            "is-unread"
-                        );
+            if (!response.ok)
+                throw new Error(`HTTP ${response.status}`);
 
-                        item.classList.add(
-                            "is-read"
-                        );
+            list.querySelectorAll(".tcg-notification-item").forEach(item => {
+                item.classList.remove("is-unread");
+                item.classList.add("is-read");
+                item.querySelector(".tcg-notification-unread-dot")?.remove();
+            });
 
-                        item
-                            .querySelector(
-                                ".tcg-notification-unread-dot"
-                            )
-                            ?.remove();
-                    });
-
-                updateUnreadCount(0);
-            }
-            catch (error) {
-                console.error(
-                    "Impossible de marquer les notifications comme lues.",
-                    error
-                );
-            }
+            updateUnreadCount(0);
         }
-    );
+        catch (failure) {
+            console.error("Impossible de marquer les notifications comme lues.", failure);
+            setError("Impossible de tout marquer comme lu. Réessayez.");
+            readAllButton.disabled = false;
+        }
+        finally {
+            readAllButton.textContent = "Tout lire";
+        }
+    });
 
     refreshDates();
 
