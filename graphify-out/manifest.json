@@ -2196,10 +2196,10 @@
     "semantic_hash": ""
   },
   "web-tcg/wwwroot/css/card-back.css": {
-    "mtime": 1794677837.3448398,
-    "seen": 1796402511.4872336,
-    "ast_hash": "24777a11c7157a4e53156a51621f9ce9",
-    "semantic_hash": "24777a11c7157a4e53156a51621f9ce9"
+    "mtime": 1796480150.7837484,
+    "seen": 1796480252.389889,
+    "ast_hash": "fe27b537a7871e6944b707f9b987204a",
+    "semantic_hash": ""
   },
   "web-tcg/wwwroot/css/card-image-upload.css": {
     "mtime": 1791027730.2707481,
@@ -3420,9 +3420,9 @@
     "semantic_hash": ""
   },
   "web-tcg/wwwroot/js/card-fx.js": {
-    "mtime": 1796479220.660633,
-    "seen": 1796479351.650438,
-    "ast_hash": "5fb4c215309a15a5d2f8dafc40de01d1",
+    "mtime": 1796480210.3320618,
+    "seen": 1796480252.3978717,
+    "ast_hash": "3d3edf3363a6500553d27139516a1e52",
     "semantic_hash": ""
   },
   "web-tcg/wwwroot/js/card-lab.js": {
@@ -3432,9 +3432,9 @@
     "semantic_hash": ""
   },
   "web-tcg/wwwroot/js/card-materials.js": {
-    "mtime": 1796477659.8177483,
-    "seen": 1796479351.6509337,
-    "ast_hash": "55abdf17c37582681108f8ed11a5f054",
+    "mtime": 1796480150.7827644,
+    "seen": 1796480252.3984983,
+    "ast_hash": "30dc3adbcfa00c4175fb6e380797d069",
     "semantic_hash": ""
   },
   "web-tcg/wwwroot/js/card-shader.js": {

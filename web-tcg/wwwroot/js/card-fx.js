@@ -121,7 +121,7 @@
         return { x, y, w: element.offsetWidth, h: element.offsetHeight };
     }
 
-    const TEXT = '.tcg-card-type-banner, .tcg-card-stat, .tcg-card-ability, .tcg-card-name, .tcg-card-region, .tcg-card-bottom-meta, .tcg-card-back__brand, .tcg-card-back__logo';
+    const TEXT = '.tcg-card-type-banner, .tcg-card-stat, .tcg-card-ability, .tcg-card-name, .tcg-card-region, .tcg-card-bottom-meta';
 
     // Masque de zones déduit de la mise en page : rouge = fenêtre d'illustration, vert = textes.
     function zones(state) {

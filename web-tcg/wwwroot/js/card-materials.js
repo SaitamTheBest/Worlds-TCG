@@ -80,13 +80,22 @@
             metallic: 1, roughness: .24, iridescenceIntensity: .16, chromaticShift: .3, textureIntensity: 1.1,
             embossDepth: 1.5, contour: 1.1, tiltIntensity: 15, tint: '#ffc94d', zones: { art: .45, frame: 1, body: 1, text: .22 }
         },
-        // Dos des cartes : guilloché métallique doré.
+        // Dos des cartes : mat, seule une lumière douce passe dessus.
         back: {
-            label: 'Dos holographique', pattern: 'guilloche', blend: 'screen', foilIntensity: .85, specularIntensity: 1,
-            reflectionSharpness: .6, metallic: .9, roughness: .3, iridescenceIntensity: .5, chromaticShift: .6,
-            textureIntensity: .6, embossDepth: .9, tint: '#f4c430', zones: { art: 1, frame: 1, body: 1, text: .3 }
+            label: 'Dos satiné', blend: 'screen', foilIntensity: .12, specularIntensity: .3, reflectionSharpness: .2,
+            metallic: 0, roughness: .8, iridescenceIntensity: 0, chromaticShift: 0, textureIntensity: 0,
+            embossDepth: 0, tiltIntensity: 10, tint: '#ffffff', zones: { art: 1, frame: 1, body: 1, text: .3 }
         }
     };
+
+    // Adoucissement général : mêmes finitions, en plus fin et plus discret sur une carte.
+    const SOFT = {
+        foilIntensity: .65, specularIntensity: .65, iridescenceIntensity: .8, textureIntensity: .6,
+        embossDepth: .6, contour: .6, patternScale: .65, tiltIntensity: .7
+    };
+    for (const material of Object.values(MATERIALS)) {
+        for (const [key, factor] of Object.entries(SOFT)) material[key] = (material[key] ?? BASE[key]) * factor;
+    }
 
     // Ajustements propres à une extension (« P01 ») ou à une carte (« P01-12 »). Exemple :
     // 'P01-12': { params: { foilIntensity: 1.6 }, masks: { holo: '/uploads/masks/p01-12-holo.png' } }

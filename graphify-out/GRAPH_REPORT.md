@@ -1,7 +1,7 @@
 # Graph Report - web-tcg  (2026-12-05)
 
 ## Corpus Check
-- 528 files · ~382,775 words
+- 528 files · ~382,947 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 20 file(s) not represented in the graph (top: (none) 9, .template 2, .graphify-bak 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f0d10eef`
+- Built from commit: `c0f3c8a2`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -317,8 +317,8 @@
 4. `GameCardState` - 89 edges
 5. `GameState` - 83 edges
 6. `ApplicationUser` - 73 edges
-7. `web_tcg.Data` - 68 edges
-8. `web_tcg.Services` - 68 edges
+7. `web_tcg.Services` - 68 edges
+8. `web_tcg.Data` - 68 edges
 9. `Card` - 65 edges
 10. `GamePlayerState` - 58 edges
 
@@ -1349,7 +1349,7 @@ Cohesion: 0.83
 Nodes (3): apply(), build(), row()
 
 ## Knowledge Gaps
-- **1170 isolated node(s):** `WebRootPath`, `WebRootFileProvider`, `ApplicationName`, `EnvironmentName`, `ContentRootPath` (+1165 more)
+- **1170 isolated node(s):** `Conditions`, `CooldownTurns`, `Description`, `Effects`, `Id` (+1165 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2460 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **82 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -1357,16 +1357,16 @@ Nodes (3): apply(), build(), row()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `web_tcg.Data.Enums` connect `Espaces de noms du moteur de jeu` to `Entités et administration`, `CardType`, `CardArtType`, `PoliticalParties/Create.cshtml`, `GameEnums.cs`, `AbilityRuleChecks.RunAsync`, `CardAbility`, `HomeController.cs`, `FriendsService`, `TransactionalEmailSender.cs`, `web_tcg.Data`, `microsoft_aspnetcore_mvc`, `web_tcg.Models.Card`, `InventoryViewModel`?**
-  _High betweenness centrality (0.018) - this node is a cross-community bridge._
+  _High betweenness centrality (0.015) - this node is a cross-community bridge._
 - **Are the 5 inferred relationships involving `ApplicationDbContext` (e.g. with `CardSetChecks.RunAsync()` and `CurrencyChecks.RunAsync()`) actually correct?**
   _`ApplicationDbContext` has 5 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `WebRootPath`, `WebRootFileProvider`, `ApplicationName` to the rest of the system?**
+- **What connects `Conditions`, `CooldownTurns`, `Description` to the rest of the system?**
   _1170 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `ActionFlowAuditChecks.RunAsync` be split into smaller, more focused modules?**
   _Cohesion score 0.10204081632653061 - nodes in this community are weakly interconnected._
-- **Why does `GameMatch` connect `GameMatch` to `BoosterOpening`, `Entités et administration`, `PvpLobbyViewModel`, `Guid`, `GameEnums.cs`, `Utilisateurs et identité`, `FriendsService`, `DateTime`, `IActionResult`?**
-  _High betweenness centrality (0.016) - this node is a cross-community bridge._
+- **Why does `GameCardState` connect `État des cartes en jeu` to `ActionFlowAuditChecks.RunAsync`, `Espaces de noms du moteur de jeu`, `BoosterRarity`, `Guid`, `CardType`, `GeographyChecks.RunAsync`, `GameEnums.cs`, `Utilisateurs et identité`, `PoliticalOrientation`, `GameEngine.UseAbilityAsync`, `GameState`, `GameActionPreviewDto`, `GameAppliedEffect`, `InventoryViewModel`?**
+  _High betweenness centrality (0.014) - this node is a cross-community bridge._
 - **Should `Espaces de noms du moteur de jeu` be split into smaller, more focused modules?**
   _Cohesion score 0.08269230769230769 - nodes in this community are weakly interconnected._
-- **Why does `GameCardState` connect `État des cartes en jeu` to `ActionFlowAuditChecks.RunAsync`, `Espaces de noms du moteur de jeu`, `BoosterRarity`, `Guid`, `CardType`, `GeographyChecks.RunAsync`, `GameEnums.cs`, `Utilisateurs et identité`, `PoliticalOrientation`, `GameEngine.UseAbilityAsync`, `GameState`, `GameActionPreviewDto`, `GameAppliedEffect`, `InventoryViewModel`?**
-  _High betweenness centrality (0.015) - this node is a cross-community bridge._
+- **Why does `ApplicationDbContext` connect `ApplicationDbContext` to `BoosterOpeningCard`, `AbilityRuleChecks.RunAsync`, `Utilisateurs et identité`, `MarketController`, `UserProfileShowcaseCard`, `ImageEnvironment`, `IActionResult`, `BoosterOpening`, `MarketService`, `MarketAuction`, `Guid`, `PvpLobbyViewModel`, `Friendship`, `FriendMessage`, `FriendsService`, `Card`, `web_tcg.Data`, `Announcement`, `PoliticalParty`, `FriendTrade`, `GameMatch`, `MarketBid`, `CardAbility`, `FriendTradeCard`, `BoosterRarity`, `UserCardCollection`, `MarketService`, `CurrencyChecks.RunAsync`, `CardSet`, `FriendDuelInvitation`?**
+  _High betweenness centrality (0.012) - this node is a cross-community bridge._
