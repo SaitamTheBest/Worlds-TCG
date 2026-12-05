@@ -80,7 +80,7 @@ services:
       - tcg-network
 
   postgres:
-    image: postgres:17
+    image: postgres:19
 
     container_name: web-tcg-postgres
 
