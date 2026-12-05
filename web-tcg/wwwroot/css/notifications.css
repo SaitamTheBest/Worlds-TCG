@@ -1,353 +1,176 @@
-﻿/* =========================================================
-   NOTIFICATIONS
-   ========================================================= */
-
-.tcg-notification {
-    position: relative;
-    flex-shrink: 0;
-}
+/* Centre de notifications. */
+.tcg-notification { position: relative; flex: none; }
 
 .tcg-notification-trigger {
     position: relative;
-    width: 38px;
-    height: 38px;
+    width: 44px;
+    height: 44px;
     display: grid;
     place-items: center;
     padding: 0;
-    border: 1px solid transparent;
-    border-radius: 9px;
-    background: transparent;
-    color: #777;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--hud-ink-2);
+    clip-path: var(--chamfer);
     cursor: pointer;
-    transition: .18s ease;
 }
-
-    .tcg-notification-trigger:hover,
-    .tcg-notification.is-open .tcg-notification-trigger {
-        color: #f4c430;
-        border-color: rgba(244,196,48,.16);
-        background: rgba(244,196,48,.045);
-    }
-
-    .tcg-notification-trigger svg {
-        width: 18px;
-        height: 18px;
-    }
+.tcg-notification-trigger:hover { color: var(--hud-gold); background: rgba(246, 242, 231, .06); }
+.tcg-notification.is-open .tcg-notification-trigger { color: #1a1303; background: var(--hud-gold); }
 
 .tcg-notification-badge {
     position: absolute;
-    top: 2px;
-    right: 1px;
-    min-width: 16px;
-    height: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    top: 3px;
+    right: 2px;
+    min-width: 18px;
+    height: 18px;
+    display: grid;
+    place-items: center;
     padding: 0 4px;
-    border: 2px solid #0d0e10;
-    border-radius: 999px;
-    background: #f4c430;
-    color: #050505;
-    font-size: .46rem;
-    font-weight: 900;
-    line-height: 1;
+    background: var(--hud-market);
+    color: #2b0b05;
+    font: 700 .78rem/1 var(--hud-font);
+    clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 50%, calc(100% - 4px) 100%, 4px 100%, 0 50%);
 }
-
-    .tcg-notification-badge.hidden {
-        display: none;
-    }
-
-/* =========================================================
-   POPUP
-   ========================================================= */
+.tcg-notification-badge.hidden { display: none; }
 
 .tcg-notification-popup {
     position: absolute;
-    top: calc(100% + 11px);
-    right: -8px;
-    z-index: 400;
-    width: 335px;
-    overflow: hidden;
-    border: 1px solid rgba(255,255,255,.085);
-    border-radius: 12px;
-    background: #0b0c0e;
-    box-shadow: 0 20px 50px rgba(0,0,0,.62);
-    opacity: 0;
+    top: calc(100% + 9px);
+    right: -60px;
+    z-index: 500;
+    width: 380px;
+    max-height: calc(100dvh - var(--hud-h) - 12px);
+    display: flex;
+    flex-direction: column;
+    background: var(--hud-bg);
+    border: 1px solid var(--hud-line-gold);
+    border-top: 0;
+    box-shadow: 0 26px 50px rgba(0, 0, 0, .66);
     visibility: hidden;
-    pointer-events: none;
-    transform: translateY(-6px) scale(.985);
-    transform-origin: top right;
-    transition: opacity .16s ease, transform .16s ease, visibility .16s ease;
 }
-
-.tcg-notification.is-open .tcg-notification-popup {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    transform: translateY(0) scale(1);
-}
+.tcg-notification.is-open .tcg-notification-popup { visibility: visible; }
 
 .tcg-notification-header {
-    min-height: 58px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 15px;
-    padding: 10px 12px;
-    border-bottom: 1px solid rgba(255,255,255,.06);
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--hud-raise);
 }
+.tcg-notification-header strong { display: block; color: var(--hud-ink); font: 900 1.4rem/1 var(--hud-display); text-transform: uppercase; }
+.tcg-notification-header span { color: var(--hud-ink-3); font-size: .9rem; }
 
-    .tcg-notification-header > div {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-    }
-
-    .tcg-notification-header strong {
-        color: #f5f5f5;
-        font-size: .75rem;
-    }
-
-    .tcg-notification-header span {
-        color: #707070;
-        font-size: .54rem;
-    }
-
-.tcg-notification-read-all {
-    padding: 5px 7px;
+.tcg-notification-read-all, .tcg-notification-filters button {
     border: 0;
-    border-radius: 6px;
-    background: transparent;
-    color: #f4c430;
-    font-size: .56rem;
-    font-weight: 800;
+    border-radius: 0;
+    background: none;
+    font: 600 .94rem/1 var(--hud-font);
     cursor: pointer;
 }
+.tcg-notification-read-all { min-height: 40px; padding: 0 12px; color: var(--hud-gold); clip-path: var(--chamfer); }
+.tcg-notification-read-all:hover:not(:disabled) { background: rgba(244, 196, 48, .12); }
+.tcg-notification-read-all:disabled { color: var(--hud-ink-3); opacity: .6; cursor: default; }
 
-    .tcg-notification-read-all:hover:not(:disabled) {
-        background: rgba(244,196,48,.055);
-    }
+.tcg-notification-filters { display: flex; gap: 18px; padding: 0 16px; background: var(--hud-raise); border-bottom: 1px solid var(--hud-line); }
+.tcg-notification-filters button { min-height: 38px; padding: 0 2px; color: var(--hud-ink-3); border-bottom: 2px solid transparent; }
+.tcg-notification-filters button[aria-pressed="true"] { color: var(--hud-ink); border-bottom-color: var(--hud-gold); }
 
-    .tcg-notification-read-all:disabled {
-        color: #444;
-        cursor: default;
-    }
+.tcg-notification-error { margin: 0; padding: 10px 16px; background: #451a12; color: #ffe3dc; font-size: .92rem; }
 
-/* =========================================================
-   LIST
-   ========================================================= */
-
-.tcg-notification-list {
-    max-height: 350px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-}
-
-    .tcg-notification-list::-webkit-scrollbar {
-        width: 5px;
-    }
-
-    .tcg-notification-list::-webkit-scrollbar-thumb {
-        border-radius: 999px;
-        background: rgba(255,255,255,.11);
-    }
+.tcg-notification-list { min-height: 0; max-height: 420px; overflow-y: auto; overscroll-behavior: contain; }
 
 .tcg-notification-item {
-    position: relative;
+    --tone: var(--hud-gold);
     width: 100%;
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 11px 12px;
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) 10px;
+    align-items: start;
+    gap: 12px;
+    padding: 13px 16px;
     border: 0;
-    border-bottom: 1px solid rgba(255,255,255,.045);
-    background: transparent;
-    color: inherit;
-    font: inherit;
+    border-bottom: 1px solid var(--hud-line);
+    border-radius: 0;
+    background: none;
+    color: var(--hud-ink-3);
+    font-family: var(--hud-font);
     text-align: left;
     cursor: pointer;
-    transition: background .16s ease;
 }
-
-    .tcg-notification-item:last-child {
-        border-bottom: 0;
-    }
-
-    .tcg-notification-item:hover {
-        background: rgba(255,255,255,.025);
-    }
-
-    .tcg-notification-item.is-unread {
-        background: rgba(244,196,48,.025);
-    }
-
-        .tcg-notification-item.is-unread:hover {
-            background: rgba(244,196,48,.045);
-        }
+.tcg-notification-item[data-type="success"] { --tone: #7ee2a0; }
+.tcg-notification-item[data-type="warning"] { --tone: #ffa94d; }
+.tcg-notification-item[data-type="error"] { --tone: var(--hud-market); }
+.tcg-notification-item:hover { background: rgba(246, 242, 231, .05); }
+.tcg-notification-item.is-unread { background: linear-gradient(90deg, rgba(244, 196, 48, .12), rgba(244, 196, 48, .03)); color: var(--hud-ink-2); }
 
 .tcg-notification-item-icon {
-    width: 30px;
-    height: 30px;
+    width: 36px;
+    height: 36px;
     display: grid;
     place-items: center;
-    flex-shrink: 0;
-    border: 1px solid rgba(244,196,48,.14);
-    border-radius: 8px;
-    background: rgba(244,196,48,.04);
-    color: #f4c430;
+    color: var(--tone);
+    background: color-mix(in srgb, var(--tone) 13%, transparent);
+    clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
 }
+.tcg-notification-item-icon svg { width: 18px; height: 18px; }
 
-    .tcg-notification-item-icon svg {
-        width: 14px;
-        height: 14px;
-    }
+.tcg-notification-item-content { min-width: 0; display: flex; flex-direction: column; gap: 3px; overflow-wrap: anywhere; }
+.tcg-notification-item-content strong { color: var(--hud-ink); font-size: 1.04rem; font-weight: 700; line-height: 1.2; }
+.tcg-notification-item.is-read strong { color: var(--hud-ink-2); font-weight: 500; }
+.tcg-notification-item-content > span { font-size: .95rem; line-height: 1.35; }
+.tcg-notification-item-content small { color: var(--hud-ink-3); font-size: .84rem; }
 
-.tcg-notification-item-content {
-    min-width: 0;
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 3px;
-}
+.tcg-notification-unread-dot { width: 8px; height: 8px; margin-top: 6px; background: var(--hud-gold); transform: rotate(45deg); }
 
-    .tcg-notification-item-content strong {
-        overflow: hidden;
-        color: #ececec;
-        font-size: .65rem;
-        font-weight: 800;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
+.tcg-notification-empty { display: none; flex-direction: column; align-items: center; gap: 10px; padding: 36px 16px; color: var(--hud-ink-3); }
+.tcg-notification-empty .hud-icon { width: 38px; height: 38px; }
+.tcg-notification-empty strong { font-size: 1rem; font-weight: 600; }
+.tcg-notification-empty strong { display: none; }
+.tcg-notification-list:not(:has(.tcg-notification-item)) .tcg-notification-empty,
+.tcg-notification-list[data-filter="unread"]:not(:has(.is-unread)) .tcg-notification-empty { display: flex; }
+.tcg-notification-list:not([data-filter="unread"]) [data-empty="all"],
+.tcg-notification-list[data-filter="unread"] [data-empty="unread"] { display: block; }
+.tcg-notification-list[data-filter="unread"] .is-read { display: none; }
 
-    .tcg-notification-item-content > span {
-        display: -webkit-box;
-        overflow: hidden;
-        color: #818181;
-        font-size: .58rem;
-        line-height: 1.45;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
-    }
-
-    .tcg-notification-item-content time {
-        margin-top: 2px;
-        color: #505050;
-        font-size: .51rem;
-    }
-
-.tcg-notification-unread-dot {
-    width: 6px;
-    height: 6px;
-    margin-top: 4px;
-    flex-shrink: 0;
-    border-radius: 50%;
-    background: #f4c430;
-    box-shadow: 0 0 7px rgba(244,196,48,.55);
-}
-
-.tcg-notification-empty {
-    min-height: 130px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    gap: 8px;
-    color: #555;
-    font-size: .62rem;
-}
-
-    .tcg-notification-empty svg {
-        width: 21px;
-        height: 21px;
-    }
-
-/* =========================================================
-   REALTIME TOAST
-   ========================================================= */
-
+/* ---------- Alerte en direct ---------- */
 .tcg-notification-toast-container {
     position: fixed;
-    top: 76px;
-    right: 18px;
+    top: calc(var(--hud-h, 60px) + 14px);
+    right: 16px;
     z-index: 9999;
-    width: 310px;
+    width: 330px;
     display: flex;
     flex-direction: column;
     gap: 8px;
     pointer-events: none;
+    font-family: var(--hud-font);
 }
 
 .tcg-notification-toast {
     display: flex;
     align-items: flex-start;
-    gap: 10px;
-    padding: 11px;
-    border: 1px solid rgba(244,196,48,.17);
-    border-radius: 10px;
-    background: #0b0c0e;
-    box-shadow: 0 14px 35px rgba(0,0,0,.55);
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--hud-raise);
+    border: 1px solid var(--hud-line-gold);
+    box-shadow: 0 14px 35px rgba(0, 0, 0, .55);
     opacity: 0;
-    transform: translateX(20px);
-    transition: opacity .2s ease, transform .2s ease;
+    transform: translateX(24px);
+    transition: opacity .25s ease, transform .35s var(--hud-ease);
     pointer-events: auto;
 }
+.tcg-notification-toast.is-visible { opacity: 1; transform: none; }
+.tcg-notification-toast-icon { color: var(--hud-gold); }
+.tcg-notification-toast-icon svg { width: 20px; height: 20px; }
+.tcg-notification-toast-content { min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+.tcg-notification-toast-content strong { color: var(--hud-ink); font-size: 1rem; }
+.tcg-notification-toast-content span { color: var(--hud-ink-2); font-size: .92rem; line-height: 1.35; }
 
-    .tcg-notification-toast.is-visible {
-        opacity: 1;
-        transform: translateX(0);
-    }
-
-.tcg-notification-toast-icon {
-    width: 30px;
-    height: 30px;
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-    border-radius: 8px;
-    background: rgba(244,196,48,.055);
-    color: #f4c430;
+@media (max-width: 640px) {
+    .tcg-notification-popup { position: fixed; top: var(--hud-h); right: 0; left: 0; width: auto; border-inline: 0; }
+    .tcg-notification-list { max-height: none; }
+    .tcg-notification-toast-container { left: 8px; right: 8px; width: auto; }
 }
 
-    .tcg-notification-toast-icon svg {
-        width: 15px;
-        height: 15px;
-    }
-
-.tcg-notification-toast-content {
-    min-width: 0;
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 2px;
-}
-
-    .tcg-notification-toast-content strong {
-        color: #f5f5f5;
-        font-size: .65rem;
-    }
-
-    .tcg-notification-toast-content span {
-        color: #858585;
-        font-size: .57rem;
-        line-height: 1.4;
-    }
-
-/* =========================================================
-   RESPONSIVE
-   ========================================================= */
-
-@media (max-width: 520px) {
-    .tcg-notification-popup {
-        position: fixed;
-        top: 62px;
-        right: 8px;
-        width: min(335px,calc(100vw - 16px));
-    }
-
-    .tcg-notification-toast-container {
-        top: 66px;
-        right: 8px;
-        left: 8px;
-        width: auto;
-    }
-}
+.tcg-notification-unread-dot .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

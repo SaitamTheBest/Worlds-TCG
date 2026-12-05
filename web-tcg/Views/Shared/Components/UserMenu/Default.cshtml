@@ -1,112 +1,72 @@
-﻿@model web_tcg.Models.Profile.UserMenuViewModel
+@model web_tcg.Models.Profile.UserMenuViewModel
+@{
+    var french = System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
+    var initial = string.IsNullOrWhiteSpace(Model.Username) ? "?" : Model.Username[..1].ToUpperInvariant();
+    var role = Model.IsAdmin ? "Administrateur" : "Joueur";
+}
 
-<div class="tcg-user-menu"
-     id="tcgUserMenu">
-
-    <button type="button"
-            class="tcg-user-profile"
-            id="tcgUserMenuTrigger"
-            aria-haspopup="true"
-            aria-expanded="false"
-            aria-controls="tcgUserDropdown">
-
-        <div class="tcg-user-avatar">
+<div class="tcg-user-menu" id="tcgUserMenu">
+    <button type="button" class="tcg-user-profile" id="tcgUserMenuTrigger"
+            aria-label="Menu du joueur @Model.Username" aria-expanded="false" aria-controls="tcgUserDropdown">
+        <span class="hud-medal">
             @if (!string.IsNullOrWhiteSpace(Model.AvatarUrl))
             {
-                <img src="@Model.AvatarUrl"
-                     alt="@Model.Username" />
-            }
-            else if (!string.IsNullOrWhiteSpace(Model.Username))
-            {
-                @Model.Username[..1].ToUpperInvariant()
+                <img src="@Model.AvatarUrl" alt="" />
             }
             else
             {
-                <i data-lucide="user"></i>
+                <span aria-hidden="true">@initial</span>
             }
-        </div>
-
-        <div class="tcg-user-info">
+        </span>
+        <span class="tcg-user-info">
             <strong>@Model.Username</strong>
-
-            @if (Model.IsAdmin)
-            {
-                <span class="tcg-user-role admin">
-                    ADMINISTRATEUR
-                </span>
-            }
-            else
-            {
-                <span class="tcg-user-role">
-                    JOUEUR
-                </span>
-            }
-        </div>
-
-        <i data-lucide="chevron-down"
-           class="tcg-user-chevron"></i>
+            <span class="tcg-user-role">@Model.XP.ToString("N0", french) XP</span>
+        </span>
+        <i data-lucide="chevron-down" class="tcg-user-chevron" aria-hidden="true"></i>
     </button>
 
-    <div class="tcg-user-dropdown"
-         id="tcgUserDropdown"
-         role="menu"
-         aria-hidden="true">
-
+    <div class="tcg-user-dropdown" id="tcgUserDropdown">
         <div class="tcg-user-dropdown-header">
-            <div class="tcg-user-dropdown-avatar">
+            <span class="hud-medal">
                 @if (!string.IsNullOrWhiteSpace(Model.AvatarUrl))
                 {
-                    <img src="@Model.AvatarUrl"
-                         alt="@Model.Username" />
+                    <img src="@Model.AvatarUrl" alt="" />
                 }
                 else
                 {
-                    @(Model.Username.Length > 0
-                        ? Model.Username[..1].ToUpperInvariant()
-                        : "?")
+                    <span aria-hidden="true">@initial</span>
                 }
-            </div>
-
+            </span>
             <div>
                 <strong>@Model.Username</strong>
-
-                <span>
-                    @(Model.IsAdmin
-                        ? "Administrateur"
-                        : "Joueur")
-                </span>
+                <span>@role · @Model.XP.ToString("N0", french) XP</span>
+                <span>Membre depuis le @Model.CreatedAt.ToLocalTime().ToString("d MMMM yyyy", french)</span>
             </div>
         </div>
 
-        <div class="tcg-user-dropdown-separator"></div>
+        <div class="hud-menu-list">
+            <a asp-controller="Profile" asp-action="Index" class="tcg-user-dropdown-item">
+                <svg class="hud-icon" aria-hidden="true"><use href="#i-profile" /></svg>
+                <span>Voir le profil<small>Compte, avatar et vitrine</small></span>
+            </a>
+            <a asp-controller="Deck" asp-action="Manage" class="tcg-user-dropdown-item">
+                <svg class="hud-icon" aria-hidden="true"><use href="#i-deck" /></svg>
+                <span>Mes decks</span>
+            </a>
+            <a href="/Market/MySales" class="tcg-user-dropdown-item">
+                <svg class="hud-icon" aria-hidden="true"><use href="#i-market" /></svg>
+                <span>Mes ventes</span>
+            </a>
+            <a href="/Market/Purchases" class="tcg-user-dropdown-item">
+                <svg class="hud-icon" aria-hidden="true"><use href="#i-collection" /></svg>
+                <span>Mes achats</span>
+            </a>
+        </div>
 
-        <a asp-controller="Profile"
-           asp-action="Index"
-           class="tcg-user-dropdown-item">
-
-            <i data-lucide="user-round"></i>
-
-            <span>
-                <strong>Voir le profil</strong>
-                <small>Compte et personnalisation</small>
-            </span>
-        </a>
-
-        <div class="tcg-user-dropdown-separator"></div>
-
-        <form method="post"
-              asp-controller="Auth"
-              asp-action="Logout"
-              class="tcg-user-dropdown-form">
-
-            <button type="submit"
-                    class="tcg-user-dropdown-item tcg-user-dropdown-logout">
-
-                <i data-lucide="log-out"></i>
-
-                <span>
-                    <strong>Déconnexion</strong>
-                </span>
+        <form method="post" asp-controller="Auth" asp-action="Logout" class="tcg-user-dropdown-form hud-menu-list">
+            <button type="submit" class="tcg-user-dropdown-item tcg-user-dropdown-logout">
+                <svg class="hud-icon" aria-hidden="true"><use href="#i-logout" /></svg>
+                <span>Déconnexion</span>
             </button>
         </form>
     </div>

@@ -1,507 +1,251 @@
-/* =========================================================
-   TCG SIDEBAR
-   Black / Yellow / Premium Dashboard
-   ========================================================= */
-
-:root {
-    --sidebar-width: 88px;
-    --sidebar-bg: #0a0a0a;
-    --sidebar-bg-secondary: #101010;
-    --sidebar-border: rgba(244, 196, 48, 0.14);
-    --sidebar-text: #8b8b8b;
-    --sidebar-text-hover: #ffffff;
-    --sidebar-yellow: var(--color-primary-yellow);
-    --sidebar-yellow-soft: rgba(244, 196, 48, 0.10);
-    --sidebar-yellow-glow: rgba(244, 196, 48, 0.20);
-}
-
-/* =========================================================
-   CONTAINER
-   ========================================================= */
-
+/* Menu principal : rail du joueur, repliable, tiroir sur téléphone. */
 .sidebar {
     position: fixed;
     inset: 0 auto 0 0;
+    z-index: var(--z-side);
     width: var(--sidebar-width);
-    height: 100vh;
-    background: linear-gradient( 180deg, #080808 0%, #0d0d0d 50%, #080808 100% );
-    border-right: 1px solid var(--sidebar-border);
     display: flex;
     flex-direction: column;
-    align-items: center;
-    padding: 14px 10px;
-    z-index: 1000;
-    box-shadow: 8px 0 30px rgba(0, 0, 0, 0.35);
-    transition: width 0.25s ease, background-color 0.25s ease;
+    background: linear-gradient(180deg, var(--hud-raise), var(--hud-bg) 220px);
+    border-right: 1px solid var(--hud-line);
+    color: var(--hud-ink-2);
+    transition: width var(--hud-slow) var(--hud-ease), transform var(--hud-slow) var(--hud-ease), visibility var(--hud-slow);
 }
 
-    /* Ligne jaune très discrète sur le bord */
-
-    .sidebar::after {
-        content: '';
-        position: absolute;
-        top: 0;
-        right: -1px;
-        width: 1px;
-        height: 100%;
-        background: linear-gradient( 180deg, transparent, rgba(244, 196, 48, 0.35), transparent );
-        pointer-events: none;
-    }
-
-/* =========================================================
-   BRAND
-   ========================================================= */
-
-.sidebar-brand {
-    width: 100%;
-    height: 64px;
+/* La marque partage la hauteur et la ligne basse de la barre de commandement. */
+.nav-brand {
+    height: var(--hud-h);
+    flex: none;
     display: flex;
     align-items: center;
-    justify-content: center;
-    margin-bottom: 18px;
-    position: relative;
+    gap: 12px;
+    padding: 0 21px;
+    overflow: hidden;
+    border-bottom: 1px solid var(--hud-line);
+    white-space: nowrap;
 }
 
-    .sidebar-brand::after {
-        content: '';
-        position: absolute;
-        bottom: -10px;
-        left: 20%;
-        right: 20%;
-        height: 1px;
-        background: linear-gradient( 90deg, transparent, var(--sidebar-border), transparent );
-    }
+.nav-brand img { width: 42px; height: 42px; flex: none; object-fit: contain; }
+.nav-brand span { font: 900 1.35rem/1 var(--hud-display); text-transform: uppercase; color: var(--hud-ink); }
+.nav-brand b { font-weight: 900; color: var(--hud-gold); }
 
-.sidebar-logo {
-    width: 48px;
-    height: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 14px;
-    background: linear-gradient( 145deg, rgba(244, 196, 48, 0.16), rgba(244, 196, 48, 0.04) );
-    border: 1px solid rgba(244, 196, 48, 0.35);
-    color: var(--sidebar-yellow);
-    text-decoration: none;
-    font-size: 24px;
-    font-weight: 700;
-    box-shadow: inset 0 0 20px rgba(244, 196, 48, 0.04);
-    transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
-}
-
-    .sidebar-logo:hover {
-        transform: translateY(-2px);
-        background: linear-gradient( 145deg, rgba(244, 196, 48, 0.24), rgba(244, 196, 48, 0.08) );
-        border-color: var(--sidebar-yellow);
-        box-shadow: 0 8px 25px rgba(244, 196, 48, 0.12);
-    }
-
-/* =========================================================
-   NAVIGATION
-   ========================================================= */
-
-.sidebar-nav {
+.nav-scroll {
     flex: 1;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 12px 0;
-    overflow-y: auto;
-    overflow-x: hidden;
+    min-height: 0;
+    overflow: hidden auto;
+    scrollbar-width: none;
+    padding: 12px 10px;
 }
 
-/* =========================================================
-   NAV ITEM
-   ========================================================= */
+.nav-group + .nav-group { margin-top: 14px; }
 
-.sidebar-nav-item {
+/* Titre de groupe suivi d'un filet gravé ; replié, il ne reste que le filet et son losange. */
+.nav-heading {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 20px;
+    margin: 0 4px 4px 8px;
+    font: 800 .82rem/1 var(--hud-display);
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    color: var(--hud-ink-3);
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.nav-heading::after {
+    min-width: 24px;
+    content: "";
+    flex: 1;
+    height: 5px;
+    border-block: 1px solid var(--hud-line);
+}
+
+.nav-item {
     position: relative;
+    isolation: isolate;
     width: 100%;
-    min-height: 64px;
+    min-height: 48px;
     display: flex;
-    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 9px 5px;
-    border: 1px solid transparent;
-    border-radius: 12px;
-    background: transparent;
-    color: var(--sidebar-text);
-    text-decoration: none;
+    gap: 14px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--hud-ink-2);
+    font: 600 1.02rem/1.1 var(--hud-font);
+    text-align: left;
+    white-space: nowrap;
     cursor: pointer;
-    font-family: var(--font-family);
-    font-size: 10px;
-    font-weight: 500;
-    letter-spacing: 0.02em;
-    transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    transition: color var(--hud-fast) ease;
 }
 
-/* Icône */
+/* Plaque biseautée derrière l'entrée survolée ou active. */
+.nav-item::before {
+    content: "";
+    position: absolute;
+    inset: 2px 0;
+    z-index: -1;
+    clip-path: var(--chamfer);
+    background: rgba(246, 242, 231, .06);
+    opacity: 0;
+    transition: opacity var(--hud-fast) ease;
+}
 
-.sidebar-icon {
-    width: 22px;
-    height: 22px;
+.nav-item:hover { color: var(--hud-ink); }
+.nav-item:hover::before { opacity: 1; }
+.nav-item .hud-icon { transition: transform var(--hud-slow) var(--hud-ease), color var(--hud-fast) ease; }
+.nav-item:hover .hud-icon { transform: translateY(-2px); }
+.nav-label { overflow: hidden; text-overflow: ellipsis; transition: opacity var(--hud-fast) ease; }
+
+.nav-item[aria-current="page"] { color: #1a1303; font-weight: 700; }
+.nav-item[aria-current="page"]::before {
+    opacity: 1;
+    background:
+        linear-gradient(115deg, transparent 58%, rgba(255, 255, 255, .5) 66%, transparent 74%),
+        linear-gradient(180deg, var(--hud-gold-hi), var(--hud-gold) 45%, #c99a12);
+}
+.nav-item[aria-current="page"] .hud-icon .f { opacity: .35; }
+/* Pointe gravée dirigée vers le contenu. */
+.nav-item[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    right: -10px;
+    top: 50%;
+    width: 9px;
+    height: 18px;
+    margin-top: -9px;
+    background: var(--hud-gold);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+/* Administration : sous-menu replié, volontairement plus discret que le jeu. */
+.nav-admin { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--hud-line); }
+.nav-admin summary { list-style: none; }
+.nav-admin summary::-webkit-details-marker { display: none; }
+.nav-admin summary::after {
+    content: "";
+    position: absolute;
+    right: 14px;
+    width: 7px;
+    height: 7px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform var(--hud-fast) ease;
+}
+.nav-admin[open] summary::after { transform: rotate(-135deg); }
+
+.nav-subitem {
     display: flex;
     align-items: center;
-    justify-content: center;
-    color: currentColor;
-    transition: transform 0.2s ease, color 0.2s ease;
+    gap: 14px;
+    min-height: 36px;
+    padding: 0 20px 0 29px;
+    color: var(--hud-ink-3);
+    font-size: .94rem;
+    font-weight: 500;
+    white-space: nowrap;
 }
 
-    .sidebar-icon svg {
-        width: 20px;
-        height: 20px;
-        stroke-width: 1.8;
-    }
+.nav-pip { width: 6px; height: 6px; flex: none; transform: rotate(45deg); border: 1px solid currentColor; }
+.nav-subitem:hover { color: var(--hud-ink); }
+.nav-subitem[aria-current="page"] { color: var(--hud-gold); font-weight: 700; }
+.nav-subitem[aria-current="page"] .nav-pip { background: currentColor; }
 
-/* Texte */
+.nav-foot { flex: none; padding: 8px 10px; border-top: 1px solid var(--hud-line); }
+.nav-foot form { margin: 0; }
+.nav-foot .nav-item { min-height: 42px; color: var(--hud-ink-3); }
+.nav-foot .nav-item:hover { color: var(--hud-ink); }
+.nav-toggle .hud-icon { transition: transform var(--hud-slow) var(--hud-ease); }
+html.nav-collapsed .nav-toggle .hud-icon { transform: scaleX(-1); }
+body:has(#gamePage) .nav-toggle { display: none; }
 
-.sidebar-label {
-    display: block;
-    max-width: 76px;
-    line-height: 1.1;
-    text-align: center;
-    white-space: normal;
+/* ---------- Replié ---------- */
+@media (min-width: 641px) {
+    :is(html.nav-collapsed, body:has(#gamePage)) .sidebar :is(.nav-label, .nav-brand span) { opacity: 0; width: 0; }
+    :is(html.nav-collapsed, body:has(#gamePage)) .sidebar .nav-item { gap: 0; }
+    :is(html.nav-collapsed, body:has(#gamePage)) .sidebar .nav-heading { font-size: 0; gap: 0; margin-inline: 16px; }
+    :is(html.nav-collapsed, body:has(#gamePage)) .sidebar .nav-admin summary::after { right: 5px; width: 5px; height: 5px; }
+    :is(html.nav-collapsed, body:has(#gamePage)) .sidebar .nav-subitem { gap: 0; padding-left: 29px; }
 }
 
-/* =========================================================
-   HOVER
-   ========================================================= */
-
-.sidebar-nav-item:hover {
-    color: var(--sidebar-text-hover);
-    background: rgba(255, 255, 255, 0.035);
-    border-color: rgba(255, 255, 255, 0.06);
-    transform: translateX(2px);
+/* ---------- Infobulle du menu replié ---------- */
+.hud-tip {
+    position: fixed;
+    z-index: var(--z-tip);
+    padding: 6px 12px;
+    transform: translateY(-50%);
+    background: var(--hud-gold);
+    color: #1a1303;
+    font: 700 .92rem/1.1 var(--hud-font, sans-serif);
+    clip-path: var(--chamfer);
+    white-space: nowrap;
+    pointer-events: none;
 }
 
-    .sidebar-nav-item:hover .sidebar-icon {
-        color: var(--sidebar-yellow);
-        transform: translateY(-1px);
-    }
-
-/* =========================================================
-   ACTIVE
-   ========================================================= */
-
-.sidebar-nav-item.active {
-    color: var(--sidebar-yellow);
-    background: linear-gradient( 90deg, rgba(244, 196, 48, 0.13), rgba(244, 196, 48, 0.035) );
-    border-color: rgba(244, 196, 48, 0.18);
-    box-shadow: inset 0 0 18px rgba(244, 196, 48, 0.025);
-}
-
-    /* Barre jaune active */
-
-    .sidebar-nav-item.active::before {
-        content: '';
-        position: absolute;
-        left: -10px;
-        top: 12px;
-        bottom: 12px;
-        width: 3px;
-        background: var(--sidebar-yellow);
-        border-radius: 0 4px 4px 0;
-        box-shadow: 0 0 10px rgba(244, 196, 48, 0.45);
-    }
-
-    /* Icône active */
-
-    .sidebar-nav-item.active .sidebar-icon {
-        color: var(--sidebar-yellow);
-        filter: drop-shadow( 0 0 5px rgba(244, 196, 48, 0.25) );
-    }
-
-/* =========================================================
-   DIVIDER
-   ========================================================= */
-
-.sidebar-divider {
-    width: 70%;
-    height: 1px;
-    margin: 12px auto;
-    background: linear-gradient( 90deg, transparent, rgba(244, 196, 48, 0.22), transparent );
-}
-
-/* =========================================================
-   ADMIN ITEMS
-   ========================================================= */
-
-.sidebar-nav-item.admin-item {
-    color: #777;
-    background: rgba(244, 196, 48, 0.015);
-}
-
-    .sidebar-nav-item.admin-item:hover {
-        color: var(--sidebar-yellow);
-        background: rgba(244, 196, 48, 0.06);
-    }
-
-/* =========================================================
-   FOOTER
-   ========================================================= */
-
-.sidebar-footer {
-    width: 100%;
-    padding-top: 12px;
-    border-top: 1px solid rgba(244, 196, 48, 0.10);
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-/* =========================================================
-   LOGOUT
-   ========================================================= */
-
-.sidebar-logout {
-    color: #777;
-}
-
-    .sidebar-logout:hover {
-        color: #ef4444;
-        background: rgba(239, 68, 68, 0.06);
-        border-color: rgba(239, 68, 68, 0.12);
-    }
-
-        .sidebar-logout:hover .sidebar-icon {
-            color: #ef4444;
-        }
-
-    .sidebar-logout.active {
-        color: #ef4444;
-        background: rgba(239, 68, 68, 0.08);
-        border-color: rgba(239, 68, 68, 0.15);
-    }
-
-/* =========================================================
-   MAIN CONTENT OFFSET
-   ========================================================= */
-
-.main-with-sidebar {
-    margin-left: var(--sidebar-width);
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-}
-
-    .main-with-sidebar main {
-        flex: 1;
-    }
-
-    .main-with-sidebar footer {
-        flex-shrink: 0;
-    }
-
-/* =========================================================
-   SCROLLBAR
-   ========================================================= */
-
-.sidebar-nav::-webkit-scrollbar {
-    width: 3px;
-}
-
-.sidebar-nav::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.sidebar-nav::-webkit-scrollbar-thumb {
-    background: rgba(244, 196, 48, 0.20);
-    border-radius: 10px;
-}
-
-    .sidebar-nav::-webkit-scrollbar-thumb:hover {
-        background: rgba(244, 196, 48, 0.40);
-    }
-
-/* =========================================================
-   FOCUS
-   ========================================================= */
-
-.sidebar-nav-item:focus-visible,
-.sidebar-logo:focus-visible {
-    outline: 2px solid var(--sidebar-yellow);
-    outline-offset: 3px;
-}
-
-/* =========================================================
-   ANIMATION
-   ========================================================= */
-
-@keyframes sidebarItemAppear {
-    from {
-        opacity: 0;
-        transform: translateX(-8px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
-}
-
-.sidebar-nav-item {
-    animation: sidebarItemAppear 0.3s ease-out both;
-}
-
-    .sidebar-nav-item:nth-child(1) {
-        animation-delay: 0.03s;
-    }
-
-    .sidebar-nav-item:nth-child(2) {
-        animation-delay: 0.06s;
-    }
-
-    .sidebar-nav-item:nth-child(3) {
-        animation-delay: 0.09s;
-    }
-
-    .sidebar-nav-item:nth-child(4) {
-        animation-delay: 0.12s;
-    }
-
-    .sidebar-nav-item:nth-child(5) {
-        animation-delay: 0.15s;
-    }
-
-    .sidebar-nav-item:nth-child(6) {
-        animation-delay: 0.18s;
-    }
-
-    .sidebar-nav-item:nth-child(7) {
-        animation-delay: 0.21s;
-    }
-
-/* =========================================================
-   REDUCED MOTION
-   ========================================================= */
-
-@media (prefers-reduced-motion: reduce) {
-    .sidebar,
-    .sidebar-logo,
-    .sidebar-nav-item,
-    .sidebar-icon {
-        transition: none;
-        animation: none;
-    }
-}
-
-/* =========================================================
-   RESPONSIVE
-   ========================================================= */
-
-@media (max-width: 1024px) {
-
-    :root {
-        --sidebar-width: 76px;
-    }
-
-    .sidebar {
-        padding: 10px 8px;
-    }
-
-    .sidebar-brand {
-        height: 58px;
-    }
-
-    .sidebar-logo {
-        width: 44px;
-        height: 44px;
-    }
-
-    .sidebar-nav-item {
-        min-height: 58px;
-    }
-
-    .sidebar-icon svg {
-        width: 19px;
-        height: 19px;
-    }
-}
-
-@media (max-width: 768px) {
-
-    :root {
-        --sidebar-width: 64px;
-    }
-
-    .sidebar {
-        padding: 8px 6px;
-    }
-
-    .sidebar-brand {
-        height: 52px;
-        margin-bottom: 10px;
-    }
-
-    .sidebar-logo {
-        width: 40px;
-        height: 40px;
-        border-radius: 11px;
-        font-size: 20px;
-    }
-
-    .sidebar-nav-item {
-        min-height: 54px;
-        padding: 7px 3px;
-        gap: 4px;
-        border-radius: 10px;
-        font-size: 8px;
-    }
-
-    .sidebar-icon {
-        width: 20px;
-        height: 20px;
-    }
-
-        .sidebar-icon svg {
-            width: 18px;
-            height: 18px;
-        }
-
-    .sidebar-label {
-        max-width: 58px;
-    }
-}
+/* ---------- Dock et tiroir (téléphone) ---------- */
+.hud-dock { display: none; }
+.nav-backdrop { position: fixed; inset: 0; z-index: var(--z-backdrop); background: rgba(0, 0, 0, .66); }
+.nav-backdrop[hidden] { display: none; }
 
 @media (max-width: 640px) {
+    body:not(:has(#gamePage)) .main-with-sidebar { margin-left: 0; padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 
-    :root {
-        --sidebar-width: 56px;
+    body:not(:has(#gamePage)) .sidebar {
+        width: min(300px, 84vw);
+        transform: translateX(-102%);
+        visibility: hidden;
     }
 
-    .sidebar {
-        padding: 6px 4px;
+    body:not(:has(#gamePage)).nav-open .sidebar { transform: none; visibility: visible; }
+    body:not(:has(#gamePage)) .nav-toggle { display: none; }
+
+    body:not(:has(#gamePage)) .hud-dock {
+        position: fixed;
+        inset: auto 0 0 0;
+        z-index: var(--z-backdrop);
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        height: calc(64px + env(safe-area-inset-bottom));
+        padding: 0 4px env(safe-area-inset-bottom);
+        background: var(--hud-bg);
+        border-top: 1px solid var(--hud-line-gold);
     }
 
-    .sidebar-brand {
-        height: 46px;
+    .hud-dock :is(a, button) {
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        color: var(--hud-ink-3);
+        font: 600 .8rem/1 var(--hud-font);
     }
 
-    .sidebar-logo {
-        width: 36px;
-        height: 36px;
-        border-radius: 10px;
+    .hud-dock [aria-current="page"] { color: var(--hud-gold); }
+    .hud-dock [aria-current="page"]::before {
+        content: "";
+        position: absolute;
+        top: -1px;
+        width: 34px;
+        height: 8px;
+        background: var(--hud-gold);
+        clip-path: polygon(0 0, 100% 0, 70% 100%, 30% 100%);
     }
 
-    .sidebar-nav-item {
-        min-height: 48px;
-        padding: 5px 2px;
-    }
-
-    .sidebar-icon svg {
-        width: 17px;
-        height: 17px;
-    }
-
-    .sidebar-label {
-        font-size: 7px;
-        max-width: 50px;
-    }
-
-    .main-with-sidebar {
-        margin-left: var(--sidebar-width);
-    }
+    body:has(#gamePage) { --side-closed: 60px; }
+    body:has(#gamePage) .sidebar .nav-item { min-height: 44px; padding-inline: 8px; justify-content: center; }
+    body:has(#gamePage) .sidebar .nav-scroll { padding-inline: 4px; }
+    body:has(#gamePage) .sidebar .nav-brand { padding-inline: 9px; }
+    body:has(#gamePage) .sidebar :is(.nav-label, .nav-brand span, .nav-heading, .nav-item::after) { display: none; }
 }

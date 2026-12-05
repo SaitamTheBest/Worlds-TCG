@@ -36,10 +36,10 @@
     "semantic_hash": "6372fd127c29854ba5c9de38fb955c3b"
   },
   ".github/workflows/ci.yml": {
-    "mtime": 1794852318.3480282,
-    "seen": 1796402511.4867682,
-    "ast_hash": "9f24d8a9a6b6ad8df292f9df7554d312",
-    "semantic_hash": "9f24d8a9a6b6ad8df292f9df7554d312"
+    "mtime": 1796427889.2366745,
+    "seen": 1796427962.0909243,
+    "ast_hash": "d4a1bdcfcc022a7b4028ee5bc1baef99",
+    "semantic_hash": ""
   },
   ".github/workflows/release.yml": {
     "mtime": 1791036737.95409,
@@ -306,9 +306,9 @@
     "semantic_hash": ""
   },
   "tests/RegressionChecks/Program.cs": {
-    "mtime": 1796426619.0998237,
-    "seen": 1796426640.4224882,
-    "ast_hash": "88c4277d3ed9b077e8390b357bd25854",
+    "mtime": 1796427882.7449553,
+    "seen": 1796427962.096356,
+    "ast_hash": "297d377812315fdf3aa2f35383ba1eb9",
     "semantic_hash": ""
   },
   "tests/RegressionChecks/RegressionChecks.csproj": {
@@ -438,10 +438,10 @@
     "semantic_hash": "6449c16a0bfb70597ad900e3e342b0df"
   },
   "web-tcg/Controllers/CardPresentationController.cs": {
-    "mtime": 1791027730.069689,
-    "seen": 1796402511.4868622,
-    "ast_hash": "0ebe133a05a313253cf181943a4d820b",
-    "semantic_hash": "0ebe133a05a313253cf181943a4d820b"
+    "mtime": 1796427452.1326,
+    "seen": 1796427962.0987265,
+    "ast_hash": "b5f476903c5fdafbea8a29317b7dae3c",
+    "semantic_hash": ""
   },
   "web-tcg/Controllers/DeckController.cs": {
     "mtime": 1791452698.5743194,
@@ -1332,10 +1332,10 @@
     "semantic_hash": "b864f1a1c50d2350e32fd6e9693a0f4f"
   },
   "web-tcg/Models/Profile/UserMenuViewModel.cs": {
-    "mtime": 1791027730.1636784,
-    "seen": 1796402511.4870489,
-    "ast_hash": "299c98f7eaa676a3c783906722c00424",
-    "semantic_hash": "299c98f7eaa676a3c783906722c00424"
+    "mtime": 1796428218.4000175,
+    "seen": 1796428552.5921645,
+    "ast_hash": "a42af34a05767b2a1050f2429df821a8",
+    "semantic_hash": ""
   },
   "web-tcg/Program.cs": {
     "mtime": 1794651457.3403752,
@@ -1590,10 +1590,10 @@
     "semantic_hash": "a2a79b82f40c615694fbe7ccfc76d3de"
   },
   "web-tcg/ViewComponents/UserMenuViewComponent.cs": {
-    "mtime": 1791027730.193756,
-    "seen": 1796402511.4871027,
-    "ast_hash": "44b56b6406a9fa4c282d5c2b603c351f",
-    "semantic_hash": "44b56b6406a9fa4c282d5c2b603c351f"
+    "mtime": 1796428218.4000175,
+    "seen": 1796428552.5975127,
+    "ast_hash": "3c943ca7ce8a9519bd85a8b2678c1478",
+    "semantic_hash": ""
   },
   "web-tcg/Views/Admin/CardSets/Create.cshtml": {
     "mtime": 1791795593.2125368,
@@ -1764,9 +1764,9 @@
     "semantic_hash": "07fdf67823d6cec723ed3252c98c1c3f"
   },
   "web-tcg/Views/Booster/OpenResult.cshtml": {
-    "mtime": 1796426107.4724653,
-    "seen": 1796426640.4739711,
-    "ast_hash": "7cf6278f51f3c647047c72787f88f9c2",
+    "mtime": 1796427377.4815798,
+    "seen": 1796427962.1250834,
+    "ast_hash": "d967c09d26fa1bd89b335cee343b5da5",
     "semantic_hash": ""
   },
   "web-tcg/Views/Booster/OpenResult.cshtml.cs": {
@@ -1938,10 +1938,10 @@
     "semantic_hash": "27d18c83370c980a58c4294cf345e695"
   },
   "web-tcg/Views/Shared/Components/Balance/Default.cshtml": {
-    "mtime": 1791795594.2071955,
-    "seen": 1796402511.4871757,
-    "ast_hash": "4150f411cd62bc495fbd1a471a4b1745",
-    "semantic_hash": "4150f411cd62bc495fbd1a471a4b1745"
+    "mtime": 1796428218.3594751,
+    "seen": 1796428552.6048424,
+    "ast_hash": "d1a7e194b3925f666414f46960ac89b2",
+    "semantic_hash": ""
   },
   "web-tcg/Views/Shared/Components/Balance/Default.cshtml.cs": {
     "mtime": 1791027730.2357407,
@@ -1968,16 +1968,16 @@
     "semantic_hash": "7478e6a29dcb23889188febd0b60b2b6"
   },
   "web-tcg/Views/Shared/Components/Card/Default.cshtml": {
-    "mtime": 1791233776.1331735,
-    "seen": 1796402511.4871821,
-    "ast_hash": "3020e607de73967b9819bb97d93120fb",
-    "semantic_hash": "3020e607de73967b9819bb97d93120fb"
+    "mtime": 1796427353.6563542,
+    "seen": 1796427962.1284266,
+    "ast_hash": "e2a376cad64b62faad1e2c3c7d1236f7",
+    "semantic_hash": ""
   },
   "web-tcg/Views/Shared/Components/Card/Secret.cshtml": {
-    "mtime": 1791227524.5552566,
-    "seen": 1796402511.4871833,
-    "ast_hash": "9f935193ee0269c350d9843272eacb9b",
-    "semantic_hash": "9f935193ee0269c350d9843272eacb9b"
+    "mtime": 1796427353.6563542,
+    "seen": 1796427962.128428,
+    "ast_hash": "ea271d5f9dbdfa443434d748c1ead3cb",
+    "semantic_hash": ""
   },
   "web-tcg/Views/Shared/Components/Card/_PoliticalParty.cshtml": {
     "mtime": 1791226149.54946,
@@ -1986,10 +1986,10 @@
     "semantic_hash": "af43b757b24a05db7bed294fe314c391"
   },
   "web-tcg/Views/Shared/Components/Notification/Default.cshtml": {
-    "mtime": 1791027730.2402291,
-    "seen": 1796402511.4871857,
-    "ast_hash": "a7f52b809f5a68a0416682d160164b9f",
-    "semantic_hash": "a7f52b809f5a68a0416682d160164b9f"
+    "mtime": 1796428263.6061146,
+    "seen": 1796428552.6056094,
+    "ast_hash": "033f6a5f4974b02ee302c26962e4d6b4",
+    "semantic_hash": ""
   },
   "web-tcg/Views/Shared/Components/Notification/Default.cshtml.cs": {
     "mtime": 1791027730.2416391,
@@ -2004,10 +2004,10 @@
     "semantic_hash": "030d873fe0a7384bcb98c76976ba2a04"
   },
   "web-tcg/Views/Shared/Components/UserMenu/Default.cshtml": {
-    "mtime": 1791042578.5736172,
-    "seen": 1796402511.4871895,
-    "ast_hash": "0ccb19c299a6e1614b077cfffe49285d",
-    "semantic_hash": "0ccb19c299a6e1614b077cfffe49285d"
+    "mtime": 1796428218.4324672,
+    "seen": 1796428552.6058376,
+    "ast_hash": "d3b2867f0afc3c77b593f7c08ba2eaa9",
+    "semantic_hash": ""
   },
   "web-tcg/Views/Shared/Components/UserMenu/Default.cshtml.cs": {
     "mtime": 1791027730.2438786,
@@ -2028,10 +2028,10 @@
     "semantic_hash": "df428b0a84dc902a09d1e94707dfa834"
   },
   "web-tcg/Views/Shared/_Footer.cshtml": {
-    "mtime": 1794650563.6319487,
-    "seen": 1796402511.4871948,
-    "ast_hash": "211970046ddeed6603092ae2f555444b",
-    "semantic_hash": "211970046ddeed6603092ae2f555444b"
+    "mtime": 1796428283.8614888,
+    "seen": 1796428552.606419,
+    "ast_hash": "35376eed514503764c19e1961a1fdeda",
+    "semantic_hash": ""
   },
   "web-tcg/Views/Shared/_Footer.cshtml.cs": {
     "mtime": 1791027730.24712,
@@ -2040,16 +2040,16 @@
     "semantic_hash": "b1cb4fa8b4a4fa781d2cecef5120ee99"
   },
   "web-tcg/Views/Shared/_Layout.cshtml": {
-    "mtime": 1796425732.0205805,
-    "seen": 1796426640.4837496,
-    "ast_hash": "cb0a7617e5b0d4c19f9bd09258b60c13",
+    "mtime": 1796428115.2749517,
+    "seen": 1796428552.6065457,
+    "ast_hash": "d13fa20db23b3829055ecfbb16a5e4bc",
     "semantic_hash": ""
   },
   "web-tcg/Views/Shared/_MarketCurrency.cshtml": {
-    "mtime": 1791795566.949617,
-    "seen": 1796402511.487199,
-    "ast_hash": "302c65cd58f8ddfb79fabd64ac73e12f",
-    "semantic_hash": "302c65cd58f8ddfb79fabd64ac73e12f"
+    "mtime": 1796428414.8423185,
+    "seen": 1796428552.606547,
+    "ast_hash": "1f197da290bbf9d8d33e5f0f7bd4f70b",
+    "semantic_hash": ""
   },
   "web-tcg/Views/Shared/_MarketPrice.cshtml": {
     "mtime": 1791532117.3775911,
@@ -2184,9 +2184,9 @@
     "semantic_hash": "833756eb4654f0733c62813ec5a0c32a"
   },
   "web-tcg/wwwroot/css/booster-opening.css": {
-    "mtime": 1796426556.5401366,
-    "seen": 1796426640.4875698,
-    "ast_hash": "4b8e9a63d4b49af70cd885b563673da5",
+    "mtime": 1796427353.3535728,
+    "seen": 1796427962.1320968,
+    "ast_hash": "a45d3300fa4e9bfc32ab52e0ce16d5f4",
     "semantic_hash": ""
   },
   "web-tcg/wwwroot/css/booster.css": {
@@ -2214,16 +2214,16 @@
     "semantic_hash": "12190e144bc73dcbcfd801b92b6bf682"
   },
   "web-tcg/wwwroot/css/card.css": {
-    "mtime": 1791234030.1382704,
-    "seen": 1796402511.4872372,
-    "ast_hash": "c33abc167d3c92e720bd534f91479ccb",
-    "semantic_hash": "c33abc167d3c92e720bd534f91479ccb"
+    "mtime": 1796427353.3495789,
+    "seen": 1796427962.1325696,
+    "ast_hash": "2a8246d29feb98093345b10e16e36cb4",
+    "semantic_hash": ""
   },
   "web-tcg/wwwroot/css/components.css": {
-    "mtime": 1791055285.1515853,
-    "seen": 1796402511.4872384,
-    "ast_hash": "3a2b156d432b3da0687a7ffa66be69b0",
-    "semantic_hash": "3a2b156d432b3da0687a7ffa66be69b0"
+    "mtime": 1796428218.3584702,
+    "seen": 1796428552.6107838,
+    "ast_hash": "0e29dfefeb80ef0ef7aff3123756aaf2",
+    "semantic_hash": ""
   },
   "web-tcg/wwwroot/css/deck-management.css": {
     "mtime": 1791893466.589295,
@@ -2238,10 +2238,10 @@
     "semantic_hash": "5c7d5a239e23680155e64dee5569f358"
   },
   "web-tcg/wwwroot/css/footer.css": {
-    "mtime": 1794650563.893961,
-    "seen": 1796402511.487242,
-    "ast_hash": "bd853f975b0e29c49932ded28b0012de",
-    "semantic_hash": "bd853f975b0e29c49932ded28b0012de"
+    "mtime": 1796428283.9192865,
+    "seen": 1796428552.611028,
+    "ast_hash": "2d7660fe88d44b3f3bb322538f00ca90",
+    "semantic_hash": ""
   },
   "web-tcg/wwwroot/css/friends.css": {
     "mtime": 1791898555.4623623,
@@ -2292,10 +2292,10 @@
     "semantic_hash": "9122f3011a7d30bd22766ba35e2f7d80"
   },
   "web-tcg/wwwroot/css/notifications.css": {
-    "mtime": 1791027730.2813845,
-    "seen": 1796402511.487253,
-    "ast_hash": "53866057a3d6a42c6c7fdb7b5f80652d",
-    "semantic_hash": "53866057a3d6a42c6c7fdb7b5f80652d"
+    "mtime": 1796428386.0178843,
+    "seen": 1796428552.611922,
+    "ast_hash": "127c1c5004167e7cff96f903ce77799f",
+    "semantic_hash": ""
   },
   "web-tcg/wwwroot/css/password-recovery.css": {
     "mtime": 1791029016.9205801,
@@ -2328,10 +2328,10 @@
     "semantic_hash": "5d958612fbcb47af0c98ca2d31f9ebc3"
   },
   "web-tcg/wwwroot/css/sidebar.css": {
-    "mtime": 1791027730.2848613,
-    "seen": 1796402511.4872603,
-    "ast_hash": "f356cd7f74e15e48e011dff5da60d221",
-    "semantic_hash": "f356cd7f74e15e48e011dff5da60d221"
+    "mtime": 1796428439.2292826,
+    "seen": 1796428552.6124597,
+    "ast_hash": "692cd9a212781568ea841f8855fdbcf4",
+    "semantic_hash": ""
   },
   "web-tcg/wwwroot/css/site.css": {
     "mtime": 1791027730.285863,
@@ -2340,10 +2340,10 @@
     "semantic_hash": "1af18e4f8dea3a967fc93f6a06ad66ec"
   },
   "web-tcg/wwwroot/css/topbar.css": {
-    "mtime": 1791795568.2832363,
-    "seen": 1796402511.487263,
-    "ast_hash": "04260e5ed8e545454fd2f87c5364b709",
-    "semantic_hash": "04260e5ed8e545454fd2f87c5364b709"
+    "mtime": 1796428530.4675434,
+    "seen": 1796428552.6125731,
+    "ast_hash": "291403bc9161ec116a8c4cc76207395c",
+    "semantic_hash": ""
   },
   "web-tcg/wwwroot/css/variables.css": {
     "mtime": 1791027730.287855,
@@ -2364,9 +2364,9 @@
     "semantic_hash": "cb6d2768741bed8f76b891c7a8ffbfd4"
   },
   "web-tcg/wwwroot/js/booster-opening.js": {
-    "mtime": 1796426556.5386486,
-    "seen": 1796426640.49161,
-    "ast_hash": "ea68065ef35232767a8b493dc1b5f631",
+    "mtime": 1796427377.4253268,
+    "seen": 1796427962.1353848,
+    "ast_hash": "ee711fce53a03870f1b89d422690990b",
     "semantic_hash": ""
   },
   "web-tcg/wwwroot/js/booster.js": {
@@ -2376,10 +2376,10 @@
     "semantic_hash": ""
   },
   "web-tcg/wwwroot/js/card-balance.js": {
-    "mtime": 1791795593.8680604,
-    "seen": 1796402511.4872727,
-    "ast_hash": "6a7badaaadd038e6c37486b1a476d646",
-    "semantic_hash": "6a7badaaadd038e6c37486b1a476d646"
+    "mtime": 1796428218.3990202,
+    "seen": 1796428552.6138227,
+    "ast_hash": "4ac053ace09a5f5cdb1ec8008e68e1f9",
+    "semantic_hash": ""
   },
   "web-tcg/wwwroot/js/card-components.js": {
     "mtime": 1791229436.862472,
@@ -2490,10 +2490,10 @@
     "semantic_hash": "7931e166f019b95a630cb87bc011de61"
   },
   "web-tcg/wwwroot/js/notifications.js": {
-    "mtime": 1791027730.3153398,
-    "seen": 1796402511.4872978,
-    "ast_hash": "b3c0412852c488b2fe39c4c4c681e856",
-    "semantic_hash": "b3c0412852c488b2fe39c4c4c681e856"
+    "mtime": 1796428263.7953775,
+    "seen": 1796428552.6163197,
+    "ast_hash": "9da2b99907e4291479cce97b0fa42972",
+    "semantic_hash": ""
   },
   "web-tcg/wwwroot/js/popup-confirmation.js": {
     "mtime": 1791816226.0424955,
@@ -2532,9 +2532,9 @@
     "semantic_hash": "dfe5fa7939121e96d61b54077cc9ab84"
   },
   "README.md": {
-    "mtime": 1796426619.1018293,
-    "seen": 1796426640.5063941,
-    "ast_hash": "d1cd76a2eb5c5b615ae75945446676c3",
+    "mtime": 1796427889.1727934,
+    "seen": 1796427962.1461666,
+    "ast_hash": "fb22f8ac04bb92e6360119fe204b50e8",
     "semantic_hash": ""
   },
   "deploy/README.md": {
@@ -3072,9 +3072,9 @@
     "semantic_hash": ""
   },
   "web-tcg/wwwroot/css/shell.css": {
-    "mtime": 1796425732.0297577,
-    "seen": 1796426640.4906232,
-    "ast_hash": "52e89c4ef44cdad830d9b836c9ff90cf",
+    "mtime": 1796428177.7483582,
+    "seen": 1796428552.6124575,
+    "ast_hash": "68a4c7a12ffcd05f1422543d8c5a1320",
     "semantic_hash": ""
   },
   "tools/sounds/generate_booster_sounds.py": {
@@ -3324,9 +3324,9 @@
     "semantic_hash": ""
   },
   "web-tcg/wwwroot/js/booster-sequences.js": {
-    "mtime": 1796426423.2421968,
-    "seen": 1796426640.4916196,
-    "ast_hash": "f997e50a4b7f47f758a5a29e26955177",
+    "mtime": 1796427377.4825938,
+    "seen": 1796427962.1355743,
+    "ast_hash": "6761d2d78f013836e96d288fbbab351f",
     "semantic_hash": ""
   },
   "web-tcg/wwwroot/js/booster-vfx.js": {
@@ -3405,6 +3405,66 @@
     "mtime": 1796426170.4458587,
     "seen": 1796426640.5083249,
     "ast_hash": "63cfb9405ed52a6a5e69d41b80a5ba89",
+    "semantic_hash": ""
+  },
+  "tests/card-materials.test.cjs": {
+    "mtime": 1796427882.5562797,
+    "seen": 1796427962.09682,
+    "ast_hash": "273f2651df553101c0d2e04fe4a3b874",
+    "semantic_hash": ""
+  },
+  "web-tcg/Views/CardPresentation/MaterialLab.cshtml": {
+    "mtime": 1796427452.1858706,
+    "seen": 1796427962.12529,
+    "ast_hash": "85a36270685773f58d47daf2c7559be6",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/css/card-fx.css": {
+    "mtime": 1796427324.2488513,
+    "seen": 1796427962.132471,
+    "ast_hash": "f258a3369d913e8a06adbeaeed7bb472",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/css/card-lab.css": {
+    "mtime": 1796427452.229345,
+    "seen": 1796427962.1325676,
+    "ast_hash": "12f53e234acbccbbdb2fbc8c1f393e2f",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/js/card-fx.js": {
+    "mtime": 1796427943.0260623,
+    "seen": 1796427962.1362762,
+    "ast_hash": "278fc717f0ebd64dedc880d0e3338e3b",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/js/card-lab.js": {
+    "mtime": 1796427452.2707777,
+    "seen": 1796427962.136408,
+    "ast_hash": "a50ccfe374f1e5d0cc3769c6c654159b",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/js/card-materials.js": {
+    "mtime": 1796427692.5106072,
+    "seen": 1796427962.1365194,
+    "ast_hash": "db39903f6e1252e1b9f9cfa49f67beea",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/js/card-shader.js": {
+    "mtime": 1796427590.4403458,
+    "seen": 1796427962.1366425,
+    "ast_hash": "51fdb9d3e0e431f112df27bc8beba4a7",
+    "semantic_hash": ""
+  },
+  "web-tcg/Views/Shared/_HudIcons.cshtml": {
+    "mtime": 1796428218.3970232,
+    "seen": 1796428552.6065435,
+    "ast_hash": "a16b2ed5f5de6abc1686acd251c56605",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/js/hud.js": {
+    "mtime": 1796428218.5078535,
+    "seen": 1796428552.6155255,
+    "ast_hash": "5fe29450eae4790b37a7d4dbed964d68",
     "semantic_hash": ""
   },
   "web-tcg/package-lock.json": {

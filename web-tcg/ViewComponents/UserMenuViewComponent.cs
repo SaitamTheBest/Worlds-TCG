@@ -34,7 +34,13 @@ namespace web_tcg.ViewComponents
                         user.AvatarUrl,
 
                     IsAdmin =
-                        UserClaimsPrincipal.IsInRole("Admin")
+                        UserClaimsPrincipal.IsInRole("Admin"),
+
+                    XP =
+                        user.XP,
+
+                    CreatedAt =
+                        user.CreatedAt
                 });
         }
     }

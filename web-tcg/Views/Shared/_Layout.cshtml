@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fr">
 
 <head>
@@ -90,6 +90,15 @@
           asp-append-version="true" />
 <link rel="stylesheet" href="~/css/popup-confirmation.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/shell.css" asp-append-version="true" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=Big+Shoulders+Display:wght@700;800;900&display=swap" />
+<script>
+    // Avant le premier rendu : évite que le menu change de largeur sous les yeux.
+    (function () {
+        var saved = null;
+        try { saved = localStorage.getItem("worlds:nav"); } catch (e) { }
+        document.documentElement.classList.toggle("nav-collapsed", saved ? saved === "collapsed" : window.innerWidth < 1440);
+    })();
+</script>
 </head>
 
 <body class="bg-dark-50"
@@ -97,257 +106,146 @@
 
 @if (User.Identity?.IsAuthenticated == true)
 {
-    <aside class="sidebar">
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    bool At(string c, string? a = null) => string.Equals(controller, c, StringComparison.OrdinalIgnoreCase)
+        && (a == null || string.Equals(action, a, StringComparison.OrdinalIgnoreCase));
 
-        <div class="sidebar-brand">
+    // (groupe, libellé, icône, contrôleur, action, active)
+    var destinations = new (string Group, string Label, string Icon, string Controller, string Action, bool Active)[]
+    {
+        ("", "Accueil", "home", "Home", "Index", At("Home", "Index")),
+        ("Collection", "Boosters", "booster", "Booster", "Index", At("Booster")),
+        ("Collection", "Inventaire", "collection", "Inventory", "Index", At("Inventory")),
+        ("Collection", "Decks", "deck", "Deck", "Manage", At("Deck")),
+        ("Arène", "PVP", "pvp", "Pvp", "Play", At("Pvp") || At("Game") || At("FriendDuels")),
+        ("Échanges", "Marché", "market", "Market", "Index", At("Market")),
+        ("Échanges", "Amis", "friends", "Friends", "Index", At("Friends")),
+    };
+    var admin = new (string Label, string Controller, string Action, bool Active)[]
+    {
+        ("Annonces", "Announcements", "Index", At("Announcements")),
+        ("Créer une carte", "Admin", "CreateCard", At("Admin", "CreateCard")),
+        ("Gérer les cartes", "Admin", "Cards", At("Admin", "Cards")),
+        ("Créer une extension", "Admin", "CreateCardSet", At("Admin", "CreateCardSet")),
+        ("Gérer les extensions", "Admin", "CardSets", At("Admin", "CardSets")),
+        ("Créer une région", "Admin", "CreateRegion", At("Admin", "CreateRegion")),
+        ("Gérer les régions", "Admin", "Regions", At("Admin", "Regions")),
+        ("Créer un pays", "Admin", "CreateCountry", At("Admin", "CreateCountry")),
+        ("Gérer les pays", "Admin", "Countries", At("Admin", "Countries")),
+        ("Partis politiques", "PoliticalParties", "Index", At("PoliticalParties")),
+    };
+    var inAdmin = admin.Any(item => item.Active);
+    var here = destinations.FirstOrDefault(item => item.Active);
+    var (hereLabel, hereIcon) = here.Label != null ? (here.Label, here.Icon)
+        : At("Profile") ? ("Profil", "profile")
+        : inAdmin ? ("Administration", "admin")
+        : ((ViewData["Title"] as string) ?? "Worlds TCG", "home");
 
-            <a href="/"
-               class="sidebar-logo">
+    <partial name="_HudIcons" />
 
-                <img src="~/worlds-tcg-logo.png"
-                     alt="Worlds TCG"
-                     class="sidebar-logo-img" />
+    <aside class="sidebar" id="hudNav" aria-label="Navigation principale">
+        <a class="nav-brand" href="/" data-tip="Accueil">
+            <img src="~/worlds-tcg-logo.png" alt="" />
+            <span>Worlds <b>TCG</b></span>
+        </a>
 
-            </a>
-
-        </div>
-
-        <nav class="sidebar-nav">
-
-            <a href="@Url.Action("Index", "Home")"
-               class="sidebar-nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["Action"]?.ToString() == "Index" ? "active" : "")"
-               title="Accueil">
-
-                <i data-lucide="house"></i>
-
-                <span class="sidebar-label">
-                    Accueil
-                </span>
-
-            </a>
-
-            <a href="@Url.Action("Index", "Booster")"
-               class="sidebar-nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Booster" ? "active" : "")"
-               title="Boosters">
-
-                <i data-lucide="package-open"></i>
-
-                <span class="sidebar-label">
-                    Boosters
-                </span>
-
-            </a>
-
-            <a href="@Url.Action("Index", "Inventory")"
-               class="sidebar-nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Inventory" ? "active" : "")"
-               title="Inventaire">
-
-                <i data-lucide="library"></i>
-
-                <span class="sidebar-label">
-                    Inventaire
-                </span>
-
-            </a>
-
-            <a href="@Url.Action("Play", "Pvp")"
-               class="sidebar-nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Pvp" ? "active" : "")"
-               title="PVP">
-
-                <i data-lucide="zap"></i>
-
-                <span class="sidebar-label">
-                    PVP
-                </span>
-
-            </a>
-
-            <a href="@Url.Action("Manage", "Deck")"
-               class="sidebar-nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Deck" ? "active" : "")"
-               title="Decks">
-
-                <i data-lucide="layers-3"></i>
-
-                <span class="sidebar-label">
-                    Decks
-                </span>
-
-            </a>
-
-            <a href="@Url.Action("Index", "Market")"
-               class="sidebar-nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Market" ? "active" : "")"
-               title="Marché">
-                <i data-lucide="gavel"></i>
-                <span class="sidebar-label">Marché</span>
-            </a>
-            <a href="@Url.Action("Index", "Friends")"
-               class="sidebar-nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Friends" ? "active" : "")" title="Amis">
-                <i data-lucide="users-round"></i><span class="sidebar-label">Amis</span>
-            </a>
+        <nav class="nav-scroll">
+            @foreach (var group in destinations.GroupBy(item => item.Group))
+            {
+                <div class="nav-group">
+                    @if (group.Key != "")
+                    {
+                        <p class="nav-heading">@group.Key</p>
+                    }
+                    @foreach (var item in group)
+                    {
+                        <a class="nav-item" href="@Url.Action(item.Action, item.Controller)" data-tip="@item.Label"
+                           aria-current="@(item.Active ? "page" : null)">
+                            <svg class="hud-icon" aria-hidden="true"><use href="#i-@item.Icon" /></svg>
+                            <span class="nav-label">@item.Label</span>
+                        </a>
+                    }
+                </div>
+            }
 
             @if (User.IsInRole("Admin"))
             {
-                <div class="sidebar-divider"></div>
-
-                <a asp-controller="Announcements" asp-action="Index" class="sidebar-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Announcements" ? "active" : "")" title="Annonces">
-                    <i data-lucide="megaphone"></i><span class="sidebar-label">Annonces</span>
-                </a>
-
-                <a asp-controller="Admin"
-                   asp-action="CreateCard"
-                   class="sidebar-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Admin" && ViewContext.RouteData.Values["action"]?.ToString() == "CreateCard" ? "active" : "")"
-                   title="Créer Carte">
-
-                    <i data-lucide="plus-square"></i>
-
-                    <span class="sidebar-label">
-                        Créer Carte
-                    </span>
-
-                </a>
-
-                <a asp-controller="Admin"
-                   asp-action="Cards"
-                   class="sidebar-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Admin" && ViewContext.RouteData.Values["action"]?.ToString() == "Cards" ? "active" : "")"
-                   title="Gérer Cartes">
-
-                    <i data-lucide="layers-3"></i>
-
-                    <span class="sidebar-label">
-                        Gérer Cartes
-                    </span>
-
-                </a>
-
-                <a asp-controller="Admin"
-                   asp-action="CreateCardSet"
-                   class="sidebar-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Admin" && ViewContext.RouteData.Values["action"]?.ToString() == "CreateCardSet" ? "active" : "")"
-                   title="Créer Extension">
-
-                    <i data-lucide="package-plus"></i>
-
-                    <span class="sidebar-label">
-                        Créer Extension
-                    </span>
-
-                </a>
-
-                <a asp-controller="Admin"
-                   asp-action="CardSets"
-                   class="sidebar-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Admin" && ViewContext.RouteData.Values["action"]?.ToString() == "CardSets" ? "active" : "")"
-                   title="Gérer Extensions">
-
-                    <i data-lucide="library-big"></i>
-
-                    <span class="sidebar-label">
-                        Gérer Extensions
-                    </span>
-
-                </a>
-
-                <a asp-controller="Admin"
-                   asp-action="CreateRegion"
-                   class="sidebar-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Admin" && ViewContext.RouteData.Values["action"]?.ToString() == "CreateRegion" ? "active" : "")"
-                   title="Créer Région">
-
-                    <i data-lucide="globe-2"></i>
-
-                    <span class="sidebar-label">
-                        Créer Région
-                    </span>
-
-                </a>
-
-                <a asp-controller="Admin"
-                   asp-action="Regions"
-                   class="sidebar-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Admin" && ViewContext.RouteData.Values["action"]?.ToString() == "Regions" ? "active" : "")"
-                   title="Gérer Régions">
-
-                    <i data-lucide="map"></i>
-
-                    <span class="sidebar-label">
-                        Gérer Régions
-                    </span>
-
-                </a>
-
-                <a asp-controller="Admin"
-                   asp-action="CreateCountry"
-                   class="sidebar-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Admin" && ViewContext.RouteData.Values["action"]?.ToString() == "CreateCountry" ? "active" : "")"
-                   title="Créer Pays">
-
-                    <i data-lucide="flag"></i>
-
-                    <span class="sidebar-label">
-                        Créer Pays
-                    </span>
-
-                </a>
-
-                <a asp-controller="PoliticalParties" asp-action="Index" class="sidebar-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "PoliticalParties" ? "active" : "")" title="Partis politiques">
-                    <i data-lucide="landmark"></i><span class="sidebar-label">Partis politiques</span>
-                </a>
-                <a asp-controller="Admin"
-                   asp-action="Countries"
-                   class="sidebar-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Admin" && ViewContext.RouteData.Values["action"]?.ToString() == "Countries" ? "active" : "")"
-                   title="Gérer Pays">
-
-                    <i data-lucide="list"></i>
-
-                    <span class="sidebar-label">
-                        Gérer Pays
-                    </span>
-
-                </a>
+                <details class="nav-group nav-admin" open="@inAdmin">
+                    <summary class="nav-item" data-tip="Administration">
+                        <svg class="hud-icon" aria-hidden="true"><use href="#i-admin" /></svg>
+                        <span class="nav-label">Administration</span>
+                    </summary>
+                    <div class="nav-sub">
+                        @foreach (var item in admin)
+                        {
+                            <a class="nav-subitem" href="@Url.Action(item.Action, item.Controller)" data-tip="@item.Label"
+                               aria-current="@(item.Active ? "page" : null)">
+                                <span class="nav-pip" aria-hidden="true"></span>
+                                <span class="nav-label">@item.Label</span>
+                            </a>
+                        }
+                    </div>
+                </details>
             }
-
         </nav>
 
-        <div class="sidebar-footer">
-
-            <form method="post"
-                  asp-controller="Auth"
-                  asp-action="Logout">
-
-                <button type="submit"
-                        class="sidebar-nav-item sidebar-logout"
-                        title="Déconnexion">
-
-                    <i data-lucide="log-out"></i>
-
-                    <span class="sidebar-label">
-                        Déconnexion
-                    </span>
-
+        <div class="nav-foot">
+            <form method="post" asp-controller="Auth" asp-action="Logout">
+                <button type="submit" class="nav-item nav-logout" data-tip="Déconnexion">
+                    <svg class="hud-icon" aria-hidden="true"><use href="#i-logout" /></svg>
+                    <span class="nav-label">Déconnexion</span>
                 </button>
-
             </form>
-
+            <button type="button" class="nav-item nav-toggle" id="hudCollapse" aria-controls="hudNav" aria-expanded="true" data-tip="Déplier le menu">
+                <svg class="hud-icon" aria-hidden="true"><use href="#i-collapse" /></svg>
+                <span class="nav-label">Réduire</span>
+            </button>
         </div>
-
     </aside>
+    <div class="nav-backdrop" data-nav-close hidden></div>
 
     <div class="main-with-sidebar">
 
         <header class="tcg-topbar">
+            <a class="hud-home" href="/" aria-label="Accueil Worlds TCG"><img src="~/worlds-tcg-logo.png" alt="" /></a>
+            <p class="hud-where">
+                <svg class="hud-icon" aria-hidden="true"><use href="#i-@hereIcon" /></svg>
+                <span>@hereLabel</span>
+            </p>
 
-            <div class="tcg-topbar-inner">
-
-                <div class="tcg-topbar-user">
-
+            <div class="tcg-topbar-user">
+                <div class="hud-purse">
                     @await Component.InvokeAsync("Balance")
 
-                    @await Component.InvokeAsync("CardBalance")
-
-                    @await Component.InvokeAsync("Notification")
-
-                    @await Component.InvokeAsync("UserMenu")
-
+                    <a class="hud-market" href="@Url.Action("Index", "Market")" aria-current="@(At("Market") ? "page" : null)">
+                        @await Component.InvokeAsync("CardBalance")
+                        <span class="hud-market-go">
+                            <svg class="hud-icon" aria-hidden="true"><use href="#i-market" /></svg>
+                            <span>Marché</span>
+                        </span>
+                    </a>
                 </div>
 
-            </div>
+                @await Component.InvokeAsync("Notification")
 
+                @await Component.InvokeAsync("UserMenu")
+            </div>
         </header>
+
+        <nav class="hud-dock" aria-label="Navigation rapide">
+            @foreach (var item in destinations.Where(item => item.Controller is "Home" or "Booster" or "Inventory" or "Pvp"))
+            {
+                <a href="@Url.Action(item.Action, item.Controller)" aria-current="@(item.Active ? "page" : null)">
+                    <svg class="hud-icon" aria-hidden="true"><use href="#i-@item.Icon" /></svg>
+                    <span>@item.Label</span>
+                </a>
+            }
+            <button type="button" id="hudMenu" aria-controls="hudNav" aria-expanded="false">
+                <svg class="hud-icon" aria-hidden="true"><use href="#i-menu" /></svg>
+                <span>Menu</span>
+            </button>
+        </nav>
 
         <main class="w-full bg-dark-900 text-white">
             @RenderBody()
@@ -398,6 +296,8 @@ else
 <script src="~/js/site.js"
         asp-append-version="true"></script>
 
+<script src="~/js/hud.js" asp-append-version="true"></script>
+
 <script src="~/js/card-balance.js"
         asp-append-version="true"></script>
 
@@ -409,68 +309,6 @@ else
         if (typeof lucide !== "undefined") {
             lucide.createIcons();
         }
-
-        const userMenu =
-            document.getElementById("tcgUserMenu");
-
-        const trigger =
-            document.getElementById("tcgUserMenuTrigger");
-
-        const dropdown =
-            document.getElementById("tcgUserDropdown");
-
-        if (!userMenu || !trigger || !dropdown)
-            return;
-
-        function setUserMenuOpen(open) {
-            userMenu.classList.toggle(
-                "is-open",
-                open
-            );
-
-            trigger.setAttribute(
-                "aria-expanded",
-                open ? "true" : "false"
-            );
-
-            dropdown.setAttribute(
-                "aria-hidden",
-                open ? "false" : "true"
-            );
-        }
-
-        trigger.addEventListener(
-            "click",
-            event => {
-                event.stopPropagation();
-
-                const isOpen =
-                    userMenu.classList.contains(
-                        "is-open"
-                    );
-
-                setUserMenuOpen(!isOpen);
-            }
-        );
-
-        document.addEventListener(
-            "click",
-            event => {
-                if (!userMenu.contains(event.target)) {
-                    setUserMenuOpen(false);
-                }
-            }
-        );
-
-        document.addEventListener(
-            "keydown",
-            event => {
-                if (event.key === "Escape") {
-                    setUserMenuOpen(false);
-                    trigger.focus();
-                }
-            }
-        );
     });
 </script>
 

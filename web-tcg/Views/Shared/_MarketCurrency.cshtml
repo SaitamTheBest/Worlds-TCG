@@ -1,12 +1,16 @@
-@model web_tcg.Models.Balance.MarketCurrencyViewModel
+﻿@model web_tcg.Models.Balance.MarketCurrencyViewModel
 <div class="tcg-balance-widget tcg-card-balance-widget tcg-market-currency"
      id="@(Model.IsLiveBalance ? "cardBalanceWidget" : null)"
      data-card-balance="@(Model.IsLiveBalance ? Model.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture) : null)">
-    <div class="tcg-balance-icon tcg-card-balance-icon"><i data-lucide="coins" aria-hidden="true"></i></div>
+    <div class="hud-coin-wrap tcg-balance-icon tcg-card-balance-icon">
+        <svg class="hud-coin" viewBox="0 0 32 32" aria-hidden="true">
+            <path fill="#7c2418" d="M16 1l13 7.500v15L16 31 3 23.500v-15z"/><path fill="#d9523d" d="M16 3l11.200 6.500v13L16 29 4.800 22.500v-13z"/><path fill="#ff9b85" d="M16 3l11.200 6.500-3.500 2L16 7l-7.700 4.500-3.500-2z"/><path fill="none" stroke="#fff1ea" stroke-width="1.800" d="M16 9.500v13M11 12.500h10M8.500 17.500a2.500 2.500 0 0 0 5 0zM18.500 17.500a2.500 2.500 0 0 0 5 0z"/>
+        </svg>
+    </div>
     <div class="tcg-balance-content">
-        <span class="tcg-balance-label tcg-card-balance-label">MARCHÉ</span>
+        <span class="tcg-balance-label tcg-card-balance-label">Solde marché</span>
         <div class="tcg-card-balance-value">
-            <strong id="@(Model.IsLiveBalance ? "userCardBalance" : null)">@Model.Amount.ToString("#,0", System.Globalization.CultureInfo.GetCultureInfo("fr-FR"))</strong>
+            <strong id="@(Model.IsLiveBalance ? "userCardBalance" : null)" data-value="@Model.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture)">@Model.Amount.ToString("#,0", System.Globalization.CultureInfo.GetCultureInfo("fr-FR"))</strong>
             <span class="tcg-card-balance-unit">¤</span>
         </div>
     </div>

@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    WEB TCG - COMPONENTS
    Premium Black / Yellow UI
    ========================================================= */
@@ -471,33 +471,7 @@ textarea.input-field {
 
 /* Responsive */
 
-@media (max-width: 900px) {
-    .tcg-balance-widget {
-        min-width: auto;
-        width: 48px;
-        padding: .4rem;
-        justify-content: center;
-    }
-
-    .tcg-balance-content,
-    .tcg-balance-timer {
-        display: none;
-    }
-}
 
 /* =========================================================
    RESPONSIVE
    ========================================================= */
-
-.sidebar-logo {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-decoration: none;
-}
-
-.sidebar-logo-img {
-    width: 48px;
-    height: 48px;
-    object-fit: contain;
-}

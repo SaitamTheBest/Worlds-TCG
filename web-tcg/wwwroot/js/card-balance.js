@@ -33,8 +33,10 @@
         widget.dataset.cardBalance =
             numericValue.toString();
 
-        balanceElement.textContent =
-            formatBalance(numericValue);
+        if (window.worldsHud)
+            window.worldsHud.amount(balanceElement, numericValue);
+        else
+            balanceElement.textContent = formatBalance(numericValue);
     }
 
     /*
