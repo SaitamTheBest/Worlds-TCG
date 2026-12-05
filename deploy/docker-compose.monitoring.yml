@@ -137,7 +137,7 @@ services:
         read_only: true
         bind: {propagation: rslave}
   postgres-monitor-init:
-    image: postgres:17
+    image: postgres:19
     restart: 'no'
     mem_limit: 32m
     networks: [default]
