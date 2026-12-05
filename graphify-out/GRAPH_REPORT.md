@@ -1,42 +1,42 @@
 # Graph Report - web-tcg  (2026-12-05)
 
 ## Corpus Check
-- 528 files · ~382,947 words
+- 528 files · ~382,982 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 20 file(s) not represented in the graph (top: (none) 9, .template 2, .graphify-bak 1)
 
 ## Summary
-- 5320 nodes · 11716 edges · 333 communities (251 shown, 82 thin omitted)
-- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 897 edges (avg confidence: 0.84)
+- 5332 nodes · 11719 edges · 341 communities (253 shown, 88 thin omitted)
+- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 900 edges (avg confidence: 0.84)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c0f3c8a2`
+- Built from commit: `cbfddfb5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- ActionFlowAuditChecks.RunAsync
+- AbilityRuleChecks.RunAsync
 - Espaces de noms du moteur de jeu
-- Entités et administration
+- web_tcg.Data.Entities
 - generate_booster_sounds.py
 - Interface de partie (game.js)
 - État des cartes en jeu
-- GeographyChecks.RunAsync
+- CardPresentationService.GetAsync
 - AbilityRuleChecks.RunAsync
 - Conditions de capacités
-- Utilisateurs et identité
+- CancellationToken
 - MarketListingViewModel
 - FriendTradeInput
 - live-browser.js
-- HomeController.cs
+- PasswordRecoveryController
 - Effets et géographie
-- MarketController
+- HttpGet
 - Configuration Loki
 - Deck
 - PreviewGameHub
 - Imports des migrations
-- GameEngine.UseAbilityAsync
+- Notification
 - microsoft_aspnetcore_mvc
 - GameState
 - Gestion des decks (JS)
@@ -44,15 +44,15 @@
 - Workflow de release
 - booster-opening.js
 - GameActionPreviewDto
-- ImageEnvironment
-- GameAppliedEffect
+- HttpContext
+- GameAbilityState
 - card-fx.js
-- IActionResult
+- Task
 - BoosterOpening
 - ApplicationDbContext
 - MarketService
 - MarketAuction
-- MarketCurrencyViewModel
+- System.ComponentModel.DataAnnotations
 - Variables d'environnement
 - Tests frontend
 - resumeSession
@@ -68,12 +68,12 @@
 - Tests d'intégration amis
 - DTO de partie
 - Announcement
-- audit.native.md
+- Generate Report
 - GameCardDto
 - options
 - environment
 - card-image-upload.js
-- AuthResponse
+- GameHub
 - .github/release-drafter.yml
 - DatabaseMetricsInterceptor
 - connectSSE
@@ -89,7 +89,7 @@
 - el
 - GameEnums.cs
 - AdminCardListItemViewModel
-- CardAbility
+- PvpController
 - BoosterOpeningCardViewModel
 - node-exporter
 - docker-socket-proxy
@@ -128,7 +128,7 @@
 - UserCardCollection
 - new-work-world.md
 - SKILL.md
-- MarketService
+- Controller
 - ProfileViewModel
 - cadvisor
 - environment
@@ -139,7 +139,7 @@
 - CardSet
 - FriendDuelInvitation
 - AdminCardIndexViewModel
-- microsoft_aspnetcore_mvc_razorpages
+- Countries/Create.cshtml.cs
 - alloy
 - config
 - http
@@ -157,14 +157,14 @@
 - prometheus
 - caddy
 - services
-- CardEffectInputModel
+- Deck
 - market-postgres
 - animate.md
 - Abilities (Skill, Talent, Effect)
 - inventory-discard.test.cjs
 - UserProfileShowcaseCard
 - onboard.md
-- PasswordRecoveryChecks.RunAsync
+- audit.native.md
 - services
 - postgres
 - uploads-init
@@ -178,7 +178,7 @@
 - InventoryViewModel
 - new-work-comp.md
 - lobby.js
-- CreateAuctionViewModel
+- DateTimeOffset
 - PvpLobbyViewModel
 - healthcheck
 - volumes
@@ -188,11 +188,11 @@
 - MarketPriceModelBinder.cs
 - Impeccable Asset Producer
 - services
-- AppVersion
-- PoliticalOrientation
+- Responsive Design
+- CreateCardSetViewModel
 - The Toolkit
-- AbilityType
-- web_tcg.Data
+- microsoft_aspnetcore_mvc_razorpages
+- microsoft_aspnetcore_authorization
 - healthcheck
 - Extract Flow
 - onAnnotDown
@@ -200,11 +200,11 @@
 - environment
 - environment
 - healthcheck
-- BalanceViewModel
+- CardSets/Create.cshtml.cs
 - createLiveBrowserDomHelpers
 - PoliticalParty
 - createLiveBrowserSessionState
-- AddUserCardCollection
+- Regions/Create.cshtml.cs
 - scheduleAcceptCleanup
 - booster-pack.js
 - create
@@ -212,7 +212,7 @@
 - depends_on
 - services
 - permissions
-- CardType
+- GameChatMessage
 - CI workflow Vérifications (ci.yml)
 - MigrationBuilder
 - MarketBid
@@ -225,18 +225,18 @@
 - popup-confirmation.js
 - GameHandCostDto
 - FriendDuelViewModel
-- BoosterDropGroup
-- AddFriendDuelInvitations
-- doctor.md
+- DeckDisplayViewModel
+- GameLogEntry
+- PageModel
 - FriendTradeCard
 - create
-- AddGeographicAbilityConditions
+- WholeCurrencyAmounts
 - DateTime
 - environment
 - environment
 - Local Docker Compose stack
 - adapt.md
-- MailOptions
+- SaveDeckRequest
 - Handle `generate`
 - remote-deploy.sh
 - LatestReleaseService
@@ -266,8 +266,8 @@
 - Secret.cshtml
 - Error.cshtml
 - docker-compose
-- AnnouncementType
-- FriendsIndexViewModel
+- CardBalance/Default.cshtml.cs
+- Notification/Default.cshtml.cs
 - web_tcg.Models.Notifications.NotificationBellViewModel
 - UserMenu/Default.cshtml
 - booster.js
@@ -287,13 +287,13 @@
 - FriendTradeViewModel
 - Cognitive Load Assessment
 - Common Cognitive Load Violations
-- SendNotificationRequest
+- Play.cshtml.cs
 - iOS platform
 - Operate mode depth (and Read notes)
 - Shape
 - Android platform
 - Persona-Based Design Testing
-- LoginRequest
+- OpenResult.cshtml.cs
 - CreateGameRequest
 - Impeccable Finish Reviewer
 - Impeccable Manual Edit Applier
@@ -306,29 +306,37 @@
 - Impeccable Motion Reviewer
 - Booster/Index.cshtml
 - Pvp/Play.cshtml
+- Profile/Index.cshtml.cs
 - Impeccable Documenter
+- UserMenu/Default.cshtml.cs
+- Balance/Default.cshtml.cs
+- Terms.cshtml.cs
 - Scoring the report
+- _Footer.cshtml.cs
+- Booster/Index.cshtml.cs
+- AddBalanceRewardSystem
+- DeckBuilderDataDto
 - card-lab.js
 
 ## God Nodes (most connected - your core abstractions)
-1. `ApplicationDbContext` - 95 edges
-2. `web_tcg.Data.Entities` - 94 edges
-3. `web_tcg.Data.Enums` - 90 edges
-4. `GameCardState` - 89 edges
+1. `ApplicationDbContext` - 94 edges
+2. `web_tcg.Data.Entities` - 93 edges
+3. `GameCardState` - 89 edges
+4. `web_tcg.Data.Enums` - 88 edges
 5. `GameState` - 83 edges
 6. `ApplicationUser` - 73 edges
-7. `web_tcg.Services` - 68 edges
-8. `web_tcg.Data` - 68 edges
+7. `web_tcg.Services` - 67 edges
+8. `web_tcg.Data` - 67 edges
 9. `Card` - 65 edges
 10. `GamePlayerState` - 58 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Password reset by email link` --semantically_similar_to--> `Password reset flow (30 min single-use link)`  [INFERRED] [semantically similar]
   README.md → deploy/README.md
-- `frame()` --indirect_call--> `texture()`  [INFERRED]
-  .claude/skills/impeccable/scripts/live-browser.js → web-tcg/wwwroot/js/card-fx.js
 - `Home` --calls--> `HomeDeckOption`  [INFERRED]
   tests/RegressionChecks/Preview.cs → web-tcg/Models/Home/HomeViewModel.cs
+- `frame()` --indirect_call--> `texture()`  [INFERRED]
+  .claude/skills/impeccable/scripts/live-browser.js → web-tcg/wwwroot/js/card-fx.js
 - `Local code validation commands` --shares_data_with--> `RegressionChecks .NET program`  [INFERRED]
   deploy/README.md → tests/README.md
 - `Abilities (Skill, Talent, Effect)` --conceptually_related_to--> `Ability editor and engine checks`  [INFERRED]
@@ -342,19 +350,19 @@
 - **Two-balance economy** — readme_balance_currency, readme_cardbalance_currency, readme_boosters, readme_market, readme_friends_trading [EXTRACTED 1.00]
 - **Production deployment flow** — deploy_readme_deploy_pipeline, deploy_readme_github_production_secrets, deploy_readme_runtime_env, deploy_readme_healthcheck_timeouts, deploy_readme_backups_rollback [EXTRACTED 1.00]
 
-## Communities (333 total, 82 thin omitted)
+## Communities (341 total, 88 thin omitted)
 
-### Community 0 - "ActionFlowAuditChecks.RunAsync"
-Cohesion: 0.10
-Nodes (24): ActionFlowAuditChecks, CamouflageChecks, EffectAuditChecks, OrientationRuleChecks, PartyRuleChecks, TargetingChecks, GameEffectEngine, GameConditionEvaluator (+16 more)
+### Community 0 - "AbilityRuleChecks.RunAsync"
+Cohesion: 0.08
+Nodes (36): ActionFlowAuditChecks, EffectAuditChecks, CardAbility, Card, CardId, Conditions, CooldownTurns, Description (+28 more)
 
 ### Community 1 - "Espaces de noms du moteur de jeu"
-Cohesion: 0.08
-Nodes (15): web_tcg.Models.Game, web_tcg.Game.Engine, web_tcg.Game.Effects, web_tcg.Game.Runtime, web_tcg.Services, web_tcg.Data.Enums, System.Text.Json, FriendDuelChecks (+7 more)
+Cohesion: 0.07
+Nodes (24): web_tcg.Models.Game, web_tcg.Game.Engine, web_tcg.Game.Effects, web_tcg.Game.Runtime, web_tcg.Services, web_tcg.Data.Enums, System.Text.Json, AbilityRuleChecks (+16 more)
 
-### Community 2 - "Entités et administration"
-Cohesion: 0.04
-Nodes (20): AdminCardIndexViewModel, AnnouncementType, web_tcg.Data.Entities, web_tcg.Models.Admin, DisplayAttribute, IReadOnlyList<web_tcg.Data.Entities.PoliticalParty>, List<CardSet>, System.ComponentModel.DataAnnotations (+12 more)
+### Community 2 - "web_tcg.Data.Entities"
+Cohesion: 0.05
+Nodes (17): AnnouncementType, web_tcg.Data.Entities, web_tcg.Models.Market, web_tcg.Models.Pvp, List<CardSet>, web_tcg.Models.Friends.FriendsIndexViewModel, web_tcg.Models.Friends.FriendTradeViewModel, MarketBidInput (+9 more)
 
 ### Community 3 - "generate_booster_sounds.py"
 Cohesion: 0.14
@@ -366,23 +374,23 @@ Nodes (53): animateAttack(), animateCards(), appendChatMessage(), attachHandDrag
 
 ### Community 5 - "État des cartes en jeu"
 Cohesion: 0.05
-Nodes (37): GameCamouflage, GameCardState, Abilities, AbilityCooldowns, AppliedEffects, BaseHealth, BlockExpiresAfterTurn, BoardSlot (+29 more)
+Nodes (43): GameGeography, GameHandCosts, GameCardState, Abilities, AbilityCooldowns, AppliedEffects, BaseHealth, BlockExpiresAfterTurn (+35 more)
 
-### Community 6 - "GeographyChecks.RunAsync"
-Cohesion: 0.14
-Nodes (13): GeographyChecks, GameGeography, CardAbilityInputModel, Conditions, CooldownTurns, Description, DisplayOrder, Effects (+5 more)
+### Community 6 - "CardPresentationService.GetAsync"
+Cohesion: 0.08
+Nodes (19): PoliticalPartyChecks, PartyEnvironment, ApplicationName, ContentRootFileProvider, ContentRootPath, EnvironmentName, WebRootFileProvider, WebRootPath (+11 more)
 
 ### Community 7 - "AbilityRuleChecks.RunAsync"
-Cohesion: 0.05
-Nodes (59): AbilityRuleChecks, GameEffectType, Block, Damage, DamageBonus, DamageMultiplier, DestroyLocation, DiscardCards (+51 more)
+Cohesion: 0.04
+Nodes (67): GameEffectType, Block, Damage, DamageBonus, DamageMultiplier, DestroyLocation, DiscardCards, DrawCards (+59 more)
 
 ### Community 8 - "Conditions de capacités"
 Cohesion: 0.04
 Nodes (48): CardAbilityCondition, CardAbility, CardAbilityId, DisplayOrder, Id, Negate, ParametersJson, Type (+40 more)
 
-### Community 9 - "Utilisateurs et identité"
+### Community 9 - "CancellationToken"
 Cohesion: 0.06
-Nodes (26): MemoryUsers, NotificationsController, ApplicationUser, AvatarUrl, Balance, CardBalance, CreatedAt, IsBot (+18 more)
+Nodes (17): PasswordRecoveryChecks, CaptureEmail, MemoryUsers, ApplicationUser, AvatarUrl, Balance, CardBalance, CreatedAt (+9 more)
 
 ### Community 10 - "MarketListingViewModel"
 Cohesion: 0.12
@@ -396,33 +404,37 @@ Nodes (15): FriendTradeCreateViewModel, Balance, Friend, Input, OfferedCards, Re
 Cohesion: 0.03
 Nodes (130): absolutizeUrls(), applyGlobalBarLabelState(), applyOriginalAttrsToSvelteAnchor(), applyParamDefaults(), applyParamValue(), applySavedParamValues(), averageRgb01(), bindEditBadgeProxy() (+122 more)
 
-### Community 13 - "HomeController.cs"
-Cohesion: 0.12
-Nodes (11): web_tcg.Models, ErrorController, ErrorViewModel, RequestId, ShowRequestId, StatusCode, ResetPasswordViewModel, ConfirmPassword (+3 more)
+### Community 13 - "PasswordRecoveryController"
+Cohesion: 0.17
+Nodes (8): PasswordRecoveryController, ForgotPasswordViewModel, Email, ResetPasswordViewModel, ConfirmPassword, Password, Token, UserId
 
 ### Community 14 - "Effets et géographie"
-Cohesion: 0.10
-Nodes (20): CardAbilityEffect, CardAbility, CardAbilityId, DisplayOrder, DurationTurns, Id, ParametersJson, Target (+12 more)
+Cohesion: 0.05
+Nodes (37): CardAbilityEffect, CardAbility, CardAbilityId, DisplayOrder, DurationTurns, Id, ParametersJson, Target (+29 more)
 
-### Community 15 - "MarketController"
-Cohesion: 0.11
-Nodes (12): MarketChecks, MarketController, UserId, CardAbilityViewModel, Description, DisplayOrder, Name, Type (+4 more)
+### Community 15 - "HttpGet"
+Cohesion: 0.09
+Nodes (6): MarketChecks, PreviewController, Summary, MarketController, UserId, MarketPriceService
 
 ### Community 16 - "Configuration Loki"
 Cohesion: 0.05
 Nodes (39): analytics, reporting_enabled, auth_enabled, common, path_prefix, replication_factor, ring, storage (+31 more)
 
 ### Community 17 - "Deck"
-Cohesion: 0.15
-Nodes (13): DeckCardSelectionDto, CardId, Quantity, DeckDetailDto, Cards, Id, LeaderCardId, Name (+5 more)
+Cohesion: 0.22
+Nodes (8): DeckCardSelectionDto, CardId, Quantity, DeckDetailDto, Cards, Id, LeaderCardId, Name
+
+### Community 20 - "Notification"
+Cohesion: 0.08
+Nodes (19): NotificationsController, Notification, ActionUrl, CreatedAt, Id, IsRead, Message, ReadAt (+11 more)
 
 ### Community 21 - "microsoft_aspnetcore_mvc"
-Cohesion: 0.08
-Nodes (11): web_tcg.Models.Profile, web_tcg.Models.Notifications, web_tcg.Controllers, web_tcg.Models.Balance, web_tcg.Models.Deck, web_tcg.ViewComponents, IList<DeckSummaryDto>, CardBalanceViewModel (+3 more)
+Cohesion: 0.06
+Nodes (16): web_tcg.Models.Notifications, web_tcg.Models, web_tcg.Controllers, web_tcg.Models.Home, web_tcg.Models.Balance, web_tcg.Models.Deck, web_tcg.ViewComponents, web_tcg.Models.Friends (+8 more)
 
 ### Community 22 - "GameState"
-Cohesion: 0.07
-Nodes (34): Opponent, GameStatBonuses, GameEnergy, GameEngine, GamePlayerState, AvatarUrl, Characters, Deck (+26 more)
+Cohesion: 0.08
+Nodes (31): GameEngine, GamePlayerState, AvatarUrl, Characters, Deck, DisplayName, Graveyard, Hand (+23 more)
 
 ### Community 23 - "Gestion des decks (JS)"
 Cohesion: 0.14
@@ -444,41 +456,41 @@ Nodes (29): advance(), breakSeal(), buildPack(), endDrag(), fastForward(), finis
 Cohesion: 0.17
 Nodes (10): GameActionPreviewDto, Confirmed, IsAttack, Label, Slot, SourceId, TargetId, UserId (+2 more)
 
-### Community 28 - "ImageEnvironment"
-Cohesion: 0.08
-Nodes (21): CardImageChecks, ImageEnvironment, ApplicationName, ContentRootFileProvider, ContentRootPath, EnvironmentName, WebRootFileProvider, WebRootPath (+13 more)
+### Community 28 - "HttpContext"
+Cohesion: 0.28
+Nodes (4): MemoryTempData, InventoryChecks, TempProvider, MemoryTempData
 
-### Community 29 - "GameAppliedEffect"
-Cohesion: 0.25
-Nodes (8): GameAppliedEffect, DefinitionKey, ExpiresOnOwnerTurn, Id, SourceCardId, SourceInstanceId, Type, Value
+### Community 29 - "GameAbilityState"
+Cohesion: 0.09
+Nodes (18): GameAbilityState, Conditions, CooldownTurns, Description, Effects, Id, Name, Type (+10 more)
 
 ### Community 30 - "card-fx.js"
 Cohesion: 0.17
 Nodes (28): activate(), artSource(), attach(), bindPointer(), end(), move(), start(), box() (+20 more)
 
-### Community 31 - "IActionResult"
-Cohesion: 0.03
-Nodes (30): PreviewController, Summary, AdminController, AnnouncementsController, AuthController, BoosterController, CardPresentationController, FriendsController (+22 more)
+### Community 31 - "Task"
+Cohesion: 0.08
+Nodes (9): AdminController, AnnouncementsController, FriendsController, UserId, PoliticalPartiesController, CreateRegionViewModel, Code, Color (+1 more)
 
 ### Community 32 - "BoosterOpening"
-Cohesion: 0.10
-Nodes (21): BoosterOpening, Cards, Id, OpenedAt, PricePaid, User, UserId, Country (+13 more)
+Cohesion: 0.09
+Nodes (22): BoosterOpening, Cards, Id, OpenedAt, PricePaid, User, UserId, Country (+14 more)
 
 ### Community 33 - "ApplicationDbContext"
-Cohesion: 0.04
-Nodes (49): HomeChecks, SecretChecks, DeckController, UserId, HomeController, ApplicationDbContext, Announcements, BoosterOpeningCards (+41 more)
+Cohesion: 0.05
+Nodes (31): CardSetChecks, HomeChecks, HomeController, ApplicationDbContext, Announcements, BoosterOpeningCards, BoosterOpenings, CardAbilities (+23 more)
 
 ### Community 34 - "MarketService"
-Cohesion: 0.11
-Nodes (10): Preview, PreviewLobbyHub, BalanceHub, CardBalanceHub, FriendsHub, MarketHub, NotificationHub, CardBalanceRealtimeService (+2 more)
+Cohesion: 0.16
+Nodes (9): FriendsChecks, CreateAuctionInput, CardId, DurationHours, DurationMinutes, StartingPrice, CardBalanceRealtimeService, MarketRuleException (+1 more)
 
 ### Community 35 - "MarketAuction"
 Cohesion: 0.10
 Nodes (20): AuctionStatus, Active, Cancelled, Sold, Unsold, MarketAuction, Bids, Card (+12 more)
 
-### Community 36 - "MarketCurrencyViewModel"
-Cohesion: 0.50
-Nodes (3): MarketCurrencyViewModel, Amount, IsLiveBalance
+### Community 36 - "System.ComponentModel.DataAnnotations"
+Cohesion: 0.08
+Nodes (10): AdminCardIndexViewModel, web_tcg.Models.Admin, DisplayAttribute, IReadOnlyList<web_tcg.Data.Entities.PoliticalParty>, System.ComponentModel.DataAnnotations, CreateCountryViewModel, Code, Name (+2 more)
 
 ### Community 37 - "Variables d'environnement"
 Cohesion: 0.07
@@ -498,7 +510,7 @@ Nodes (13): FriendMessage, CreatedAt, Friendship, FriendshipId, Id, SenderId, Te
 
 ### Community 41 - "CardViewModel"
 Cohesion: 0.08
-Nodes (24): CardViewModel, Abilities, ArtType, CardSetCode, CollectionNumber, CountryName, HealthPoints, Id (+16 more)
+Nodes (25): CardViewModel, Abilities, ArtType, CardSetCode, CollectionNumber, CountryName, HealthPoints, Id (+17 more)
 
 ### Community 42 - "draft"
 Cohesion: 0.11
@@ -512,9 +524,13 @@ Nodes (22): CardPreviewChecks, CardPreviewAbilityViewModel, Description, Display
 Cohesion: 0.09
 Nodes (24): commandName, environmentVariables, launchBrowser, launchUrl, publishAllPorts, useSSL, ASPNETCORE_ENVIRONMENT, ASPNETCORE_HTTP_PORTS (+16 more)
 
+### Community 45 - "TransactionalEmailSender.cs"
+Cohesion: 0.12
+Nodes (8): MailOptions, EnableSsl, FromAddress, FromName, Host, Password, Port, Username
+
 ### Community 46 - "FriendsService"
-Cohesion: 0.09
-Nodes (22): FriendDuelsController, UserId, Notification, ActionUrl, CreatedAt, Id, IsRead, Message (+14 more)
+Cohesion: 0.18
+Nodes (6): FriendDuelsController, UserId, CollectionTransactionLock, FriendDuelService, FriendRuleException, FriendsService
 
 ### Community 47 - "Card"
 Cohesion: 0.05
@@ -533,12 +549,12 @@ Cohesion: 0.15
 Nodes (13): GameAbilityDto, Cooldown, Description, HandCosts, Id, IsAttack, Name, TargetIds (+5 more)
 
 ### Community 51 - "Announcement"
-Cohesion: 0.14
-Nodes (13): Announcement, Body, Id, IsPinned, IsPublished, LinkUrl, PublishedAt, Title (+5 more)
+Cohesion: 0.11
+Nodes (19): Announcement, Body, Id, IsPinned, IsPublished, LinkUrl, PublishedAt, Title (+11 more)
 
-### Community 52 - "audit.native.md"
-Cohesion: 0.06
-Nodes (30): 1. Accessibility (A11y), 2. Performance, 3. Theming, 4. Responsive Design, 5. Implementation Integrity (CRITICAL), Audit Health Score, Detailed Findings by Severity, Diagnostic Scan (+22 more)
+### Community 52 - "Generate Report"
+Cohesion: 0.12
+Nodes (15): 1. Accessibility (A11y), 2. Performance, 3. Theming, 4. Responsive Design, 5. Implementation Integrity (CRITICAL), Audit Health Score, Detailed Findings by Severity, Diagnostic Scan (+7 more)
 
 ### Community 53 - "GameCardDto"
 Cohesion: 0.10
@@ -556,13 +572,17 @@ Nodes (19): BUILD_CONFIGURATION, args, mailpit, ASPNETCORE_ENVIRONMENT, Email__E
 Cohesion: 0.23
 Nodes (17): clearPreview(), extractImageFile(), getAntiForgeryToken(), getDropzone(), getForm(), getPathInput(), getPreviewElements(), getUploadUrl() (+9 more)
 
-### Community 57 - "AuthResponse"
-Cohesion: 0.40
-Nodes (5): AuthResponse, Errors, Message, RedirectUrl, Success
+### Community 57 - "GameHub"
+Cohesion: 0.10
+Nodes (9): Preview, PreviewLobbyHub, BalanceHub, CardBalanceHub, FriendsHub, GameHub, UserId, MarketHub (+1 more)
 
 ### Community 58 - ".github/release-drafter.yml"
 Cohesion: 0.11
 Nodes (17): autolabeler, label, title, categories, collapse-after, semver-increment, title, type (+9 more)
+
+### Community 59 - "DatabaseMetricsInterceptor"
+Cohesion: 0.13
+Nodes (4): web_tcg.Infrastructure, AppVersion, Current, DatabaseMetricsInterceptor
 
 ### Community 60 - "connectSSE"
 Cohesion: 0.08
@@ -570,15 +590,15 @@ Nodes (73): applyLiveBarPreference(), beginNewLiveConfiguration(), cancelEditing
 
 ### Community 61 - "web_tcg.Models.Card"
 Cohesion: 0.10
-Nodes (10): web_tcg.Models.BoosterShop, web_tcg.Game, web_tcg.Models.Inventory, web_tcg.Models.Card, BoosterPositionConfiguration, HitMultiplier, UpdateProfileShowcaseViewModel, CardIds (+2 more)
+Nodes (12): web_tcg.Models.BoosterShop, web_tcg.Models.Profile, web_tcg.Game, web_tcg.Models.Inventory, web_tcg.Models.Card, InventoryDiscardItem, Id, Quantity (+4 more)
 
 ### Community 62 - "LatestReleaseChecks.RunAsync"
 Cohesion: 0.17
-Nodes (4): LatestReleaseChecks, Clock, Factory, Handler
+Nodes (3): LatestReleaseChecks, Factory, Handler
 
 ### Community 63 - "EditCardViewModel"
-Cohesion: 0.06
-Nodes (33): CardSetOptionViewModel, Code, Id, Name, CountryOptionViewModel, Code, Id, Name (+25 more)
+Cohesion: 0.04
+Nodes (44): AbilityType, Effect, Skill, Trait, CardSetOptionViewModel, Code, Id, Name (+36 more)
 
 ### Community 64 - "friends-pagination.test.cjs"
 Cohesion: 0.28
@@ -601,8 +621,8 @@ Cohesion: 0.12
 Nodes (17): FriendTrade, Cards, ClosedAt, CreatedAt, Friendship, FriendshipId, Id, OfferedMoney (+9 more)
 
 ### Community 69 - "GameMatch"
-Cohesion: 0.07
-Nodes (31): GameChatMessage, CreatedAt, GameMatch, GameMatchId, Id, Message, UserId, GameLogEntry (+23 more)
+Cohesion: 0.12
+Nodes (17): GameMatch, ChatMessages, CreatedAt, EndReason, FinishedAt, Id, Logs, PlayerOneDeckId (+9 more)
 
 ### Community 70 - "el"
 Cohesion: 0.06
@@ -616,9 +636,9 @@ Nodes (16): GameCardZone, CharacterBoard, Deck, Graveyard, Hand, Leader, Locatio
 Cohesion: 0.12
 Nodes (17): AdminCardListItemViewModel, ArtType, Card, CardId, CardSetCode, CardSetId, CardSetName, CollectionNumber (+9 more)
 
-### Community 73 - "CardAbility"
-Cohesion: 0.12
-Nodes (16): CardAbility, Card, CardId, Conditions, CooldownTurns, Description, DisplayOrder, Effects (+8 more)
+### Community 73 - "PvpController"
+Cohesion: 0.09
+Nodes (12): PvpController, PlayVsIaRequest, DeckId, UserId, LobbyHub, UserId, MatchmakingService, QueueCount (+4 more)
 
 ### Community 74 - "BoosterOpeningCardViewModel"
 Cohesion: 0.13
@@ -657,8 +677,8 @@ Cohesion: 0.12
 Nodes (16): GameStateDto, ActivePlayerId, CardBalanceEarned, ClockAnchorUtc, EndReason, FirstPlayerId, IsMyTurn, MatchId (+8 more)
 
 ### Community 83 - "HomeViewModel"
-Cohesion: 0.10
-Nodes (20): HomeBooster, HomeViewModel, Announcements, AvailableCards, BaseCards, BoosterOpenings, CardSets, CharacterCards (+12 more)
+Cohesion: 0.08
+Nodes (24): Home, HomeBooster, HomeDeckOption, Id, Name, HomeViewModel, Announcements, AvailableCards (+16 more)
 
 ### Community 84 - "grafana"
 Cohesion: 0.13
@@ -682,7 +702,7 @@ Nodes (53): ae(), be(), bt(), Ce(), Ct(), de(), dt(), _e() (+45 more)
 
 ### Community 89 - "CollectionCardForBuilderDto"
 Cohesion: 0.11
-Nodes (18): CollectionCardForBuilderDto, ArtType, CardId, CardNumber, CardSetCode, CardSetId, CardSetName, GameplayCardId (+10 more)
+Nodes (15): CollectionCardForBuilderDto, ArtType, CardId, CardNumber, CardSetCode, CardSetId, CardSetName, GameplayCardId (+7 more)
 
 ### Community 90 - "services"
 Cohesion: 0.14
@@ -721,8 +741,8 @@ Cohesion: 0.15
 Nodes (13): GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES, GF_ANALYTICS_CHECK_FOR_UPDATES, GF_ANALYTICS_REPORTING_ENABLED, GF_AUTH_ANONYMOUS_ENABLED, GF_LOG_MODE, GF_PLUGINS_PREINSTALL_DISABLED, GF_SECURITY_ADMIN_PASSWORD, GF_SECURITY_ADMIN_USER (+5 more)
 
 ### Community 99 - "BoosterRarity"
-Cohesion: 0.09
-Nodes (22): BoosterDropChecks, BoosterRarity, AlternateArt, Common, FullArt, Leader, Rare, Secret (+14 more)
+Cohesion: 0.06
+Nodes (33): BoosterDropChecks, BoosterRarity, AlternateArt, Common, FullArt, Leader, Rare, Secret (+25 more)
 
 ### Community 100 - "admin-ability-editor.js"
 Cohesion: 0.56
@@ -758,11 +778,11 @@ Nodes (33): Apply at system scale, Audit before choosing, Choose a strategy, Con
 
 ### Community 108 - "typeset.md"
 Cohesion: 0.07
-Nodes (26): Adaptation Strategies, Assess Adaptation Challenge, Implement & Verify, Orientation & foldables, Phone → Tablet (iPad / large screens), Platform → platform (iOS ↔ Android), Web → native (porting a website or web app), Craft (deprecated alias) (+18 more)
+Nodes (27): Craft (deprecated alias), Impeccable Documenter, Input Contract, Output Contract, Workflow, Monorepo notes, Opting out of the boot check, Step 1: Run the pass (+19 more)
 
 ### Community 109 - "UserCardCollection"
-Cohesion: 0.17
-Nodes (12): UserCardCollection, AcquiredDate, Card, CardId, Condition, Id, IsForSale, Notes (+4 more)
+Cohesion: 0.09
+Nodes (16): SecretChecks, DeckController, UserId, UserCardCollection, AcquiredDate, Card, CardId, Condition (+8 more)
 
 ### Community 110 - "new-work-world.md"
 Cohesion: 0.13
@@ -772,9 +792,9 @@ Nodes (11): Comps, Directions, Operate, Comps, Directions, Persuade and Experien
 Cohesion: 0.07
 Nodes (25): Before you finish, Scope is sovereign, The amplification, The skeleton test, Why it reads flat, Craft floor, Refuse, Verify (+17 more)
 
-### Community 112 - "MarketService"
-Cohesion: 0.05
-Nodes (16): CardImageController, InventoryController, ProfileController, CardController, InventoryDiscardItem, Id, Quantity, ApplicationMetricsWorker (+8 more)
+### Community 112 - "Controller"
+Cohesion: 0.06
+Nodes (14): AuthController, AuthResponse, Errors, Message, RedirectUrl, Success, ErrorController, InventoryController (+6 more)
 
 ### Community 113 - "ProfileViewModel"
 Cohesion: 0.13
@@ -801,7 +821,7 @@ Cohesion: 0.25
 Nodes (10): auth, cookies, form(), login(), loginPage, request(), resetFields, resetHtml (+2 more)
 
 ### Community 120 - "CardSet"
-Cohesion: 0.18
+Cohesion: 0.17
 Nodes (11): CardSet, BoosterImageUrl, BoosterPrice, Cards, Code, Id, IsActive, Name (+3 more)
 
 ### Community 121 - "FriendDuelInvitation"
@@ -809,12 +829,12 @@ Cohesion: 0.11
 Nodes (18): FriendDuelInvitation, CreatedAt, ExpiresAt, FriendshipId, Id, InviterDeckId, InviterId, MatchId (+10 more)
 
 ### Community 122 - "AdminCardIndexViewModel"
-Cohesion: 0.18
-Nodes (11): AdminCardIndexViewModel, BaseCardCount, CardSetId, CardSets, Items, Page, PageSize, Rarity (+3 more)
+Cohesion: 0.12
+Nodes (13): AdminCardIndexViewModel, BaseCardCount, CardSetId, CardSets, Items, Page, PageSize, Rarity (+5 more)
 
-### Community 123 - "microsoft_aspnetcore_mvc_razorpages"
-Cohesion: 0.03
-Nodes (35): web_tcg.Views.Shared.Components.CardBalance, web_tcg.Views.Admin.Countries, web_tcg.Views.Auth, web_tcg.Views.Admin.CardSets, web_tcg.Views.Shared.Components.Notification, web_tcg.Views.Game, web_tcg.Views.Booster, web_tcg.Views.Profile (+27 more)
+### Community 123 - "Countries/Create.cshtml.cs"
+Cohesion: 0.20
+Nodes (4): web_tcg.Views.Admin.Countries, CreateModel, EditCountryModel, IndexModel
 
 ### Community 124 - "alloy"
 Cohesion: 0.20
@@ -857,7 +877,7 @@ Cohesion: 0.20
 Nodes (9): CardArtType, AlternateArt, FullArt, Normal, CreateCardVariantViewModel, ArtType, Id, ImageUrl (+1 more)
 
 ### Community 134 - "BoosterOpeningCard"
-Cohesion: 0.20
+Cohesion: 0.18
 Nodes (10): BoosterOpeningCard, BoosterOpening, BoosterOpeningId, Card, CardId, Id, IsNew, IsRevealed (+2 more)
 
 ### Community 135 - "pvp-lobby.js"
@@ -884,9 +904,9 @@ Nodes (9): depends_on, environment, image, ports, restart, volumes, ACME_EMAIL, 
 Cohesion: 0.22
 Nodes (8): networks, tcg-network, services, driver, volumes, postgres_data, protection_keys, uploads_data
 
-### Community 141 - "CardEffectInputModel"
-Cohesion: 0.12
-Nodes (17): CardEffectInputModel, CountCountryIds, CountOrientationIds, CountPartyIds, CountRegionIds, CountryIds, CountScope, DurationTurns (+9 more)
+### Community 141 - "Deck"
+Cohesion: 0.10
+Nodes (19): Deck, Cards, CreatedAt, Id, LeaderCard, LeaderCardId, Name, UpdatedAt (+11 more)
 
 ### Community 142 - "market-postgres"
 Cohesion: 0.22
@@ -905,16 +925,16 @@ Cohesion: 0.08
 Nodes (12): assert, test, assert, fs, path, test, vm, assert (+4 more)
 
 ### Community 146 - "UserProfileShowcaseCard"
-Cohesion: 0.25
+Cohesion: 0.22
 Nodes (8): UserProfileShowcaseCard, AddedAt, Card, CardId, Id, Position, User, UserId
 
 ### Community 147 - "onboard.md"
 Cohesion: 0.09
 Nodes (22): Assess Onboarding Needs, Context Over Ceremony, Contextual Help, Design Onboarding Experiences, Documentation & Help, Empty State Design, Feature Discovery & Adoption, Guided Tours & Walkthroughs (+14 more)
 
-### Community 148 - "PasswordRecoveryChecks.RunAsync"
-Cohesion: 0.20
-Nodes (7): PasswordRecoveryChecks, CaptureEmail, PasswordRecoveryService, PublicSiteOptions, BaseUrl, ITransactionalEmailSender, TransactionalEmailSender
+### Community 148 - "audit.native.md"
+Cohesion: 0.12
+Nodes (15): 1. Accessibility (VoiceOver / TalkBack), 2. Performance, 3. Appearance & Theming, 4. Platform Conformance (CRITICAL), 5. Adaptivity, Audit Health Score, Detailed Findings by Severity, Diagnostic Scan (+7 more)
 
 ### Community 149 - "services"
 Cohesion: 0.25
@@ -941,24 +961,24 @@ Cohesion: 0.18
 Nodes (23): actOnAgentTarget(), agentTargetBusyReason(), agentTargetOverlayGone(), agentTargetTaken(), buildPlaceholderResizeHandles(), claimAgentTarget(), claimAndActOnAgentTarget(), cursorForPlaceholderEdge() (+15 more)
 
 ### Community 155 - "UserMenuViewModel"
-Cohesion: 0.29
-Nodes (6): UserMenuViewModel, AvatarUrl, CreatedAt, IsAdmin, Username, XP
+Cohesion: 0.08
+Nodes (17): BalanceViewModel, Balance, LastBalanceRewardAt, NextRewardAt, CardBalanceViewModel, CardBalance, UserMenuViewModel, AvatarUrl (+9 more)
 
 ### Community 156 - "InventoryDetailViewModel"
 Cohesion: 0.13
 Nodes (15): InventoryDetailViewModel, AcquiredDate, ActiveSales, Card, CardId, CardSetName, CardSetReleaseDate, Condition (+7 more)
 
 ### Community 157 - "NotificationDto"
-Cohesion: 0.13
-Nodes (14): NotificationDto, ActionUrl, CreatedAt, Id, IsRead, Message, Title, Type (+6 more)
+Cohesion: 0.10
+Nodes (20): NotificationDto, ActionUrl, CreatedAt, Id, IsRead, Message, Title, Type (+12 more)
 
 ### Community 158 - "Hemicycle.Seats"
 Cohesion: 0.31
 Nodes (3): HemicycleChecks, Hemicycle, Seat
 
 ### Community 159 - "InventoryViewModel"
-Cohesion: 0.08
-Nodes (24): CardRarity, Common, Gold, Rare, SuperRare, UltraRare, InventoryCardViewModel, AcquiredDate (+16 more)
+Cohesion: 0.07
+Nodes (30): CardRarity, Common, Gold, Rare, SuperRare, UltraRare, CardType, Character (+22 more)
 
 ### Community 160 - "new-work-comp.md"
 Cohesion: 0.14
@@ -968,9 +988,9 @@ Nodes (11): Comp-led: the comp is a measured contract, New visual work: the comp
 Cohesion: 0.57
 Nodes (7): ensureConnection(), getAntiForgeryToken(), joinPvpQueue(), leaveQueueIfNeeded(), playAgainstAi(), setButtonsDisabled(), setStatus()
 
-### Community 162 - "CreateAuctionViewModel"
-Cohesion: 0.17
-Nodes (12): CreateAuctionInput, CardId, DurationHours, DurationMinutes, StartingPrice, CreateAuctionViewModel, ActiveSales, Cards (+4 more)
+### Community 162 - "DateTimeOffset"
+Cohesion: 0.16
+Nodes (4): Clock, InitialIdentityMigration, AddSecretCards, ApplicationDbContextModelSnapshot
 
 ### Community 163 - "PvpLobbyViewModel"
 Cohesion: 0.19
@@ -985,16 +1005,16 @@ Cohesion: 0.29
 Nodes (7): volumes, caddy_config, caddy_data, mail_queue, postgres_data, protection_keys, uploads_data
 
 ### Community 166 - "Friendship"
-Cohesion: 0.15
-Nodes (13): Friendship, CreatedAt, FirstUser, FirstUserId, Id, RequesterId, SecondUser, SecondUserId (+5 more)
+Cohesion: 0.11
+Nodes (19): Friendship, CreatedAt, FirstUser, FirstUserId, Id, RequesterId, SecondUser, SecondUserId (+11 more)
 
 ### Community 167 - "postgres"
 Cohesion: 0.29
 Nodes (7): container_name, image, networks, ports, restart, volumes, postgres
 
 ### Community 168 - "RegisterRequest"
-Cohesion: 0.33
-Nodes (6): RegisterRequest, ConfirmPassword, Email, Password, ReturnUrl, Username
+Cohesion: 0.16
+Nodes (11): LoginRequest, Password, RememberMe, ReturnUrl, Username, RegisterRequest, ConfirmPassword, Email (+3 more)
 
 ### Community 170 - "Impeccable Asset Producer"
 Cohesion: 0.10
@@ -1004,21 +1024,21 @@ Nodes (18): Core Rule, Decision Comps, Impeccable Asset Producer, Input Contract
 Cohesion: 0.29
 Nodes (7): image, ports, services, mailpit, smtp, depends_on, image
 
-### Community 173 - "PoliticalOrientation"
-Cohesion: 0.17
-Nodes (12): PoliticalOrientation, Centre, FarLeft, FarRight, Left, Right, PoliticalPartyViewModel, CountryId (+4 more)
+### Community 172 - "Responsive Design"
+Cohesion: 0.20
+Nodes (10): Breakpoints: Content-Driven, Detect Input Method, Not Just Screen Size, Layout Adaptation Patterns, Mobile-First: Write It Right, Picture Element for Art Direction, Responsive Design, Responsive Images: Get It Right, Safe Areas: Handle the Notch (+2 more)
+
+### Community 173 - "CreateCardSetViewModel"
+Cohesion: 0.09
+Nodes (22): CardImageChecks, ImageEnvironment, ApplicationName, ContentRootFileProvider, ContentRootPath, EnvironmentName, WebRootFileProvider, WebRootPath (+14 more)
 
 ### Community 174 - "The Toolkit"
 Cohesion: 0.10
 Nodes (20): Animate complex properties, Assess What "Extraordinary" Means Here, For data-heavy interfaces, For functional UI, For performance-critical UI, For visual/marketing surfaces, Implement with Discipline, Interact with the device (+12 more)
 
-### Community 175 - "AbilityType"
+### Community 175 - "microsoft_aspnetcore_mvc_razorpages"
 Cohesion: 0.29
-Nodes (7): EditCardAbilityViewModel, Description, DisplayOrder, Id, Name, Type, UsageCost
-
-### Community 176 - "web_tcg.Data"
-Cohesion: 0.09
-Nodes (11): web_tcg.Models.Home, web_tcg.Data, web_tcg.Hubs, web_tcg.Models.Market, web_tcg.Models.Pvp, web_tcg.Models.Friends, FriendsChecks, BalanceRewardSettings (+3 more)
+Nodes (3): web_tcg.Views.Auth, web_tcg.Views.Admin.Cards, CreateModel
 
 ### Community 177 - "healthcheck"
 Cohesion: 0.33
@@ -1048,21 +1068,25 @@ Nodes (6): POSTGRES_DB, POSTGRES_PASSWORD, POSTGRES_USER, environment, image, po
 Cohesion: 0.53
 Nodes (6): interval, retries, test, timeout, healthcheck, healthcheck
 
-### Community 184 - "BalanceViewModel"
-Cohesion: 0.40
-Nodes (4): BalanceViewModel, Balance, LastBalanceRewardAt, NextRewardAt
+### Community 184 - "CardSets/Create.cshtml.cs"
+Cohesion: 0.29
+Nodes (3): web_tcg.Views.Admin.CardSets, CreateModel, IndexModel
 
 ### Community 185 - "createLiveBrowserDomHelpers"
 Cohesion: 0.16
 Nodes (15): createLiveBrowserDomHelpers(), activeElementDeep(), cloneWithoutChrome(), copyTextViaSelection(), cssId(), liveUiRoot(), makeFrozenAnchor(), raiseHitModal() (+7 more)
 
 ### Community 186 - "PoliticalParty"
-Cohesion: 0.29
-Nodes (7): PoliticalParty, Country, CountryId, Id, ImageUrl, Name, Orientation
+Cohesion: 0.15
+Nodes (13): PoliticalParty, Country, CountryId, Id, ImageUrl, Name, Orientation, PoliticalOrientation (+5 more)
 
 ### Community 187 - "createLiveBrowserSessionState"
 Cohesion: 0.19
 Nodes (17): createLiveBrowserSessionState(), clearHandled(), clearScrollY(), clearSession(), isHandled(), loadSession(), markHandled(), nextCheckpointRevision() (+9 more)
+
+### Community 188 - "Regions/Create.cshtml.cs"
+Cohesion: 0.29
+Nodes (3): web_tcg.Views.Admin.Regions, CreateModel, IndexModel
 
 ### Community 189 - "scheduleAcceptCleanup"
 Cohesion: 0.18
@@ -1088,17 +1112,17 @@ Nodes (4): ASPNETCORE_ENVIRONMENT, services, web-tcg, environment
 Cohesion: 0.50
 Nodes (5): permissions, permissions, contents, packages, permissions
 
-### Community 196 - "CardType"
+### Community 196 - "GameChatMessage"
 Cohesion: 0.29
-Nodes (6): CardType, Character, Leader, Location, PoliticalDecision, Secret
+Nodes (7): GameChatMessage, CreatedAt, GameMatch, GameMatchId, Id, Message, UserId
 
 ### Community 197 - "CI workflow Vérifications (ci.yml)"
 Cohesion: 0.40
 Nodes (5): Caddy HTTPS reverse proxy, CI workflow Vérifications (ci.yml), global.json .NET 10 SDK pin, OVH VPS deployment, Verification commands (Node tests, RegressionChecks)
 
 ### Community 198 - "MigrationBuilder"
-Cohesion: 0.06
-Nodes (16): InitialIdentityMigration, FormParamCard, AjoutUserEtBooster, AddBalanceRewardSystem, BoosterPack, RefactorCardVariantsAsCards, AddNotifications, AddUserProfiles (+8 more)
+Cohesion: 0.08
+Nodes (9): FormParamCard, BoosterPack, RefactorCardVariantsAsCards, AddUserProfiles, AddCardBalanceToUsers, AddGeographicAbilityConditions, AddRealtimeCardAuctions, AddPoliticalParties (+1 more)
 
 ### Community 199 - "MarketBid"
 Cohesion: 0.15
@@ -1137,16 +1161,16 @@ Cohesion: 0.40
 Nodes (5): GameHandCostDto, ConditionIndex, Count, Discard, EligibleIds
 
 ### Community 209 - "FriendDuelViewModel"
-Cohesion: 0.20
-Nodes (10): Home, FriendDuelViewModel, Decks, FriendName, FriendshipId, Invitation, UserId, HomeDeckOption (+2 more)
+Cohesion: 0.33
+Nodes (6): FriendDuelViewModel, Decks, FriendName, FriendshipId, Invitation, UserId
 
-### Community 211 - "BoosterDropGroup"
-Cohesion: 0.20
-Nodes (10): BoosterDropGroup, CardRate, Cards, Name, Rarity, Rate, BoosterDropRatesViewModel, CanOpen (+2 more)
+### Community 211 - "DeckDisplayViewModel"
+Cohesion: 0.33
+Nodes (5): DeckDisplayViewModel, Cards, Id, Leader, Name
 
-### Community 213 - "doctor.md"
-Cohesion: 0.22
-Nodes (8): Monorepo notes, Opting out of the boot check, Step 1: Run the pass, Step 2: Act by severity, Step 3: Deprecated fields are binding, Step 4: Do not overclaim on truth drift, Step 5: Compact DESIGN.md only with consent, What this owns, and what it does not
+### Community 212 - "GameLogEntry"
+Cohesion: 0.33
+Nodes (6): GameLogEntry, CreatedAt, GameMatch, GameMatchId, Id, Message
 
 ### Community 214 - "FriendTradeCard"
 Cohesion: 0.25
@@ -1155,6 +1179,10 @@ Nodes (8): FriendTradeCard, Card, CardId, Id, IsOffered, Quantity, Trade, TradeI
 ### Community 215 - "create"
 Cohesion: 0.43
 Nodes (5): create(), dispose(), render(), reset(), inert()
+
+### Community 217 - "DateTime"
+Cohesion: 0.09
+Nodes (7): AddUserCardCollection, AjoutUserEtBooster, AddNotifications, AddGameAndBotSupport, AddFriendsMessagesAndTrades, AddFriendDuelInvitations, AddAnnouncements
 
 ### Community 218 - "environment"
 Cohesion: 0.50
@@ -1170,11 +1198,11 @@ Nodes (4): Local Docker Compose stack, Mailpit local mail capture, Persistent Do
 
 ### Community 221 - "adapt.md"
 Cohesion: 0.08
-Nodes (25): Assess Adaptation Challenge, Breakpoints: Content-Driven, Content Adaptation, Desktop Adaptation (Mobile → Desktop), Detect Input Method, Not Just Screen Size, Email Adaptation (Web → Email), Implement Adaptations, Layout Adaptation Patterns (+17 more)
+Nodes (22): Assess Adaptation Challenge, Content Adaptation, Desktop Adaptation (Mobile → Desktop), Email Adaptation (Web → Email), Implement Adaptations, Layout Adaptation Techniques, Mobile Adaptation (Desktop → Mobile), Adaptation Strategies (+14 more)
 
-### Community 222 - "MailOptions"
-Cohesion: 0.25
-Nodes (8): MailOptions, EnableSsl, FromAddress, FromName, Host, Password, Port, Username
+### Community 222 - "SaveDeckRequest"
+Cohesion: 0.40
+Nodes (5): SaveDeckRequest, Cards, Id, LeaderCardId, Name
 
 ### Community 224 - "Handle `generate`"
 Cohesion: 0.12
@@ -1191,14 +1219,6 @@ Nodes (14): 1. Decide what is already true, 2. Ask what will change the work, 3.
 ### Community 248 - "create"
 Cohesion: 0.43
 Nodes (6): create(), draw(), emit(), line(), resize(), trail()
-
-### Community 267 - "AnnouncementType"
-Cohesion: 0.33
-Nodes (6): AnnouncementType, Booster, Feature, News, Release, Roadmap
-
-### Community 272 - "FriendsIndexViewModel"
-Cohesion: 0.33
-Nodes (6): FriendsIndexViewModel, Duels, Relations, Results, Search, UserId
 
 ### Community 283 - "booster.js"
 Cohesion: 0.60
@@ -1217,8 +1237,8 @@ Cohesion: 0.15
 Nodes (12): Action Summary, Ask the User, Assessment A: Design Review, Assessment B: Detector + Browser Evidence, Assessment Orchestration, Deliver the Report, Hard Invariants, Persist the Snapshot (+4 more)
 
 ### Community 292 - "Guid"
-Cohesion: 0.05
-Nodes (27): GameController, PvpController, PlayVsIaRequest, DeckId, UserId, GameRuleException, GameHub, UserId (+19 more)
+Cohesion: 0.11
+Nodes (12): GameController, GameRuleException, GameHandCostSelection, CardIds, ConditionIndex, GameViewModel, MatchId, VisibleCards (+4 more)
 
 ### Community 293 - "Simplify the Design"
 Cohesion: 0.17
@@ -1268,10 +1288,6 @@ Nodes (9): Cognitive Load Assessment, Cognitive Load Checklist, Critique rubric,
 Cohesion: 0.22
 Nodes (9): 1. The Wall of Options, 2. The Memory Bridge, 3. The Hidden Navigation, 4. The Jargon Barrier, 5. The Visual Noise Floor, 6. The Inconsistent Pattern, 7. The Multi-Task Demand, 8. The Context Switch (+1 more)
 
-### Community 306 - "SendNotificationRequest"
-Cohesion: 0.33
-Nodes (6): SendNotificationRequest, ActionUrl, Message, Title, Type, UserId
-
 ### Community 307 - "iOS platform"
 Cohesion: 0.22
 Nodes (9): Color & materials, Components & controls, iOS platform, Layout & structure, Motion, The iOS slop test, Touch targets, Typography (+1 more)
@@ -1291,10 +1307,6 @@ Nodes (8): Android platform, Color & theming, Components & motion, Layout & stru
 ### Community 311 - "Persona-Based Design Testing"
 Cohesion: 0.25
 Nodes (8): 1. Impatient Power User: "Alex", 2. Confused First-Timer: "Jordan", 3. Accessibility-Dependent User: "Sam", 4. Deliberate Stress Tester: "Riley", 5. Distracted Mobile User: "Casey", Persona-Based Design Testing, Project-Specific Personas, Selecting Personas
-
-### Community 312 - "LoginRequest"
-Cohesion: 0.40
-Nodes (5): LoginRequest, Password, RememberMe, ReturnUrl, Username
 
 ### Community 314 - "CreateGameRequest"
 Cohesion: 0.50
@@ -1330,7 +1342,7 @@ Nodes (7): GameComparisonOperator, Equal, GreaterThan, GreaterThanOrEqual, LessT
 
 ### Community 322 - "DeckSummaryDto"
 Cohesion: 0.18
-Nodes (11): DeckSummaryDto, Id, IsComplete, KeyImageUrls, LeaderCardId, LeaderImageUrl, LeaderName, Name (+3 more)
+Nodes (11): DeckSummaryDto, Id, IsComplete, KeyCardIds, LeaderCardId, LeaderImageUrl, LeaderName, Name (+3 more)
 
 ### Community 323 - "Impeccable Motion Reviewer"
 Cohesion: 0.33
@@ -1344,29 +1356,33 @@ Nodes (4): Impeccable Documenter, Input Contract, Output Contract, Workflow
 Cohesion: 0.50
 Nodes (4): Issue Severity (P0–P3), Reference Material, Score Summary, Scoring the report
 
+### Community 336 - "DeckBuilderDataDto"
+Cohesion: 0.67
+Nodes (3): DeckBuilderDataDto, Leaders, PlayableCards
+
 ### Community 339 - "card-lab.js"
 Cohesion: 0.83
 Nodes (3): apply(), build(), row()
 
 ## Knowledge Gaps
-- **1170 isolated node(s):** `Conditions`, `CooldownTurns`, `Description`, `Effects`, `Id` (+1165 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2460 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **82 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **1170 isolated node(s):** `UserId`, `Id`, `Name`, `LeaderName`, `LeaderCardId` (+1165 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2470 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **88 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `web_tcg.Data.Enums` connect `Espaces de noms du moteur de jeu` to `Entités et administration`, `CardType`, `CardArtType`, `PoliticalParties/Create.cshtml`, `GameEnums.cs`, `AbilityRuleChecks.RunAsync`, `CardAbility`, `HomeController.cs`, `FriendsService`, `TransactionalEmailSender.cs`, `web_tcg.Data`, `microsoft_aspnetcore_mvc`, `web_tcg.Models.Card`, `InventoryViewModel`?**
-  _High betweenness centrality (0.015) - this node is a cross-community bridge._
+- **Why does `ApplicationDbContext` connect `ApplicationDbContext` to `AbilityRuleChecks.RunAsync`, `web_tcg.Data.Entities`, `CardPresentationService.GetAsync`, `BoosterOpeningCard`, `CancellationToken`, `Deck`, `HttpGet`, `UserProfileShowcaseCard`, `Notification`, `GameAbilityState`, `Task`, `BoosterOpening`, `MarketService`, `MarketAuction`, `Guid`, `PvpLobbyViewModel`, `Friendship`, `FriendMessage`, `FriendsService`, `Card`, `Announcement`, `PoliticalParty`, `FriendTrade`, `MarketBid`, `PvpController`, `FriendTradeCard`, `UserCardCollection`, `Controller`, `CurrencyChecks.RunAsync`, `CardSet`, `FriendDuelInvitation`?**
+  _High betweenness centrality (0.027) - this node is a cross-community bridge._
 - **Are the 5 inferred relationships involving `ApplicationDbContext` (e.g. with `CardSetChecks.RunAsync()` and `CurrencyChecks.RunAsync()`) actually correct?**
   _`ApplicationDbContext` has 5 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `Conditions`, `CooldownTurns`, `Description` to the rest of the system?**
+- **What connects `UserId`, `Id`, `Name` to the rest of the system?**
   _1170 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `ActionFlowAuditChecks.RunAsync` be split into smaller, more focused modules?**
-  _Cohesion score 0.10204081632653061 - nodes in this community are weakly interconnected._
-- **Why does `GameCardState` connect `État des cartes en jeu` to `ActionFlowAuditChecks.RunAsync`, `Espaces de noms du moteur de jeu`, `BoosterRarity`, `Guid`, `CardType`, `GeographyChecks.RunAsync`, `GameEnums.cs`, `Utilisateurs et identité`, `PoliticalOrientation`, `GameEngine.UseAbilityAsync`, `GameState`, `GameActionPreviewDto`, `GameAppliedEffect`, `InventoryViewModel`?**
-  _High betweenness centrality (0.014) - this node is a cross-community bridge._
+- **Should `AbilityRuleChecks.RunAsync` be split into smaller, more focused modules?**
+  _Cohesion score 0.08176838810641628 - nodes in this community are weakly interconnected._
+- **Why does `web_tcg.Data.Enums` connect `Espaces de noms du moteur de jeu` to `InventoryViewModel`, `web_tcg.Data.Entities`, `BoosterRarity`, `System.ComponentModel.DataAnnotations`, `CardArtType`, `PoliticalParties/Create.cshtml`, `GameEnums.cs`, `AbilityRuleChecks.RunAsync`, `microsoft_aspnetcore_authorization`, `GameAbilityState`, `Imports des migrations`, `Notification`, `microsoft_aspnetcore_mvc`, `AdminCardIndexViewModel`, `web_tcg.Models.Card`, `EditCardViewModel`?**
+  _High betweenness centrality (0.019) - this node is a cross-community bridge._
 - **Should `Espaces de noms du moteur de jeu` be split into smaller, more focused modules?**
-  _Cohesion score 0.08269230769230769 - nodes in this community are weakly interconnected._
-- **Why does `ApplicationDbContext` connect `ApplicationDbContext` to `BoosterOpeningCard`, `AbilityRuleChecks.RunAsync`, `Utilisateurs et identité`, `MarketController`, `UserProfileShowcaseCard`, `ImageEnvironment`, `IActionResult`, `BoosterOpening`, `MarketService`, `MarketAuction`, `Guid`, `PvpLobbyViewModel`, `Friendship`, `FriendMessage`, `FriendsService`, `Card`, `web_tcg.Data`, `Announcement`, `PoliticalParty`, `FriendTrade`, `GameMatch`, `MarketBid`, `CardAbility`, `FriendTradeCard`, `BoosterRarity`, `UserCardCollection`, `MarketService`, `CurrencyChecks.RunAsync`, `CardSet`, `FriendDuelInvitation`?**
-  _High betweenness centrality (0.012) - this node is a cross-community bridge._
+  _Cohesion score 0.07082494969818913 - nodes in this community are weakly interconnected._
+- **Why does `CardAbility` connect `AbilityRuleChecks.RunAsync` to `BoosterOpening`, `ApplicationDbContext`, `System.ComponentModel.DataAnnotations`, `Conditions de capacités`, `Effets et géographie`, `Card`, `EditCardViewModel`?**
+  _High betweenness centrality (0.013) - this node is a cross-community bridge._

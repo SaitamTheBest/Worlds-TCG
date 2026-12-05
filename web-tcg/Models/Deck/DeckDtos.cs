@@ -13,7 +13,7 @@ namespace web_tcg.Models.Deck
         public DateTime UpdatedAt { get; init; }
         public string? LeaderImageUrl { get; init; }
         public string? RegionColor { get; init; }
-        public List<string?> KeyImageUrls { get; init; } = new();
+        public List<int> KeyCardIds { get; init; } = new();
     }
 
     public sealed class DeckDetailDto

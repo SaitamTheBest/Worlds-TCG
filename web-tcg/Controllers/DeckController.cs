@@ -48,10 +48,10 @@ namespace web_tcg.Controllers
                         RegionColor = x.LeaderCard.Region.Color,
                         Total = x.Cards.Sum(c => c.Quantity),
                         // Les cartes les plus chères servent d'illustrations à la couverture du deck.
-                        KeyImageUrls = x.Cards
+                        KeyCardIds = x.Cards
                             .OrderByDescending(c => c.Card.BaseCard != null ? c.Card.BaseCard.UsageCost : c.Card.UsageCost)
                             .ThenBy(c => c.CardId)
-                            .Select(c => c.Card.ImageUrl)
+                            .Select(c => c.CardId)
                             .Take(4)
                             .ToList()
                     })
@@ -68,7 +68,7 @@ namespace web_tcg.Controllers
                 UpdatedAt = x.UpdatedAt,
                 LeaderImageUrl = x.LeaderImageUrl,
                 RegionColor = x.RegionColor,
-                KeyImageUrls = x.KeyImageUrls
+                KeyCardIds = x.KeyCardIds
             }));
         }
 

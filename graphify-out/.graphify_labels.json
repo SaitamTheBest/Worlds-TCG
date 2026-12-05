@@ -1,10 +1,8 @@
 {
   "1": "Espaces de noms du moteur de jeu",
-  "2": "Entités et administration",
   "4": "Interface de partie (game.js)",
   "5": "État des cartes en jeu",
   "8": "Conditions de capacités",
-  "9": "Utilisateurs et identité",
   "14": "Effets et géographie",
   "16": "Configuration Loki",
   "19": "Imports des migrations",

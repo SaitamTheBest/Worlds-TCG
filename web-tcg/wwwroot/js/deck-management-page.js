@@ -210,7 +210,7 @@
             <article class="dk-cover" data-deck-id="${deck.id}" style="--region:${color(deck.regionColor)}">
                 <button type="button" class="dk-cover-art" data-action="edit" aria-label="Modifier ${escapeHtml(deck.name)}">
                     ${art(deck.leaderImageUrl, ' class="dk-cover-leader"')}
-                    <span class="dk-cover-keys">${(deck.keyImageUrls || []).filter(Boolean).map(url => art(url)).join('')}</span>
+                    <span class="dk-cover-keys" data-fx-skip aria-hidden="true">${(deck.keyCardIds || []).map(id => `<span class="dk-cover-key" data-card-component="${Number(id)}"></span>`).join('')}</span>
                 </button>
                 <div class="dk-cover-body">
                     <h2>${escapeHtml(deck.name)}</h2>
@@ -227,6 +227,8 @@
                 </div>
             </article>
         `).join('') || '<p class="wt-empty">Aucun deck ne correspond à votre recherche.</p>';
+
+        window.worldsCardComponents?.hydrate(DOM.deckList);
 
         DOM.deckList.querySelectorAll('.dk-cover').forEach(cover => {
             const deckId = cover.dataset.deckId;
