@@ -59,15 +59,6 @@
     bool isRare = Model.Rarity == CardRarity.Rare;
     bool isHit = Model.ArtType is CardArtType.FullArt or CardArtType.AlternateArt;
 
-    bool isHolo =
-        (Model.Rarity == CardRarity.Rare || Model.Rarity == CardRarity.SuperRare) &&
-        Model.ArtType == CardArtType.Normal;
-
-    bool isFoil =
-        Model.Rarity == CardRarity.SuperRare ||
-        Model.Rarity == CardRarity.UltraRare ||
-        Model.ArtType != CardArtType.Normal;
-
     string cardCode = string.IsNullOrWhiteSpace(Model.CardSetCode)
         ? Model.CollectionNumber
         : $"{Model.CardSetCode}-{Model.CollectionNumber}";
@@ -104,18 +95,6 @@
 <div class="@cardClasses" style="--region-color:@Model.RegionColor;">
     <div class="tcg-card-background"></div>
     <div class="tcg-card-metal"></div>
-
-    @if (isHolo)
-    {
-        <div class="tcg-card-holo"></div>
-    }
-
-    @if (isFoil)
-    {
-        <div class="tcg-card-foil"></div>
-        <div class="tcg-card-sparkles"></div>
-        <div class="tcg-card-shine"></div>
-    }
 
     <div class="tcg-card-frame"></div>
 

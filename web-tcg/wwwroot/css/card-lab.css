@@ -1,0 +1,24 @@
+/* Laboratoire de matériaux (développement). */
+.lab { box-sizing: border-box; min-height: 100vh; padding: 24px clamp(14px, 3vw, 40px) 60px; background: #0b0c10; color: #eef0f4; }
+.lab-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-bottom: 20px; }
+.lab-head h1 { margin: 0; font-size: 1.5rem; }
+.lab a { color: #ffd45c; }
+.lab select, .lab button, .lab textarea { background: #171a21; color: inherit; border: 1px solid #353a46; border-radius: 6px; padding: 6px 10px; }
+.lab button { cursor: pointer; }
+.lab-bench { display: grid; grid-template-columns: auto auto minmax(260px, 360px); gap: 28px; align-items: start; justify-content: center; }
+.lab figure { margin: 0; text-align: center; }
+.lab figcaption { margin-top: 10px; color: #aab0bd; font-size: .85rem; }
+.lab-card { width: min(380px, 80vw); aspect-ratio: 63 / 88; perspective: 1000px; }
+.lab-card .tcg-card, .lab-card .tcg-card-back { --card-width: 100%; width: 100%; margin: 0; }
+.lab-flip { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+.lab-face { position: absolute; inset: 0; backface-visibility: hidden; }
+.lab-face-back { transform: rotateY(180deg); }
+.lab-controls { display: grid; gap: 8px; max-height: 80vh; overflow: auto; padding-right: 6px; font-size: .85rem; }
+.lab-controls label { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; }
+.lab-controls fieldset { border: 1px solid #353a46; border-radius: 8px; display: grid; gap: 6px; padding: 8px 10px; }
+.lab-controls .lab-check { display: flex; }
+.lab-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.lab-compare h2 { font-size: 1.15rem; margin: 36px 0 14px; }
+.lab-compare > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 26px; }
+.lab-compare .tcg-card, .lab-compare .tcg-card-back { --card-width: 100%; width: 100%; margin: 0; }
+@media (max-width: 980px) { .lab-bench { grid-template-columns: 1fr; justify-items: center; } .lab-controls { width: min(420px, 100%); max-height: none; } }

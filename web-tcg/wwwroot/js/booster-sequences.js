@@ -383,6 +383,16 @@
                     piece.setAttribute('aria-hidden', 'true');
                     piece.innerHTML = source.innerHTML;
                     piece.querySelector('.bo-cracks')?.remove();
+                    // Les éclats gardent l'aspect du dos au moment de la rupture, sans matériau propre.
+                    piece.dataset.fxSkip = 'true';
+                    const painted = source.querySelectorAll('.tcg-fx');
+                    piece.querySelectorAll('.tcg-fx').forEach((canvas, n) => {
+                        const from = painted[n];
+                        if (!from?.width) return;
+                        canvas.width = from.width;
+                        canvas.height = from.height;
+                        canvas.getContext('2d').drawImage(from, 0, 0);
+                    });
                     piece.style.clipPath = `polygon(${triangle.map(([x, y]) => `${x}% ${y}%`).join(',')})`;
                     const mx = (triangle[0][0] + triangle[1][0] + triangle[2][0]) / 3, my = (triangle[0][1] + triangle[1][1] + triangle[2][1]) / 3;
                     piece.style.transformOrigin = `${mx}% ${my}%`;

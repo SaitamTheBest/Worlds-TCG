@@ -162,13 +162,15 @@ Le composant partagé **Card** centralise le rendu des cartes. Pour adapter leur
 
 Pour afficher un dos standard noir et jaune avec le logo Worlds TCG : `@await Component.InvokeAsync("Card", new { faceDown = true })`. Aucun modèle de carte n'est nécessaire pour un dos. Sa présentation est centralisée dans `Views/Shared/Components/Card/Back.cshtml` et `wwwroot/css/card-back.css` ; les pages gèrent uniquement ses dimensions et sa visibilité. Le rendu du recto conserve l'appel habituel avec `model`.
 
+Les reflets, finitions holographiques et dos de cartes viennent d'un moteur de matériaux commun (`wwwroot/js/card-materials.js` pour la configuration et les réglages par extension ou carte, `card-shader.js`, `card-fx.js`). En développement, `/Card/MaterialLab` permet de les régler en direct sans modifier aucune donnée.
+
 ## Vérifications
 
 Depuis la racine du dépôt :
 
 ```sh
 node --test .github/scripts/release.test.mjs .github/scripts/prepare-deploy.test.mjs
-node --test tests/frontend-regressions.test.cjs tests/friends-pagination.test.cjs tests/inventory-discard.test.cjs tests/popup-confirmation.test.cjs tests/friend-duel.test.cjs tests/booster-sounds.test.cjs
+node --test tests/frontend-regressions.test.cjs tests/friends-pagination.test.cjs tests/inventory-discard.test.cjs tests/popup-confirmation.test.cjs tests/friend-duel.test.cjs tests/booster-sounds.test.cjs tests/card-materials.test.cjs
 dotnet run --project tests/RegressionChecks/RegressionChecks.csproj -p:NuGetAudit=false
 node tests/deploy-validation.mjs
 ```
