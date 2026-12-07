@@ -11,7 +11,7 @@ Détail des constats et des tests : [rapport.md](rapport.md).
 
 ## Reste, par le propriétaire
 - [ ] Changer le mot de passe PostgreSQL
-- [ ] Confirmer la règle « aucun gain avant le tour 6 »
+- [x] Règle « aucun gain avant le tour 6 » confirmée
 - [ ] Relire, valider, fusionner (la fusion déploie) ; vérifier que le workflow passe sur GitHub
 - [ ] `APP_DB_*`, cron de sauvegarde et copie hors site, pare-feu/SSH ([deployment.md](deployment.md))
 - [ ] Alerte Dependabot n° 6, secret scanning et protection de branche

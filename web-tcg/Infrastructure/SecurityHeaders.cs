@@ -66,7 +66,8 @@ public static class SecurityHeaders
         if (status is 403 or 429 || adminWrite)
             context.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("Security").LogWarning(
                 "{Event} {Method} {Path} {Status} user={UserId} ip={Ip}", adminWrite ? "admin-write" : "denied",
-                request.Method, request.Path.Value, status,
+                // Valeurs du client : sans saut de ligne, pour ne pas forger de fausses entrées de journal.
+                request.Method.Replace("\r", "").Replace("\n", ""), request.Path.Value?.Replace("\r", "").Replace("\n", ""), status,
                 context.User.FindFirstValue(ClaimTypes.NameIdentifier), context.Connection.RemoteIpAddress);
     });
 

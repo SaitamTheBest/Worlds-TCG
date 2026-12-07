@@ -349,7 +349,7 @@ namespace web_tcg.Controllers
 
                 _logger.LogInformation(
                     "Compte créé : {Username}",
-                    request.Username);
+                    request.Username.Replace("\r", "").Replace("\n", ""));
 
                 // ----------------------------------------------------
                 // Connexion automatique

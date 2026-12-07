@@ -59,7 +59,7 @@ const html = await page.text();
 const csp = page.headers.get('content-security-policy');
 const nonce = csp.match(/script-src 'self' 'nonce-([^']+)'/)?.[1];
 check(nonce && !/script-src[^;]*unsafe/.test(csp) && csp.includes("frame-ancestors 'none'") && csp.includes("object-src 'none'"), 'CSP stricte sur les scripts');
-const scripts = [...html.matchAll(/<script\b[^>]*>/g)].map(m => m[0]);
+const scripts = [...html.matchAll(/<script\b[^>]*>/gi)].map(m => m[0]);
 check(scripts.length > 0 && scripts.every(s => s.includes(`nonce="${nonce.replace(/\+/g, '&#x2B;')}"`) || s.includes(`nonce="${nonce}"`)), 'chaque balise script porte le nonce de la réponse');
 check(!/<[^>]+\son(click|change|submit|load|error)=/i.test(html), 'aucun gestionnaire inline');
 check((await anonymous('/Auth')).headers.get('content-security-policy') !== csp, 'nonce différent à chaque réponse');
@@ -68,7 +68,7 @@ check(page.headers.getSetCookie().every(c => /httponly/i.test(c) && /samesite=(l
 
 // Les CDN gardent une URL valide et leur empreinte (le TagHelper de nonce a déjà cassé un src contenant @@).
 const views = readdirSync('web-tcg/Views', {recursive: true}).filter(f => f.endsWith('.cshtml')).map(f => readFileSync('web-tcg/Views/' + f, 'utf8')).join('');
-const cdn = [...views.matchAll(/<script\b[^>]*src="https:[^>]*>/g)].map(m => m[0]);
+const cdn = [...views.matchAll(/<script\b[^>]*src="https:[^>]*>/gi)].map(m => m[0]);
 check(cdn.length > 0 && cdn.every(s => /integrity="sha\d+-/.test(s) && s.includes('crossorigin="anonymous"') && !s.includes('@@')), 'scripts CDN avec empreinte et URL valide');
 const huge = await anonymous('/Auth/Login', {method: 'POST', body: 'x'.repeat(11 * 1024 * 1024)}).then(r => r.status, () => 'coupé');
 check(huge === 413 || huge === 'coupé', `requête de 11 Mio refusée (${huge})`);
@@ -172,7 +172,10 @@ function hub(request, origin) {
             }
           });
         } else if (data.type === 1) events.push(data);
-        else if (data.type === 3) pending.get(data.invocationId)?.(data.error || null);
+        else if (data.type === 3) {
+          const done = pending.get(data.invocationId);
+          if (typeof done === 'function') done(data.error || null);
+        }
       }
     });
   });
