@@ -686,11 +686,12 @@ namespace web_tcg.Services
                         cancellationToken);
 
             await _context.Entry(winner).ReloadAsync(cancellationToken);
+            var earned = _rewards.Earned(state.EndReason, state.TurnNumber);
             winner.XP +=
-                _rewards.WinXp;
+                earned.Xp;
 
             winner.CardBalance +=
-                _rewards.WinCardBalance;
+                earned.CardBalance;
 
             match.RewardsGranted =
                 true;
@@ -698,8 +699,8 @@ namespace web_tcg.Services
             await _context.SaveChangesAsync(
                 cancellationToken);
 
-            state.RewardXp = _rewards.WinXp;
-            state.RewardCardBalance = _rewards.WinCardBalance;
+            state.RewardXp = earned.Xp;
+            state.RewardCardBalance = earned.CardBalance;
             await _repository.SaveAsync(state, cancellationToken);
             await rewardTransaction.CommitAsync(cancellationToken);
 
@@ -718,10 +719,10 @@ namespace web_tcg.Services
                             winner.Id,
 
                         xpReward =
-                            _rewards.WinXp,
+                            earned.Xp,
 
                         cardBalanceReward =
-                            _rewards.WinCardBalance,
+                            earned.CardBalance,
 
                         reason =
                             state.EndReason?.ToString()

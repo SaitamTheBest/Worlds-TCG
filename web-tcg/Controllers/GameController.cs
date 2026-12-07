@@ -90,8 +90,11 @@ namespace web_tcg.Controllers
         [HttpPost("CreateTestMatch")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CreateTestMatch(
-            CreateGameRequest request)
+            CreateGameRequest request,
+            [FromServices] IWebHostEnvironment environment)
         {
+            if (!environment.IsDevelopment()) return NotFound();
+
             var userId =
                 User.FindFirstValue(
                     ClaimTypes.NameIdentifier);

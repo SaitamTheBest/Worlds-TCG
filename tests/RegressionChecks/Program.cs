@@ -55,6 +55,8 @@ Check(opponent?.UserId == "alice" && opponent.DeckId == secondDeck && queue.Queu
 await queue.TryEnqueueAndMatchAsync("alice", firstDeck, connectionId: "new");
 queue.Leave("alice", "new");
 Check(queue.QueueCount == 0, "annulation effective");
+Check(NotificationService.LocalPath("/Market") == "/Market" && new[] { "https://evil.example", "//evil.example", "/\\evil.example", "javascript:alert(1)" }.All(url => NotificationService.LocalPath(url) == null),
+    "les notifications ne pointent que vers une page du site");
 
 var players = Enumerable.Range(0, 400).Select(i => $"player-{i}").ToArray();
 var matched = new System.Collections.Concurrent.ConcurrentBag<string>();

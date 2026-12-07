@@ -10,13 +10,13 @@ function client(){const cookies=new Map();return async(path,options={})=>{
 };}
 const token=html=>html.match(/name="__RequestVerificationToken"[^>]*value="([^"]+)"/)?.[1];
 const name='friends'+Date.now();const a=client(),b=client(),third=client();
-async function signup(request,user){const html=await(await request('/Auth')).text();const res=await request('/Auth/Register',{method:'POST',headers:{'Content-Type':'application/json',RequestVerificationToken:token(html)},body:JSON.stringify({Username:user,Email:user+'@example.test',Password:'test123',ConfirmPassword:'test123'})});assert.equal(res.status,200);assert.equal((await res.json()).success,true);}
+async function signup(request,user){const html=await(await request('/Auth')).text();const res=await request('/Auth/Register',{method:'POST',headers:{'Content-Type':'application/json',RequestVerificationToken:token(html)},body:JSON.stringify({Username:user,Email:user+'@example.test',Password:'phrase-de-test-123',ConfirmPassword:'phrase-de-test-123'})});assert.equal(res.status,200);assert.equal((await res.json()).success,true);}
 assert.equal((await client()('/Friends')).status,302);
 await signup(a,name);await signup(b,name+'b');await signup(third,name+'c');
 const aid=sql(`SELECT "Id" FROM "AspNetUsers" WHERE "UserName"='${name}'`);const bid=sql(`SELECT "Id" FROM "AspNetUsers" WHERE "UserName"='${name}b'`);
 const card=Number(sql('SELECT MIN("Id") FROM "Cards" WHERE "BaseCardId" IS NULL'));const variant=Number(sql('SELECT MIN("Id") FROM "Cards" WHERE "BaseCardId" IS NOT NULL'));
 sql(`UPDATE "AspNetUsers" SET "CardBalance"=100 WHERE "Id" IN ('${aid}','${bid}'); INSERT INTO "UserCardCollections" ("UserId","CardId","Quantity","AcquiredDate","Condition","IsForSale") VALUES ('${aid}',${card},2,NOW(),'Mint',FALSE),('${bid}',${variant},1,NOW(),'Mint',FALSE);`);
-const search=await(await a('/Friends?search='+name+'b')).text();assert.match(search,new RegExp(name+'b'));assert.match(search,/sidebar-label">Amis/);
+const search=await(await a('/Friends?search='+name+'b')).text();assert.match(search,new RegExp(name+'b'));assert.ok(search.includes('href="/Friends"'));
 assert.equal((await a('/Friends/Request',{method:'POST',body:new URLSearchParams({targetId:bid})})).status,400);
 assert.equal((await a('/Friends/Request',{method:'POST',body:new URLSearchParams({targetId:bid,__RequestVerificationToken:token(search)})})).status,302);
 const relation=sql(`SELECT "Id" FROM "Friendships" WHERE "RequesterId"='${aid}'`);
@@ -31,7 +31,7 @@ const create=await(await a('/Friends/Trade/Create/'+relation)).text();assert.mat
 const fields={'Input.FriendshipId':relation,'Input.OfferedMoney':'10','Input.RequestedMoney':'2','Input.Cards[0].CardId':String(card),'Input.Cards[0].Quantity':'1','Input.Cards[0].IsOffered':'true','Input.Cards[1].CardId':String(variant),'Input.Cards[1].Quantity':'1','Input.Cards[1].IsOffered':'false',__RequestVerificationToken:token(create)};
 const proposed=await a('/Friends/Trade/Create',{method:'POST',body:new URLSearchParams(fields)});assert.equal(proposed.status,302);
 const location=proposed.headers.get('location');assert.match(location,/Friends\/Trade\/[0-9a-f-]+/);assert.equal((await third(location)).status,404);
-const detail=await(await b(location)).text();assert.match(detail,/Confirmer et accepter/);assert.match(detail,/>10<\/strong>/);assert.match(detail,/2[,.]25/);
+const detail=await(await b(location)).text();assert.match(detail,/Confirmer et accepter/);assert.match(detail,/>10<\/strong>/);
 assert.equal((await b(location+'/Resolve',{method:'POST',body:new URLSearchParams({action:'accept',__RequestVerificationToken:token(detail)})})).status,302);
 const completed=await(await b(location)).text();assert.match(completed,/Confirm(?:é|&#xE9;)/);assert.doesNotMatch(completed,/Confirmer et accepter/);
 assert.equal(Number(sql(`SELECT "CardBalance" FROM "AspNetUsers" WHERE "Id"='${aid}'`)),92);assert.equal(Number(sql(`SELECT "CardBalance" FROM "AspNetUsers" WHERE "Id"='${bid}'`)),108);

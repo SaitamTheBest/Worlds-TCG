@@ -32,7 +32,7 @@
         <h1>Laboratoire des matériaux</h1>
         <form method="get" asp-controller="CardPresentation" asp-action="MaterialLab">
             <label>Carte
-                <select name="id" onchange="this.form.submit()">
+                <select name="id" data-autosubmit>
                     @foreach (var card in cards)
                     {
                         <option value="@card.Id" selected="@(card.Id == Model.Id)">@card.Label</option>
@@ -59,7 +59,7 @@
             <figcaption>Avec matériau (survolez pour l’éclairer)</figcaption>
         </figure>
 
-        <form class="lab-controls" onsubmit="return false">
+        <form class="lab-controls" data-no-submit>
             <label>Matériau <select id="lab-material"></select></label>
             <label>Motif <select id="lab-pattern"></select></label>
             <label>Teinte du métal <input type="color" id="lab-tint" /></label>

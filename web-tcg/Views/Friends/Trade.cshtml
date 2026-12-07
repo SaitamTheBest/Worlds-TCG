@@ -8,7 +8,7 @@
     <a class="friends-back" asp-action="Conversation" asp-route-id="@trade.FriendshipId">← Conversation</a>
     <header class="friends-header"><h1>Échange : @Model.ProposerName ↔ @Model.RecipientName</h1><strong>@status</strong></header>
     @await Html.PartialAsync("_Feedback")
-    <p class="friends-refresh" data-friends-refresh hidden>Le statut de l'échange a changé. <button onclick="location.reload()" type="button">Actualiser</button></p>
+    <p class="friends-refresh" data-friends-refresh hidden>Le statut de l'échange a changé. <button data-reload type="button">Actualiser</button></p>
     <div class="friends-trade-columns">
     @foreach(var offered in new[]{true,false}) {
         <section class="friends-panel"><h2>@(offered?Model.ProposerName:Model.RecipientName) donne</h2>

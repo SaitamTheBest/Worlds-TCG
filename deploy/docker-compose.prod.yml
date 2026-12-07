@@ -1,20 +1,36 @@
+x-logging: &logging
+  driver: json-file
+  options: {max-size: 10m, max-file: '5'}
+x-hardening: &hardening
+  security_opt: ['no-new-privileges:true']
+  logging: *logging
 services:
   uploads-init:
+    <<: *hardening
     image: ${APP_IMAGE:?}
     user: root
     entrypoint: [sh, -c, "mkdir -p /app/wwwroot/uploads/cards /app/wwwroot/uploads/avatars /keys && chown -R 1654:1654 /app/wwwroot/uploads /keys"]
     volumes: [uploads_data:/app/wwwroot/uploads, protection_keys:/keys]
     network_mode: none
   web-tcg:
+    <<: *hardening
     image: ${APP_IMAGE:?}
     restart: unless-stopped
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs: [/tmp]
+    pids_limit: 512
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: http://+:8080
       Database__Host: postgres
       Database__Name: ${POSTGRES_DB:?}
-      Database__User: ${POSTGRES_USER:?}
-      Database__Password: ${POSTGRES_PASSWORD:?}
+      # Compte sans superdroits après deploy/db-app-role.sql ; sinon le compte d'initialisation.
+      Database__User: ${APP_DB_USER:-${POSTGRES_USER}}
+      Database__Password: ${APP_DB_PASSWORD:-${POSTGRES_PASSWORD}}
+      Security__SecureCookies: 'true'
+      # web-tcg et localhost : contrôles de santé et supervision internes.
+      AllowedHosts: ${APP_DOMAIN:?};localhost;127.0.0.1;web-tcg
       PublicSite__BaseUrl: https://${APP_DOMAIN:?}
       ReverseProxy__KnownProxy: 172.30.42.2
       DataProtection__KeysPath: /keys
@@ -24,7 +40,7 @@ services:
       Email__FromAddress: ${MAIL_FROM:?}
       Email__FromName: ${MAIL_FROM_NAME:-Worlds TCG}
     volumes: [uploads_data:/app/wwwroot/uploads, protection_keys:/keys]
-    networks: [default, proxy]
+    networks: [default, proxy, data]
     depends_on:
       uploads-init: {condition: service_completed_successfully}
       postgres: {condition: service_healthy}
@@ -36,7 +52,9 @@ services:
       start_period: 60s
       retries: 12
   postgres:
+    <<: *hardening
     image: postgres:17
+    networks: [data]
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:?}
@@ -49,6 +67,7 @@ services:
       timeout: 5s
       retries: 20
   smtp:
+    <<: *hardening
     image: boky/postfix:v5.2.1
     restart: unless-stopped
     environment:
@@ -60,17 +79,26 @@ services:
       POSTFIX_smtp_tls_security_level: verify
     volumes: [mail_queue:/var/spool/postfix]
   caddy:
+    <<: *hardening
     image: caddy:2-alpine
     restart: unless-stopped
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    read_only: true
+    tmpfs: [/tmp]
     ports: ['80:80', '443:443']
     environment:
       APP_DOMAIN: ${APP_DOMAIN:?}
       ACME_EMAIL: ${ACME_EMAIL:?}
+      HSTS_MAX_AGE: ${HSTS_MAX_AGE:-86400}
     volumes: [./Caddyfile:/etc/caddy/Caddyfile:ro, ./monitoring/caddy:/etc/caddy/monitoring:ro, caddy_data:/data, caddy_config:/config]
     networks:
       proxy: {ipv4_address: 172.30.42.2}
     depends_on: [web-tcg]
 networks:
+  # Base de données : aucun accès sortant ni entrant en dehors de l'application et des sauvegardes.
+  data:
+    internal: true
   default:
     ipam:
       config: [{subnet: 172.30.40.0/24}]

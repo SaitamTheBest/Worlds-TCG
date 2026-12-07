@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using web_tcg.Data.Entities;
 
 namespace web_tcg.Controllers
@@ -51,6 +52,7 @@ namespace web_tcg.Controllers
 
         [HttpPost("Login")]
         [ValidateAntiForgeryToken]
+        [EnableRateLimiting("login")]
         public async Task<IActionResult> Login(
             [FromBody] LoginRequest request)
         {
@@ -107,9 +109,10 @@ namespace web_tcg.Controllers
                 // On ne révèle pas si le compte existe.
                 if (user == null)
                 {
+                    // Le champ peut contenir un e-mail ou un mot de passe tapé par erreur : on ne le journalise pas.
                     _logger.LogWarning(
-                        "Échec de connexion : compte inexistant pour {Username}",
-                        request.Username);
+                        "Échec de connexion : compte inexistant, ip={Ip}",
+                        HttpContext.Connection.RemoteIpAddress);
 
                     return Unauthorized(new AuthResponse
                     {
@@ -181,8 +184,7 @@ namespace web_tcg.Controllers
             {
                 _logger.LogError(
                     ex,
-                    "Erreur pendant la connexion de {Username}",
-                    request.Username);
+                    "Erreur pendant la connexion.");
 
                 return StatusCode(500, new AuthResponse
                 {
@@ -198,6 +200,7 @@ namespace web_tcg.Controllers
 
         [HttpPost("Register")]
         [ValidateAntiForgeryToken]
+        [EnableRateLimiting("register")]
         public async Task<IActionResult> Register(
             [FromBody] RegisterRequest request)
         {
@@ -345,9 +348,8 @@ namespace web_tcg.Controllers
                 }
 
                 _logger.LogInformation(
-                    "Compte créé : {Username} ({Email})",
-                    request.Username,
-                    request.Email);
+                    "Compte créé : {Username}",
+                    request.Username);
 
                 // ----------------------------------------------------
                 // Connexion automatique

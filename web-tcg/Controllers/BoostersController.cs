@@ -89,7 +89,7 @@ namespace web_tcg.Controllers
         /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Open(int id)
+        public async Task<IActionResult> Open(int id, Guid? requestId = null)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -119,6 +119,17 @@ namespace web_tcg.Controllers
                     return Unauthorized();
                 }
 
+                // Sous le verrou : un double envoi retrouve l'ouverture déjà payée.
+                var replayed = requestId == null ? null : await _context.BoosterOpenings.AsNoTracking()
+                    .Where(x => x.UserId == userId && x.RequestId == requestId)
+                    .Select(x => (int?)x.Id).FirstOrDefaultAsync();
+                if (replayed != null)
+                {
+                    await transaction.RollbackAsync();
+                    TempData[CurrentOpeningTempDataKey] = replayed.Value;
+                    return RedirectToAction(nameof(OpenResult));
+                }
+
                 var boosterPrice = cardSet.BoosterPrice;
 
                 if (user.Balance < boosterPrice)
@@ -141,6 +152,7 @@ namespace web_tcg.Controllers
                 {
                     UserId = userId,
                     PricePaid = boosterPrice,
+                    RequestId = requestId,
                     OpenedAt = DateTime.UtcNow
                 };
 

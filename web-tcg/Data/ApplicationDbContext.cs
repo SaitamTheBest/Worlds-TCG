@@ -202,6 +202,9 @@ namespace web_tcg.Data
                 .HasColumnType("timestamp with time zone");
 
             modelBuilder.Entity<BoosterOpening>()
+                .HasIndex(x => new { x.UserId, x.RequestId }).IsUnique();
+
+            modelBuilder.Entity<BoosterOpening>()
                 .HasMany(x => x.Cards)
                 .WithOne(x => x.BoosterOpening)
                 .HasForeignKey(x => x.BoosterOpeningId)

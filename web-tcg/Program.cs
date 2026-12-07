@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
 using System.Net;
+using Microsoft.AspNetCore.SignalR;
+using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -15,6 +17,12 @@ using Prometheus;
 using web_tcg.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.AddServerHeader = false;
+    // Au-dessus du plus gros envoi légitime (illustration admin de 8 Mo).
+    options.Limits.MaxRequestBodySize = SecurityHeaders.MaxBodyBytes;
+});
 var monitoringEnabled = builder.Configuration.GetValue<bool>("Monitoring:Enabled");
 if (monitoringEnabled) {
     builder.Services.AddMetricServer(options => options.Port = 9091);
@@ -46,7 +54,7 @@ builder.Services.AddDbContext<ApplicationDbContext>((services,options) => {
 builder.Services
     .AddIdentity<ApplicationUser, IdentityRole>(options =>
     {
-        options.Password.RequiredLength = 6;
+        options.Password.RequiredLength = 10;
         options.Password.RequireDigit = false;
         options.Password.RequireLowercase = false;
         options.Password.RequireUppercase = false;
@@ -63,7 +71,18 @@ builder.Services
             TimeSpan.FromMinutes(5);
     })
     .AddEntityFrameworkStores<ApplicationDbContext>()
-    .AddDefaultTokenProviders();
+    .AddDefaultTokenProviders()
+    .AddPasswordValidator<CommonPasswordValidator>();
+
+// Activé par la production HTTPS ; le Compose local reste utilisable en http://localhost.
+var secureCookies = builder.Configuration.GetValue<bool>("Security:SecureCookies");
+if (secureCookies)
+{
+    builder.Services.Configure<Microsoft.AspNetCore.Antiforgery.AntiforgeryOptions>(o =>
+    { o.Cookie.Name = "__Host-WorldsTCG.Csrf"; o.Cookie.SecurePolicy = CookieSecurePolicy.Always; });
+    builder.Services.Configure<Microsoft.AspNetCore.Mvc.CookieTempDataProviderOptions>(o =>
+    { o.Cookie.Name = "__Host-WorldsTCG.TempData"; o.Cookie.SecurePolicy = CookieSecurePolicy.Always; });
+}
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
@@ -83,8 +102,12 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Cookie.HttpOnly = true;
     options.Cookie.SameSite = SameSiteMode.Lax;
 
-    // En production ton site devra être en HTTPS.
     options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+    if (secureCookies)
+    {
+        options.Cookie.Name = "__Host-WorldsTCG.Auth";
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    }
 });
 
 builder.Services.Configure<DataProtectionTokenProviderOptions>(o => o.TokenLifespan = TimeSpan.FromMinutes(30));
@@ -105,12 +128,27 @@ builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     o.OnRejected = async (context, cancellation) =>
-        await context.HttpContext.Response.WriteAsync("Trop de demandes. Réessayez dans 15 minutes.", cancellation);
+        await context.HttpContext.Response.WriteAsJsonAsync(
+            new { success = false, message = "Trop de demandes. Réessayez dans quelques minutes." }, cancellation);
+    static string Ip(HttpContext context) => context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+    RateLimitPartition<string> Window(string key, string setting, int fallback, TimeSpan window) =>
+        RateLimitPartition.GetFixedWindowLimiter(key, _ => new FixedWindowRateLimiterOptions
+        { PermitLimit = builder.Configuration.GetValue($"RateLimiting:{setting}", fallback), Window = window, QueueLimit = 0 });
+    // Le verrouillage Identity protège un compte ; ces fenêtres freinent un attaquant qui change de compte.
+    o.AddPolicy("login", context => Window(Ip(context), "LoginPer5Minutes", 20, TimeSpan.FromMinutes(5)));
+    o.AddPolicy("register", context => Window(Ip(context), "RegisterPerHour", 10, TimeSpan.FromHours(1)));
+    // Toutes les écritures, par compte (par adresse si anonyme). Les lectures restent libres.
+    o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
+        HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method)
+            || context.Request.Path.StartsWithSegments("/hubs")
+            ? RateLimitPartition.GetNoLimiter("read")
+            : Window(context.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? Ip(context), "WritesPerMinute", 120, TimeSpan.FromMinutes(1)));
     o.AddPolicy("password-recovery", context => RateLimitPartition.GetFixedWindowLimiter(
         context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(15), QueueLimit = 0 }));
 });
-builder.Services.AddSignalR();
+builder.Services.AddSingleton<HubRateLimit>();
+builder.Services.AddSignalR(options => options.AddFilter<HubRateLimit>());
 builder.Services.AddScoped<MarketService>();
 builder.Services.AddScoped<FriendsService>();
 builder.Services.AddScoped<FriendDuelService>();
@@ -252,8 +290,9 @@ app.UseStatusCodePagesWithReExecute("/Error/{0}");
 app.UseHttpsRedirection();
 app.UseRouting();
 if (monitoringEnabled) app.UseHttpMetrics();
-app.UseRateLimiter();
 app.UseAuthentication();
+app.UseSecurityBoundary();
+app.UseRateLimiter();
 app.UseAuthorization();
 
 // Middleware pour rediriger les utilisateurs non authentifiés

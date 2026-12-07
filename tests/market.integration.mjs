@@ -19,7 +19,7 @@ const name='market'+Date.now();
 const seller=client(), buyer=client();
 async function signup(request,username) {
   const html=await (await request('/Auth')).text();
-  const response=await request('/Auth/Register',{method:'POST',headers:{'Content-Type':'application/json',RequestVerificationToken:token(html)},body:JSON.stringify({Username:username,Email:username+'@example.test',Password:'test123',ConfirmPassword:'test123'})});
+  const response=await request('/Auth/Register',{method:'POST',headers:{'Content-Type':'application/json',RequestVerificationToken:token(html)},body:JSON.stringify({Username:username,Email:username+'@example.test',Password:'phrase-de-test-123',ConfirmPassword:'phrase-de-test-123'})});
   assert.equal(response.status,200); assert.equal((await response.json()).success,true);
 }
 assert.equal((await client()('/Market')).status,302,'marché inaccessible sans authentification');

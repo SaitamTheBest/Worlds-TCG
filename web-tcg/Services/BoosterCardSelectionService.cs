@@ -31,7 +31,7 @@ namespace web_tcg.Services
             if (count == 0)
                 throw new InvalidOperationException($"Aucune carte disponible pour le drop {rarity} dans l'extension {cardSetId}.");
 
-            return await query.OrderBy(x => x.Id).Skip(Random.Shared.Next(count)).FirstAsync();
+            return await query.OrderBy(x => x.Id).Skip(web_tcg.Infrastructure.SecureRandom.Shared.Next(count)).FirstAsync();
         }
 
         // Partagé par le tirage et l'affichage des taux : mêmes cartes éligibles.

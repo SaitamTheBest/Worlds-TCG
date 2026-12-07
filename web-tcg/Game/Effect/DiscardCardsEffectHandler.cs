@@ -27,7 +27,7 @@ namespace web_tcg.Game.Effects
                  i++)
             {
                 var index =
-                    Random.Shared.Next(
+                    web_tcg.Infrastructure.SecureRandom.Shared.Next(
                         opponent.Hand.Count);
 
                 var card =

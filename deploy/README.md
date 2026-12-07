@@ -98,6 +98,8 @@ Avant une mise à jour après le premier déploiement, une sauvegarde SQL est é
 
 Si le démarrage ou HTTPS échoue, le script tente de rétablir l'image précédente. Les migrations démarrent avec l'application ; une migration incompatible exige une restauration manuelle de la sauvegarde SQL, pas un retour automatique du schéma. Une mise à jour peut interrompre temporairement les connexions et parties en cours. Aucun accès au VPS ni envoi réel n'a été effectué pendant la préparation locale.
 
+Sauvegardes chiffrées, durcissement et checklist : voir [SECURITY.md](../SECURITY.md).
+
 ## Validation locale du code
 
 ```sh

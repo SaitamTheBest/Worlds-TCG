@@ -1,11 +1,42 @@
 {
     email {$ACME_EMAIL}
+    # Pas de délai d'écriture : il couperait les WebSockets du jeu.
+    servers {
+        timeouts {
+            read_header 10s
+            read_body 60s
+            idle 2m
+        }
+        max_header_size 32KB
+    }
 }
 
 import /etc/caddy/monitoring/*.caddy
 {$APP_DOMAIN} {
+    # TLS 1.2/1.3, certificats ACME et redirection HTTP -> HTTPS : réglages par défaut de Caddy.
     encode zstd gzip
-    header Referrer-Policy "no-referrer"
-    header X-Content-Type-Options "nosniff"
+    # Montée progressive (docs/security/deployment.md). Ni includeSubDomains ni preload.
+    header Strict-Transport-Security "max-age={$HSTS_MAX_AGE:86400}"
+    header -Server
+    # Les en-têtes applicatifs (CSP, etc.) viennent de l'application ; ceux-ci couvrent les erreurs du proxy.
+    header ?Referrer-Policy "no-referrer"
+    header ?X-Content-Type-Options "nosniff"
+    request_body {
+        max_size 11MB
+    }
+    log {
+        output stdout
+        format filter {
+            wrap json
+            # Le lien de réinitialisation porte un jeton : il ne doit pas finir dans les journaux.
+            fields {
+                request>uri query {
+                    replace token REDACTED
+                    replace userId REDACTED
+                    replace access_token REDACTED
+                }
+            }
+        }
+    }
     reverse_proxy web-tcg:8080
 }
