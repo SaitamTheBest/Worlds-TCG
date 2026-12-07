@@ -53,7 +53,7 @@ services:
       retries: 12
   postgres:
     <<: *hardening
-    image: postgres:17
+    image: postgres:19
     networks: [data]
     restart: unless-stopped
     environment:
