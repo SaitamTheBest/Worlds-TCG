@@ -17,6 +17,12 @@ export function valuesFor(env) {
   if (!['587','2525'].includes(values.SMTP_PORT)) throw new Error('Utilisez un port SMTP STARTTLS : 587 ou 2525');
   values.MAIL_FROM_NAME = env.MAIL_FROM_NAME || 'Worlds TCG';
   if (/[\r\n\0]/.test(values.MAIL_FROM_NAME)) throw new Error('MAIL_FROM_NAME invalide');
+  if (env.APP_DB_USER || env.APP_DB_PASSWORD) {
+    if (!/^[a-z_][a-z0-9_]{0,62}$/.test(env.APP_DB_USER || '')) throw new Error('APP_DB_USER invalide');
+    if (!env.APP_DB_PASSWORD || /[\r\n\0]/.test(env.APP_DB_PASSWORD)) throw new Error('Paramètre manquant ou invalide : APP_DB_PASSWORD');
+    values.APP_DB_USER = env.APP_DB_USER;
+    values.APP_DB_PASSWORD = env.APP_DB_PASSWORD;
+  }
   values.MONITORING_ENABLED = env.MONITORING_ENABLED || 'false';
   if (!['true','false'].includes(values.MONITORING_ENABLED)) throw new Error('MONITORING_ENABLED invalide');
   if (values.MONITORING_ENABLED === 'true') {
@@ -44,7 +50,7 @@ export function prepareBundle(env, directory='deployment-bundle') {
   mkdirSync(directory,{recursive:true,mode:0o700});
   writeFileSync(join(directory,'runtime.env'),configuration(env),{mode:0o600});
   writeFileSync(join(directory,'registry-token'),env.GITHUB_TOKEN || '',{mode:0o600});
-  for (const file of ['docker-compose.prod.yml','docker-compose.monitoring.yml','Caddyfile','remote-deploy.sh']) copyFileSync(`deploy/${file}`,join(directory,file));
+  for (const file of ['docker-compose.prod.yml','docker-compose.monitoring.yml','Caddyfile','remote-deploy.sh','backup.sh','restore-check.sh','db-app-role.sql']) copyFileSync(`deploy/${file}`,join(directory,file));
   cpSync('deploy/monitoring',join(directory,'monitoring'),{recursive:true});
   // Reusing a bundle must not leave an active host or secret behind when disabled.
   rmSync(join(directory,'monitoring/caddy/grafana.caddy'),{force:true});

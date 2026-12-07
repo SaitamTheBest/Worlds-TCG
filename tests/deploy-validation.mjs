@@ -18,9 +18,14 @@ try {
  assert.equal(result.networks.proxy.ipam.config[0].ip_range,'172.30.42.128/25');
  assert.equal(result.services['uploads-init'].network_mode,'none');
  assert.deepEqual(Object.keys(result.services.caddy.networks),['proxy']);
- assert.deepEqual(Object.keys(result.services.postgres.networks),['default']);
+ assert.deepEqual(Object.keys(result.services.postgres.networks),['data']);
+ assert.equal(result.networks.data.internal,true);
  assert.deepEqual(Object.keys(result.services.smtp.networks),['default']);
- assert.deepEqual(Object.keys(result.services['web-tcg'].networks).sort(),['default','proxy']);
+ assert.deepEqual(Object.keys(result.services['web-tcg'].networks).sort(),['data','default','proxy']);
+ assert.equal(result.services['web-tcg'].environment.Security__SecureCookies,'true');
+ assert.equal(result.services['web-tcg'].read_only,true);
+ assert.deepEqual(result.services['web-tcg'].cap_drop,['ALL']);
+ assert.equal(result.services['web-tcg'].environment.Database__User,'test');
  assert.equal(result.services.smtp.environment.POSTFIX_smtp_tls_security_level,'verify');
  const monitoringDir=join(directory,'bundle');
  prepareBundle({APP_IMAGE:'ghcr.io/owner/app:'+'a'.repeat(40),APP_DOMAIN:'worlds-tcg.com',ACME_EMAIL:'test@example.test',POSTGRES_DB:'test',POSTGRES_USER:'test',POSTGRES_PASSWORD:password,SMTP_HOST:'smtp-relay.brevo.com',SMTP_USERNAME:'fake',SMTP_PASSWORD:'fake',MAIL_FROM:'no-reply@worlds-tcg.com',MONITORING_ENABLED:'true',GRAFANA_ADMIN_PASSWORD:password+'long',POSTGRES_MONITOR_PASSWORD:password+'monitor',ALERT_EMAIL:'admin@example.test',MONITORING_DISCORD_WEBHOOK_URL:'https://discord.com/api/webhooks/123/fake-token'},monitoringDir);

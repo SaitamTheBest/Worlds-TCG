@@ -54,13 +54,20 @@ namespace web_tcg.Services
                 Title = title.Trim(),
                 Message = message.Trim(),
                 Type = type,
-                ActionUrl = string.IsNullOrWhiteSpace(actionUrl) ? null : actionUrl.Trim(),
+                ActionUrl = LocalPath(actionUrl),
                 IsRead = false,
                 CreatedAt = DateTime.UtcNow
             };
 
             _context.Notifications.Add(notification);
             return notification;
+        }
+
+        // Le navigateur suit ce lien : chemin du site seulement (ni javascript:, ni autre domaine).
+        public static string? LocalPath(string? url)
+        {
+            var path = url?.Trim();
+            return path is ['/', ..] && !path.StartsWith("//") && !path.Contains('\\') && !path.Any(char.IsControl) ? path : null;
         }
 
         public Task PublishAsync(Notification notification, CancellationToken cancellationToken = default)

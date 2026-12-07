@@ -232,6 +232,10 @@ La réinitialisation du mot de passe utilise un lien temporaire envoyé par mail
 
 Les fichiers texte du projet sont enregistrés en **UTF-8** pour conserver les accents et les symboles monétaires.
 
+## Sécurité
+
+Protections, déploiement sécurisé et signalement d'une faille : [SECURITY.md](SECURITY.md).
+
 ## Licence
 
 Le code est distribué sous [licence MIT](LICENSE). Les droits sur les images, logos et autres médias doivent être vérifiés séparément avant leur réutilisation.

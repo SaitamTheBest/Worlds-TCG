@@ -51,6 +51,8 @@ services:
 
     restart: unless-stopped
 
+    security_opt: ["no-new-privileges:true"]
+
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
       ASPNETCORE_URLS: http://+:8080
@@ -63,7 +65,8 @@ services:
         Password=${POSTGRES_PASSWORD:?Définir POSTGRES_PASSWORD dans .env}
 
     ports:
-      - "${WEB_PORT:-8080}:8080"
+      # Accessible depuis ce poste seulement ; WEB_BIND=0.0.0.0 pour ouvrir au réseau local (HTTP en clair).
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8080}:8080"
 
     volumes:
       - uploads_data:/app/wwwroot/uploads

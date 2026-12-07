@@ -19,7 +19,7 @@ try {
  const current={services:{},networks:resolved.networks};
  for(const name of ['postgres','smtp','web-tcg','caddy']) current.services[name]=stub(resolved.services[name].networks);
  for(const network of Object.values(current.networks)) delete network.name;
- const old={services:{postgres:current.services.postgres,smtp:current.services.smtp,'web-tcg':stub({default:current.services['web-tcg'].networks.default}),caddy:stub({default:{ipv4_address:'172.30.40.2'}})},networks:{default:current.networks.default}};
+ const old={services:{postgres:stub({default:null}),smtp:current.services.smtp,'web-tcg':stub({default:current.services['web-tcg'].networks.default}),caddy:stub({default:{ipv4_address:'172.30.40.2'}})},networks:{default:current.networks.default}};
  writeFileSync(oldFile,JSON.stringify(old));writeFileSync(newFile,JSON.stringify(current));
  compose(oldFile,'up','-d','postgres');
  const backend=()=>JSON.parse(docker(['network','inspect',`${project}_default`]))[0];
@@ -27,9 +27,7 @@ try {
  assert.equal(database.IPv4Address,'172.30.40.2/24');
  compose(oldFile,'up','-d','smtp','web-tcg');
  assert.throws(()=>compose(oldFile,'up','-d','caddy'),/Address already in use/,'ancien conflit reproduit');
- const databaseId=docker(['inspect','--format','{{.Id}}',`${project}-postgres-1`]).trim();
  compose(newFile,'up','-d');
- assert.equal(docker(['inspect','--format','{{.Id}}',`${project}-postgres-1`]).trim(),databaseId,'conteneur backend conservé');
  const proxy=JSON.parse(docker(['network','inspect',`${project}_proxy`]))[0];
  const caddy=Object.values(proxy.Containers).find(c=>c.Name===`${project}-caddy-1`);
  const app=Object.values(proxy.Containers).find(c=>c.Name===`${project}-web-tcg-1`);
@@ -37,7 +35,9 @@ try {
  assert.ok(Number(app.IPv4Address.split('/')[0].split('.').at(-1))>=128);
  assert.ok(!Object.values(backend().Containers).some(c=>c.Name===`${project}-caddy-1`));
  docker(['exec',`${project}-caddy-1`,'ping','-c','1','-W','3','web-tcg']);
- console.log('Docker : ancien conflit reproduit, migration sans recréer PostgreSQL, IP réservée et accès Caddy/application vérifiés.');
+ docker(['exec',`${project}-web-tcg-1`,'ping','-c','1','-W','3','postgres']);
+ for(const name of ['caddy','smtp']) assert.throws(()=>docker(['exec',`${project}-${name}-1`,'ping','-c','1','-W','2','postgres']),`${name} ne doit pas joindre la base`);
+ console.log('Docker : ancien conflit reproduit, migration, IP réservée, base isolée de Caddy et SMTP vérifiées.');
 } finally {
  try { compose(newFile,'down','--remove-orphans'); } finally { rmSync(directory,{recursive:true,force:true}); }
 }

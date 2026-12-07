@@ -29,6 +29,8 @@ if [[ -n "$previous" && "$previous" != "$release" && -f "$previous/runtime.env" 
   fi
   mkdir -p "$base/backups"
   "${previous_compose[@]}" exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB"' > "$base/backups/$(date -u +%Y%m%dT%H%M%SZ)-$revision.sql"
+  # Garder les dix derniers instantanés d'avant déploiement.
+  ls -1t "$base"/backups/*.sql 2>/dev/null | tail -n +11 | xargs -r rm -f --
 fi
 # Laisser terminer l'initialisation de Grafana sur les petits VPS.
 if "${compose[@]}" up -d --no-build --remove-orphans --wait --wait-timeout 420; then

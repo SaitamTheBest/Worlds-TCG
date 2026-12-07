@@ -140,7 +140,7 @@ services:
     image: postgres:17
     restart: 'no'
     mem_limit: 32m
-    networks: [default]
+    networks: [data]
     environment:
       PGHOST: postgres
       PGUSER: ${POSTGRES_USER:?}
@@ -157,7 +157,7 @@ services:
     image: quay.io/prometheuscommunity/postgres-exporter:v0.20.1
     mem_limit: 48m
     cpus: 0.2
-    networks: [monitoring, default]
+    networks: [monitoring, data]
     environment:
       DATA_SOURCE_USER: worlds_monitor
       DATA_SOURCE_PASS: ${POSTGRES_MONITOR_PASSWORD:?}

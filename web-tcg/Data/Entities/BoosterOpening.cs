@@ -24,6 +24,11 @@ namespace web_tcg.Data.Entities
         public DateTime OpenedAt { get; set; } = DateTime.UtcNow;
 
         /// <summary>
+        /// Identifiant du formulaire d'achat : un même envoi rejoué ne débite qu'une fois.
+        /// </summary>
+        public Guid? RequestId { get; set; }
+
+        /// <summary>
         /// Cartes obtenues lors de l'ouverture.
         /// </summary>
         public ICollection<BoosterOpeningCard> Cards { get; set; } = new List<BoosterOpeningCard>();

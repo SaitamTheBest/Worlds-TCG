@@ -48,6 +48,22 @@ jobs:
           version=$(dotnet --version)
           echo "SDK sélectionné : $version"
           [[ "$version" == 10.0.* ]]
+      - name: Rechercher des secrets dans les fichiers suivis
+        run: node tests/secret-scan.mjs
+      - name: Auditer les dépendances et produire leur inventaire (SBOM)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir sbom
+          (cd web-tcg && npm audit --audit-level=high && npm sbom --package-lock-only --sbom-format cyclonedx > ../sbom/npm.cdx.json)
+          dotnet restore web-tcg/web-tcg.csproj -p:NuGetAudit=false
+          dotnet list web-tcg/web-tcg.csproj package --include-transitive --format json > sbom/nuget.json
+          dotnet list web-tcg/web-tcg.csproj package --vulnerable --include-transitive --format json > sbom/nuget-vulnerable.json
+          if grep -qE '"severity": *"(High|Critical)"' sbom/nuget-vulnerable.json; then cat sbom/nuget-vulnerable.json; exit 1; fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sbom
+          path: sbom/
       - run: node --test .github/scripts/release.test.mjs .github/scripts/prepare-deploy.test.mjs tests/frontend-regressions.test.cjs tests/friends-pagination.test.cjs tests/inventory-discard.test.cjs tests/popup-confirmation.test.cjs tests/friend-duel.test.cjs tests/booster-sounds.test.cjs tests/card-materials.test.cjs
       - run: dotnet run --project tests/RegressionChecks/RegressionChecks.csproj -p:NuGetAudit=false
       - name: Vérifier les enchères concurrentes et les transferts
@@ -95,6 +111,17 @@ jobs:
       - name: Nettoyer la pile de test
         if: always()
         run: docker compose -p worlds-tcg-recovery-test -f tests/password-recovery.compose.yml down -v
+      - name: Vérifier la sécurité dans une pile isolée
+        env:
+          TEST_APP_IMAGE: worlds-tcg:ci
+        run: |
+          docker compose -p worlds-tcg-security-test -f tests/password-recovery.compose.yml up -d --wait --wait-timeout 240
+          node tests/security.integration.mjs
+      - name: Nettoyer la pile de sécurité
+        if: always()
+        env:
+          TEST_APP_IMAGE: worlds-tcg:ci
+        run: docker compose -p worlds-tcg-security-test -f tests/password-recovery.compose.yml down -v
 
 
   publish:
@@ -147,6 +174,8 @@ jobs:
           POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
           POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          APP_DB_USER: ${{ secrets.APP_DB_USER }}
+          APP_DB_PASSWORD: ${{ secrets.APP_DB_PASSWORD }}
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
           SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}

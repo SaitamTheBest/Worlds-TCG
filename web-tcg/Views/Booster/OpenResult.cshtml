@@ -114,6 +114,7 @@
                 <form asp-controller="Booster" asp-action="Open" method="post">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="id" value="@Model.CardSetId" />
+                    <input type="hidden" name="requestId" value="@Guid.NewGuid()" />
                     <button type="submit" class="bo-btn bo-btn-gold">Ouvrir un autre booster</button>
                 </form>
             }
@@ -141,8 +142,8 @@
 </div>
 
 @section Scripts {
-    <script defer src="https://cdn.jsdelivr.net/npm/gsap@@3.12.2/dist/CustomEase.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/gsap@@3.12.2/dist/MotionPathPlugin.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.2/dist/CustomEase.min.js" integrity="sha384-yfIdAE5OcivpbP6ZhPIgP3N3ZBm5Rdk4qDRjSX1/1+a59RnyqUPdVMYdu67lTDbX" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.2/dist/MotionPathPlugin.min.js" integrity="sha384-3ojuANu/m5q75oZ3Lj5Hm/dGaIXI5g8363dy1DJyD5hjcyxQnnCCSYtJj+ixqt2p" crossorigin="anonymous"></script>
     <script src="~/js/booster-logic.js" asp-append-version="true"></script>
     <script src="~/js/booster-audio.js" asp-append-version="true"></script>
     <script src="~/js/booster-pack.js" asp-append-version="true"></script>

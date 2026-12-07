@@ -49,7 +49,7 @@ namespace web_tcg.Game
 
         public BoosterRarityGenerator(Random? random = null)
         {
-            _random = random ?? Random.Shared;
+            _random = random ?? web_tcg.Infrastructure.SecureRandom.Shared;
         }
 
         public BoosterRarity Generate(

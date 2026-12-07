@@ -34,7 +34,7 @@ namespace web_tcg.Game.Engine
             Draw(state.PlayerTwo, 5);
 
             state.FirstPlayerId =
-                Random.Shared.Next(0, 2) == 0
+                web_tcg.Infrastructure.SecureRandom.Shared.Next(0, 2) == 0
                     ? state.PlayerOne.UserId
                     : state.PlayerTwo.UserId;
 
@@ -1042,7 +1042,7 @@ namespace web_tcg.Game.Engine
                  i--)
             {
                 var j =
-                    Random.Shared.Next(
+                    web_tcg.Infrastructure.SecureRandom.Shared.Next(
                         i + 1);
 
                 (cards[i], cards[j]) =

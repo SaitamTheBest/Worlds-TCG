@@ -15,7 +15,7 @@ public sealed class ResetPasswordViewModel
     [Required] public string UserId { get; set; } = string.Empty;
     [Required] [StringLength(4096)] public string Token { get; set; } = string.Empty;
     [Required(ErrorMessage = "Veuillez saisir un nouveau mot de passe.")]
-    [StringLength(128, MinimumLength = 6, ErrorMessage = "Le mot de passe doit contenir entre 6 et 128 caractères.")]
+    [StringLength(128, MinimumLength = 10, ErrorMessage = "Le mot de passe doit contenir entre 10 et 128 caractères.")]
     [DataType(DataType.Password)] public string Password { get; set; } = string.Empty;
     [Required(ErrorMessage = "Veuillez confirmer le mot de passe.")]
     [Compare(nameof(Password), ErrorMessage = "Les mots de passe ne correspondent pas.")]

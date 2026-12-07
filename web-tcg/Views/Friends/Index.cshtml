@@ -30,7 +30,7 @@
         </header>
 
         @await Html.PartialAsync("_Feedback")
-        <p class="friends-refresh" data-friends-refresh hidden>Votre liste d'amis a changé. <button type="button" onclick="location.reload()">Actualiser</button></p>
+        <p class="friends-refresh" data-friends-refresh hidden>Votre liste d'amis a changé. <button type="button" data-reload>Actualiser</button></p>
 
         @if (Model.Search.Length > 0)
         {

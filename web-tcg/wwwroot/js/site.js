@@ -63,3 +63,11 @@
 
     setInterval(updateCountdown, 1000);
 });
+
+// Remplacent les attributs onclick/onchange, que la CSP interdit.
+document.addEventListener("change", event => {
+    if (event.target.closest("[data-autosubmit]")) event.target.form?.requestSubmit();
+});
+document.addEventListener("click", event => {
+    if (event.target.closest("[data-reload]")) location.reload();
+});

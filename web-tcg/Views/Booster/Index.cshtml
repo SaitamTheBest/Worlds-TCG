@@ -62,6 +62,7 @@
                                 <form asp-controller="Booster" asp-action="Open" method="post" class="shop-open">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="id" value="@cardSet.Id" />
+                                    <input type="hidden" name="requestId" value="@Guid.NewGuid()" />
                                     <button type="submit" class="shop-btn shop-btn-gold">
                                         <span>Ouvrir ce booster</span>
                                         @if (cardSet.BoosterPrice > 0)

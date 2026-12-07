@@ -1,0 +1,13 @@
+# HTTPS/WSS local avec l'autorité interne de Caddy. Jamais en production.
+{
+    auto_https disable_redirects
+}
+https://localhost:8443 {
+    tls internal
+    encode zstd gzip
+    header -Server
+    request_body {
+        max_size 11MB
+    }
+    reverse_proxy web-tcg:8080
+}

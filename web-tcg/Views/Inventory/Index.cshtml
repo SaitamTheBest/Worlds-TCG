@@ -41,21 +41,21 @@
                     @foreach (var category in categories)
                     {
                         <label>
-                            <input type="radio" name="type" value="@category.Value" checked="@(Model.Type == category.Value)" onchange="this.form.requestSubmit()" />
+                            <input type="radio" name="type" value="@category.Value" checked="@(Model.Type == category.Value)" data-autosubmit />
                             <span>@category.Label</span>
                         </label>
                     }
                 </fieldset>
                 <div class="inv-filter-row">
                     <input type="search" name="search" class="wt-input" value="@Model.SearchQuery" placeholder="Nom, région, pays ou extension" aria-label="Rechercher une carte" autocomplete="off" />
-                    <select name="rarity" class="wt-input" aria-label="Rareté" onchange="this.form.requestSubmit()">
+                    <select name="rarity" class="wt-input" aria-label="Rareté" data-autosubmit>
                         <option value="">Toutes les raretés</option>
                         @foreach (var item in rarities) { <option value="@item.Value" selected="@(Model.Rarity == item.Value)">@item.Label</option> }
                     </select>
-                    <select name="sortBy" class="wt-input" aria-label="Trier par" onchange="this.form.requestSubmit()">
+                    <select name="sortBy" class="wt-input" aria-label="Trier par" data-autosubmit>
                         @foreach (var sort in sorts) { <option value="@sort.Value" selected="@(Model.CurrentSort == sort.Value)">Tri : @sort.Label</option> }
                     </select>
-                    <label class="inv-toggle"><input type="checkbox" name="duplicates" value="true" checked="@Model.Duplicates" onchange="this.form.requestSubmit()" /> Doublons seulement</label>
+                    <label class="inv-toggle"><input type="checkbox" name="duplicates" value="true" checked="@Model.Duplicates" data-autosubmit /> Doublons seulement</label>
                     <button type="submit" class="wt-btn">Rechercher</button>
                 </div>
             </form>

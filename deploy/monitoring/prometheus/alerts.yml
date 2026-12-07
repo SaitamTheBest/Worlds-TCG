@@ -46,6 +46,11 @@ groups:
         for: 5m
         labels: {severity: critical}
         annotations: {summary: Moins de 15 % du disque disponible}
+      - alert: RejectedRequestsSpike
+        expr: sum(rate(http_requests_received_total{code=~"403|413|429"}[5m])) > 1
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "Rafale de requêtes refusées (403/413/429) : abus ou attaque possible"}
       - alert: BusinessMetricsStale
         expr: time() - worlds_tcg_business_metrics_last_success_timestamp_seconds > 180
         for: 2m

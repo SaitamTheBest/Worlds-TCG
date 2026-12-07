@@ -32,10 +32,10 @@
           asp-append-version="true" />
 
     <script defer
-            src="https://cdn.jsdelivr.net/npm/gsap@3.12.2/dist/gsap.min.js">
+            src="https://cdn.jsdelivr.net/npm/gsap@3.12.2/dist/gsap.min.js" integrity="sha384-d+vyQ0dYcymoP8ndq2hW7FGC50nqGdXUEgoOUGxbbkAJwZqL7h+jKN0GGgn9hFDS" crossorigin="anonymous">
     </script>
 
-    <script src="https://unpkg.com/lucide@1.88.0/dist/umd/lucide.min.js"></script>
+    <script src="https://unpkg.com/lucide@1.88.0/dist/umd/lucide.min.js" integrity="sha384-o6FXhuZPtHyHq8dTDlMKcfaSO4T+4d3NeX02xDZNTUExIiFJyVhcp0IPJDY7WpIz" crossorigin="anonymous"></script>
 </head>
 
 <body class="auth-page">
@@ -117,7 +117,7 @@
 
                 <button type="button"
                         id="loginBtn"
-                        onclick="toggleAuth('login')"
+                        data-auth-mode="login"
                         class="auth-tab @(mode == "login" ? "active" : "")">
 
                     <i data-lucide="log-in"></i>
@@ -129,7 +129,7 @@
 
                 <button type="button"
                         id="registerBtn"
-                        onclick="toggleAuth('register')"
+                        data-auth-mode="register"
                         class="auth-tab @(mode == "register" ? "active" : "")">
 
                     <i data-lucide="user-plus"></i>
@@ -224,7 +224,7 @@
 
                                 <button type="button"
                                         class="auth-password-toggle"
-                                        onclick="togglePassword('loginPassword', this)"
+                                        data-password-toggle="loginPassword"
                                         aria-label="Afficher le mot de passe">
 
                                     <i data-lucide="eye"></i>
@@ -372,13 +372,13 @@
                                        id="registerPassword"
                                        name="password"
                                        required
-                                       minlength="6"
+                                       minlength="10"
                                        autocomplete="new-password"
-                                       placeholder="Minimum 6 caractères" />
+                                       placeholder="Minimum 10 caractères" />
 
                                 <button type="button"
                                         class="auth-password-toggle"
-                                        onclick="togglePassword('registerPassword', this)"
+                                        data-password-toggle="registerPassword"
                                         aria-label="Afficher le mot de passe">
 
                                     <i data-lucide="eye"></i>
@@ -406,7 +406,7 @@
                                        id="registerConfirm"
                                        name="confirmPassword"
                                        required
-                                       minlength="6"
+                                       minlength="10"
                                        autocomplete="new-password"
                                        placeholder="Confirmez votre mot de passe" />
 
@@ -501,6 +501,13 @@
             // ============================================================
             // TOGGLE LOGIN / REGISTER
             // ============================================================
+
+            document.addEventListener('click', event => {
+                const tab = event.target.closest('[data-auth-mode]');
+                if (tab) toggleAuth(tab.dataset.authMode);
+                const eye = event.target.closest('[data-password-toggle]');
+                if (eye) togglePassword(eye.dataset.passwordToggle, eye);
+            });
 
             function toggleAuth(mode) {
 

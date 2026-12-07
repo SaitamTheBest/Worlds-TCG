@@ -705,7 +705,7 @@
 
                                         <button type="button"
                                                 class="variant-remove"
-                                                onclick="removeVariant(this)">
+                                                data-admin-action="removeVariant">
                                             <i data-lucide="trash-2"></i>
                                             <span>Supprimer</span>
                                         </button>
@@ -820,7 +820,7 @@
 
                     <button type="button"
                             class="add-variant-button"
-                            onclick="addVariant()">
+                            data-admin-action="addVariant">
                         <i data-lucide="plus"></i>
                         <span>Ajouter une variante</span>
                     </button>
@@ -892,7 +892,7 @@
 
                                     <button type="button"
                                             class="ability-remove"
-                                            onclick="removeAbility(this)">
+                                            data-admin-action="removeAbility">
                                         <i data-lucide="trash-2"></i>
                                         <span>Supprimer</span>
                                     </button>
@@ -999,7 +999,7 @@
 
                     <button type="button"
                             class="add-ability-button"
-                            onclick="addAbility()">
+                            data-admin-action="addAbility">
                         <i data-lucide="plus"></i>
 
                         <span>
@@ -1023,7 +1023,7 @@
                     <div class="create-action-group">
 
                         <button type="button"
-                                onclick="previewCard()"
+                                data-admin-action="previewCard"
                                 class="create-preview-button">
                             <i data-lucide="eye"></i>
                             Aperçu
@@ -1218,6 +1218,12 @@
 
         let variantCounter = @Model.Variants.Count;
 
+        document.addEventListener('click', event => {
+            const button = event.target.closest('[data-admin-action]');
+            if (!button) return;
+            ({ addVariant, removeVariant, addAbility, removeAbility, previewCard })[button.dataset.adminAction](button);
+        });
+
         function addVariant() {
             const container =
                 document.getElementById("variantsContainer");
@@ -1268,7 +1274,7 @@
 
                                     <button type="button"
                                             class="variant-remove"
-                                            onclick="removeVariant(this)">
+                                            data-admin-action="removeVariant">
 
                                         <i data-lucide="trash-2"></i>
                                         <span>Supprimer</span>
@@ -1562,7 +1568,7 @@
 
                                 <button type="button"
                                         class="ability-remove"
-                                        onclick="removeAbility(this)">
+                                        data-admin-action="removeAbility">
 
                                     <i data-lucide="trash-2"></i>
                                     <span>Supprimer</span>

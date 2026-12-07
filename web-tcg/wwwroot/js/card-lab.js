@@ -121,3 +121,6 @@ document.addEventListener('DOMContentLoaded', () => {
     build();
     fx.live(front, true);
 });
+
+document.querySelector("[data-autosubmit]")?.addEventListener("change", event => event.target.form.submit());
+document.querySelector("[data-no-submit]")?.addEventListener("submit", event => event.preventDefault());
