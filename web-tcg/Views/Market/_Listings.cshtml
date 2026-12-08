@@ -1,44 +1,115 @@
+@using System.Globalization
 @using web_tcg.Data.Entities
+@using web_tcg.Services
 @model web_tcg.Models.Market.MarketIndexViewModel
 @{
-    var action=Model.Mode == "sales" ? "MySales" : Model.Mode == "history" ? "History" : Model.Mode == "purchases" ? "Purchases" : "Index";
+    var fr = CultureInfo.GetCultureInfo("fr-FR");
+    var q = Model.Query;
+    string Money(decimal value) => value.ToString("#,0", fr);
+    string Code(web_tcg.Models.Card.CardViewModel card) => $"{card.CardSetCode}-{card.CollectionNumber}";
+    var rarity = new Dictionary<string, string> { ["Common"] = "Commune", ["Rare"] = "Rare", ["SuperRare"] = "Super rare", ["UltraRare"] = "Ultra rare", ["Gold"] = "Or" };
+    var art = new Dictionary<string, string> { ["FullArt"] = "Full Art", ["AlternateArt"] = "Alternative" };
+    // Le pli caractère pour caractère garde les mêmes positions que le nom d'origine.
+    (string, string, string) Split(string name)
+    {
+        var at = q.Search.Length == 0 ? -1 : MarketSearch.Fold(name).IndexOf(MarketSearch.Fold(q.Search), StringComparison.Ordinal);
+        return at < 0 ? (name, "", "") : (name[..at], name.Substring(at, q.Search.Length), name[(at + q.Search.Length)..]);
+    }
+    var empty = (Model.Mode, q.State) switch
+    {
+        ("bids", "outbid") => ("Aucune mise dépassée", "Vous n’êtes dépassé sur aucune enchère en cours."),
+        ("bids", "won") => ("Aucune carte remportée", "Les cartes gagnées apparaissent ici après la clôture."),
+        ("bids", "lost") => ("Aucune enchère perdue", "Les enchères terminées sans vous apparaissent ici."),
+        ("bids", _) => ("Vous n’êtes en tête nulle part", "Parcourez la salle des ventes pour déposer une enchère."),
+        ("sales", "") => ("Aucune vente en cours", "Choisissez une carte de votre collection pour ouvrir une enchère."),
+        ("sales", _) => ("Rien dans cette catégorie", "Vos ventes terminées apparaissent ici."),
+        ("history", _) => ("Aucune transaction", "Vos ventes conclues et vos achats apparaîtront ici."),
+        _ => q.Search.Length > 0 || q.FilterCount > 0 ? ("Aucune enchère ne correspond", "Retirez un filtre ou cherchez un autre nom.")
+            : ("La salle est vide", "Aucune carte n’est aux enchères pour le moment.")
+    };
 }
-<div class="market-summary"><span>@Model.Total @(Model.Mode == "purchases" ? "achat(s)" : "vente(s)")</span><strong>Mes ventes en cours : @Model.ActiveSales / 10</strong></div>
+<p class="mk-count" role="status" data-server-utc="@DateTime.UtcNow.ToString("O")">@Money(Model.Total) résultat@(Model.Total > 1 ? "s" : "")</p>
 @if (Model.Listings.Count == 0)
 {
-    <div class="market-empty"><i data-lucide="gavel"></i><h2>@(Model.Mode == "purchases" ? "Aucun achat pour le moment" : "Aucune vente ici pour le moment")</h2><p>@(Model.Mode == "purchases" ? "Les cartes remportées aux enchères apparaîtront ici après la clôture de la vente." : Model.Mode == "history" ? "Vos ventes terminées et annulées apparaîtront ici." : "Mettez une carte en vente ou revenez découvrir les prochaines enchères.")</p></div>
+    <div class="wt-empty">
+        <h2>@empty.Item1</h2>
+        <p>@empty.Item2</p>
+        @if (q.Search.Length > 0 || q.FilterCount > 0) { <a class="wt-btn" asp-action="@Model.Action" asp-route-state="@q.State">Effacer la recherche et les filtres</a> }
+        else if (Model.Mode == "sales" && q.State == "") { <a class="wt-btn wt-btn--gold" asp-action="Create">Vendre une carte</a> }
+        else if (Model.Mode != "market") { <a class="wt-btn" asp-action="Index">Voir la salle des ventes</a> }
+    </div>
+}
+else if (Model.Mode == "history")
+{
+    <table class="mk-ledger">
+        <caption class="inv-sr">Transactions conclues</caption>
+        <thead><tr><th scope="col">Date</th><th scope="col">Carte</th><th scope="col">Opération</th><th scope="col">Avec</th><th scope="col">Montant</th><th scope="col">Référence</th></tr></thead>
+        <tbody>
+            @foreach (var item in Model.Listings)
+            {
+                var sale = item.IsSeller;
+                <tr>
+                    <td data-label="Date"><time datetime="@item.Auction.ClosedAt?.ToString("O")" data-market-date>@item.Auction.ClosedAt?.ToString("dd/MM/yyyy HH:mm") UTC</time></td>
+                    <td data-label="Carte"><span><a asp-action="Auction" asp-route-id="@item.Auction.Id">@item.Card.Name</a> <small>@Code(item.Card), 1 exemplaire</small></span></td>
+                    <td data-label="Opération"><span class="mk-flag" data-tone="@(sale ? "win" : "mine")"><i data-lucide="@(sale ? "arrow-down-left" : "arrow-up-right")" aria-hidden="true"></i>@(sale ? "Vendue" : "Achetée")</span></td>
+                    <td data-label="Avec">@(sale ? item.Auction.HighestBidder?.UserName : item.Auction.Seller.UserName)</td>
+                    <td data-label="Montant" class="mk-amount" data-sign="@(sale ? "in" : "out")"><span>@(sale ? "+" : "−")@Money(item.Auction.CurrentPrice) ¤ <small>sans frais</small></span></td>
+                    <td data-label="Référence"><code>@item.Auction.Id.ToString("N")[^8..]</code></td>
+                </tr>
+            }
+        </tbody>
+    </table>
 }
 else
 {
-    <div class="market-grid">
+    <ul class="mk-lots">
         @foreach (var item in Model.Listings)
         {
-            <article class="market-listing">
-                <a asp-action="Auction" asp-route-id="@item.Auction.Id" class="market-card-link" aria-label="Consulter la vente de @item.Card.Name">
-                    @await Component.InvokeAsync("Card",new {model=item.Card})
+            var auction = item.Auction;
+            var standing = item.Standing;
+            var (before, hit, after) = Split(item.Card.Name);
+            <li class="mk-lot" data-lot="@auction.Id" data-tone="@standing.Tone">
+                <a class="mk-lot-card" asp-action="Auction" asp-route-id="@auction.Id" tabindex="-1" aria-hidden="true">
+                    <span class="mk-card-mount">@await Component.InvokeAsync("Card", new { model = item.Card })</span>
                 </a>
-                <div class="market-listing-meta">
-                    <span class="market-status">@(Model.Mode == "purchases" ? "Achetée" : item.Status)</span>
-                    <p>Vendeur : <strong>@item.Auction.Seller.UserName</strong></p>
-                    <div class="market-listing-price">@await Html.PartialAsync("~/Views/Shared/_MarketCurrency.cshtml", new web_tcg.Models.Balance.MarketCurrencyViewModel { Amount=item.Auction.CurrentPrice })</div>
-                    <p>@item.BidCount enchère(s) @(item.IsHighestBidder ? item.Auction.Status == AuctionStatus.Sold ? "· Vous avez remporté cette carte" : "· Vous êtes en tête" : "")</p>
-                    @if (item.Auction.Status == AuctionStatus.Active)
-                    {
-                        <p>Fin dans <strong data-market-end="@item.Auction.EndsAt.ToString("O")">—</strong></p>
-                    }
-                    else
-                    {
-                        <p>Clôturée le @item.Auction.ClosedAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
-                        @if (item.Auction.Status == AuctionStatus.Sold) { <p>Acheteur : @item.Auction.HighestBidder?.UserName</p> }
-                    }
-                    <a class="market-button secondary" asp-action="Auction" asp-route-id="@item.Auction.Id">@(item.Auction.Status == AuctionStatus.Active ? "Voir l’enchère" : "Détail de la vente")</a>
+                <div class="mk-plate">
+                    <div class="mk-lot-name">
+                        <h2><a asp-action="Auction" asp-route-id="@auction.Id">@before@if (hit.Length > 0) { <mark>@hit</mark> }@after</a></h2>
+                        <p>@Code(item.Card) @(item.Card.Rarity != null ? rarity.GetValueOrDefault(item.Card.Rarity.ToString()!) : "") @(art.TryGetValue(item.Card.ArtType.ToString(), out var finish) ? finish : "")</p>
+                    </div>
+                    <span class="mk-flag" data-tone="@standing.Tone"><i data-lucide="@standing.Icon" aria-hidden="true"></i>@standing.Label</span>
+                    <div class="mk-price">
+                        <span>@(auction.HighestBidderId == null ? "Mise de départ" : auction.Status == AuctionStatus.Sold ? "Prix final" : "Mise actuelle")</span>
+                        <strong>@Money(auction.CurrentPrice) <small>¤</small></strong>
+                    </div>
+                    <div class="mk-time">
+                        @if (auction.Status == AuctionStatus.Active)
+                        {
+                            <span>Fin dans</span><strong data-market-end="@auction.EndsAt.ToString("O")">—</strong>
+                        }
+                        else
+                        {
+                            <span>Clôturée le</span><strong><time datetime="@auction.ClosedAt?.ToString("O")" data-market-date="short">@auction.ClosedAt?.ToString("dd/MM")</time></strong>
+                        }
+                    </div>
+                    <p class="mk-meta">
+                        <span>@item.BidCount enchère@(item.BidCount > 1 ? "s" : "")</span>
+                        <span>par @auction.Seller.UserName</span>
+                    </p>
+                    <a class="wt-btn @(item.IsOpen && !item.IsSeller && !item.IsHighestBidder ? "wt-btn--gold" : "")" asp-action="Auction" asp-route-id="@auction.Id">
+                        @(!item.IsOpen || item.IsSeller || item.IsHighestBidder ? "Consulter" : "Enchérir dès " + Money(item.MinimumBid) + " ¤")
+                        <span class="inv-sr">: @item.Card.Name</span>
+                    </a>
                 </div>
-            </article>
+            </li>
         }
-    </div>
+    </ul>
 }
-<nav class="market-pagination" aria-label="Pages des ventes" data-server-utc="@DateTime.UtcNow.ToString("O")">
-    @if (Model.Page>1) { <a asp-action="@action" asp-route-page="@(Model.Page-1)" asp-route-search="@Model.Search">← Précédent</a> }
-    <span>Page @Model.Page</span>
-    @if (Model.Page*20<Model.Total) { <a asp-action="@action" asp-route-page="@(Model.Page+1)" asp-route-search="@Model.Search">Suivant →</a> }
-</nav>
+@if (Model.Pages > 1)
+{
+    <nav class="mk-pagination" aria-label="Pages des résultats">
+        @if (q.Page > 1) { <a class="wt-btn" asp-action="@Model.Action" asp-all-route-data="q.ToRoute(q.Page - 1)">Précédent</a> }
+        <span>Page @q.Page sur @Model.Pages</span>
+        @if (q.Page < Model.Pages) { <a class="wt-btn" asp-action="@Model.Action" asp-all-route-data="q.ToRoute(q.Page + 1)">Suivant</a> }
+    </nav>
+}

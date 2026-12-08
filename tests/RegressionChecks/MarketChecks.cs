@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using web_tcg.Data;
 using web_tcg.Data.Entities;
 using web_tcg.Data.Enums;
@@ -49,7 +49,7 @@ public static class MarketChecks
                     User=new System.Security.Claims.ClaimsPrincipal(new System.Security.Claims.ClaimsIdentity(new[] {
                         new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.NameIdentifier,userId) },"test")) } }
             };
-            return (web_tcg.Models.Market.MarketIndexViewModel)((Microsoft.AspNetCore.Mvc.ViewResult)await controller.Purchases()).Model!;
+            return (web_tcg.Models.Market.MarketIndexViewModel)((Microsoft.AspNetCore.Mvc.ViewResult)await controller.History(new web_tcg.Models.Market.MarketQuery { State="purchases" })).Model!;
         }
         var auction=await Act(service=>service.CreateAsync(seller,cardId,10,1));
         Check(await Reject(service=>service.CreateAsync(seller,cardId,10.5m,1)),"marché : prix de vente décimal refusé");
@@ -74,13 +74,15 @@ public static class MarketChecks
         await Read(async db=>await db.MarketAuctions.Where(x=>x.Id==auction).ExecuteUpdateAsync(s=>s.SetProperty(x=>x.EndsAt,DateTime.UtcNow.AddSeconds(-1))));
         Check(await Reject(service=>service.BidAsync(auction,alice,40)),"marché : enchère arrivée après expiration refusée");
         await Task.WhenAll(Mutate(service=>service.CloseExpiredAsync()),Mutate(service=>service.CloseExpiredAsync()));
+        Check(MarketSearch.Fold("Chancelière ÉTÉ")=="chanceliere ete" && MarketSearch.ParseCode("P01-12-1")==("p01",12,1)
+            && MarketSearch.ParseCode("Veto")==default && MarketSearch.Clean("  a   b ")=="a b","marché : recherche normalisée");
         var sold=await Read(db=>db.MarketAuctions.AsNoTracking().SingleAsync(x=>x.Id==auction));
         Check(sold.Status==AuctionStatus.Sold&&await Balance(seller)==31&&await Quantity(sold.HighestBidderId!,cardId)==1,"marché : double clôture transfère la carte et paie le vendeur une seule fois");
         Check(await Read(db=>db.Notifications.CountAsync(x=>x.UserId==seller&&x.Title=="Carte vendue"&&x.ActionUrl=="/Market/Auction/"+auction))==1
             && await Read(db=>db.Notifications.CountAsync(x=>x.UserId==sold.HighestBidderId&&x.Title=="Carte achetée"&&x.ActionUrl=="/Market/Auction/"+auction))==1,"marché : double clôture notifie achat et vente une seule fois");
         var loser = sold.HighestBidderId == alice ? bob : alice;
         var purchases=await Purchases(sold.HighestBidderId!);
-        Check(purchases.Mode=="purchases"&&purchases.Total==1&&purchases.Listings.Single().Auction.Id==auction,
+        Check(purchases.Mode=="history"&&purchases.Total==1&&purchases.Listings.Single().Auction.Id==auction,
             "marché : carte remportée présente dans l'historique de l'acheteur");
         Check((await Purchases(loser)).Total==0&&(await Purchases(seller)).Total==0,"marché : historique des achats limité au gagnant connecté");
         Check(await Read(db=>db.Notifications.CountAsync(x=>x.UserId==loser&&x.Title=="Enchère perdue"&&x.ActionUrl=="/Market/Auction/"+auction))==1,"marché : enchère perdue notifiée une fois à la clôture");

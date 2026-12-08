@@ -1,4 +1,4 @@
-.market-price-panel { margin: 24px 0; padding: clamp(16px, 3vw, 24px); border: 1px solid #f4c43033; border-radius: 16px; background: #0d0e10; color: #f4f4f5; min-width: 0; }
+﻿.market-price-panel { margin: 24px 0; padding: clamp(16px, 3vw, 24px); border: 1px solid #f4c43033; border-radius: 16px; background: #0d0e10; color: #f4f4f5; min-width: 0; }
 .market-price-header, .market-price-average { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
 .market-price-kicker { font-size: .65rem; color: #f4c430; font-weight: 800; letter-spacing: .12em; }
 .market-price-header h2 { margin: 5px 0 0; font-size: 1.25rem; color: #fff; }
@@ -16,3 +16,10 @@
 .market-price-point { fill: #f4c430; stroke: #0d0e10; stroke-width: 2; }
 .market-price-panel > h2 { font-size: 1.1rem; margin: 0; color: #fff; }
 .market-price-average > a { color: #f4c430; }
+
+.market-price-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px; margin: 16px 0; }
+.market-price-stats dt { color: #a2a6ae; font-size: .8rem; }
+.market-price-stats dd { margin: 2px 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.market-price-periods { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.market-price-periods button { min-height: 36px; padding: 0 12px; background: transparent; color: #c3bdac; border: 1px solid #ffffff22; border-radius: 2px; }
+.market-price-periods button[aria-pressed="true"] { background: #f4c430; border-color: #f4c430; color: #17120a; }

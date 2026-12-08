@@ -1,0 +1,28 @@
+@using System.Globalization
+@model web_tcg.Models.Market.MarketHeaderViewModel
+@{
+    var fr = CultureInfo.GetCultureInfo("fr-FR");
+    var tabs = new (string Key, string Label, string Icon, string Action, int Count)[] {
+        ("market", "Salle des ventes", "gavel", "Index", 0), ("bids", "Mes enchères", "crown", "MyBids", Model.Leading),
+        ("sales", "Mes ventes", "tag", "MySales", Model.ActiveSales), ("history", "Transactions", "scroll-text", "History", 0) };
+}
+<header class="mk-masthead">
+    <div class="mk-title">
+        <h1>Marché</h1>
+        <p>@(Model.OpenAuctions == 0 ? "Aucune enchère ouverte" : Model.OpenAuctions == 1 ? "1 enchère ouverte entre joueurs" : Model.OpenAuctions.ToString("#,0", fr) + " enchères ouvertes entre joueurs")</p>
+    </div>
+    <dl class="mk-purse" data-market-purse>
+        <div><dt>Solde disponible</dt><dd>@Model.Available.ToString("#,0", fr) <small>¤</small></dd></div>
+        <div><dt>Réservé sur vos mises</dt><dd>@Model.Reserved.ToString("#,0", fr) <small>¤</small></dd></div>
+    </dl>
+    <a class="wt-btn wt-btn--gold mk-sell" asp-controller="Market" asp-action="Create" aria-current="@(Model.Active == "create" ? "page" : null)"><i data-lucide="plus"></i> Vendre une carte</a>
+</header>
+<nav class="mk-tabs" aria-label="Espaces du marché">
+    @foreach (var tab in tabs)
+    {
+        <a asp-controller="Market" asp-action="@tab.Action" aria-current="@(Model.Active == tab.Key ? "page" : null)">
+            <i data-lucide="@tab.Icon" aria-hidden="true"></i>@tab.Label
+            @if (tab.Count > 0) { <b>@tab.Count</b> }
+        </a>
+    }
+</nav>

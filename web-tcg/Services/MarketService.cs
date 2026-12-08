@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.SignalR;
+﻿using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using web_tcg.Data;
 using web_tcg.Data.Entities;
@@ -51,6 +51,7 @@ public sealed class MarketService(ApplicationDbContext context, IHubContext<Mark
         context.MarketAuctions.Add(auction);
         await context.SaveChangesAsync();
         await transaction.CommitAsync();
+        logger.LogInformation("Marché : vente {AuctionId} créée par {UserId}, carte {CardId}, départ {Price}", auction.Id, seller.Id, auction.CardId, auction.StartingPrice);
         await PublishAsync(auction.Id);
         return auction.Id;
     }
@@ -86,6 +87,7 @@ public sealed class MarketService(ApplicationDbContext context, IHubContext<Mark
                 NotificationType.Warning, $"/Market/Auction/{id}");
         await context.SaveChangesAsync();
         await transaction.CommitAsync();
+        logger.LogInformation("Marché : mise {Amount} sur {AuctionId} par {UserId}, débit {Debit}", auction.CurrentPrice, auction.Id, auction.HighestBidderId, debit);
         if (outbid != null) await PublishNotificationsAsync(new[] { outbid });
         await PublishAsync(id, previousBidder, userId);
     }
@@ -103,6 +105,7 @@ public sealed class MarketService(ApplicationDbContext context, IHubContext<Mark
         auction.ClosedAt = DateTime.UtcNow;
         await context.SaveChangesAsync();
         await transaction.CommitAsync();
+        logger.LogInformation("Marché : vente {AuctionId} annulée par {UserId}", auction.Id, auction.SellerId);
         await PublishAsync(id);
     }
 
@@ -142,10 +145,14 @@ public sealed class MarketService(ApplicationDbContext context, IHubContext<Mark
             {
                 await ReturnCardAsync(auction.SellerId, auction.CardId);
                 auction.Status = AuctionStatus.Unsold;
+                pending.Add(notifications.AddPending(auction.SellerId, "Vente terminée sans enchère",
+                    $"Personne n'a enchéri sur {CardLabel(auction)}. La carte est revenue dans votre collection.",
+                    NotificationType.Info, $"/Market/Auction/{id}"));
             }
             auction.ClosedAt = DateTime.UtcNow;
             await context.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
+            logger.LogInformation("Marché : vente {AuctionId} clôturée ({Status}) à {Price}", auction.Id, auction.Status, auction.CurrentPrice);
             await PublishNotificationsAsync(pending);
             await PublishAsync(id, auction.SellerId, auction.HighestBidderId);
         }

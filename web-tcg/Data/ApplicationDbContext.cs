@@ -64,6 +64,8 @@ namespace web_tcg.Data
                 "\"Balance\" = trunc(\"Balance\") AND \"CardBalance\" = trunc(\"CardBalance\")"));
             modelBuilder.Entity<CardSet>().ToTable(t => t.HasCheckConstraint("CK_CardSet_WholePrice",
                 "\"BoosterPrice\" = trunc(\"BoosterPrice\")"));
+            modelBuilder.HasDbFunction(typeof(web_tcg.Services.MarketSearch).GetMethod(nameof(web_tcg.Services.MarketSearch.Translate))!)
+                .HasName("translate").IsBuiltIn();
             modelBuilder.Entity<MarketAuction>().ToTable(t => t.HasCheckConstraint("CK_MarketAuction_WholePrices",
                 "\"StartingPrice\" = trunc(\"StartingPrice\") AND \"CurrentPrice\" = trunc(\"CurrentPrice\")"));
             modelBuilder.Entity<MarketBid>().ToTable(t => t.HasCheckConstraint("CK_MarketBid_WholeAmount",
