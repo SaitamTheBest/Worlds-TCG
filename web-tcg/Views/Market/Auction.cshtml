@@ -1,35 +1,70 @@
-@using web_tcg.Data.Entities
+@using System.Globalization
 @model web_tcg.Models.Market.MarketDetailViewModel
-@{ ViewData["Title"]="Enchère · " + Model.Listing.Card.Name; Layout="_Layout"; var auction=Model.Listing.Auction; }
+@{
+    ViewData["Title"] = "Enchère : " + Model.Listing.Card.Name; Layout = "_Layout";
+    var auction = Model.Listing.Auction;
+    var card = Model.Listing.Card;
+}
 <link rel="stylesheet" href="~/css/market.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/card.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/market-price.css" asp-append-version="true" />
-<div class="market-page" data-market-auction="@auction.Id" data-state-url="@Url.Action("State",new {id=auction.Id})">
-    <a asp-action="Index" class="market-back">← Marché des joueurs</a>
-    <header class="market-header"><div><span class="market-kicker">ENCHÈRE EN DIRECT</span><h1>@Model.Listing.Card.Name</h1><p>Une copie de cette carte sera attribuée au meilleur enchérisseur.</p></div><span class="market-connection" data-market-connection role="status">Connexion…</span></header>
-    <div class="market-detail">
-        <div class="market-detail-card">@await Component.InvokeAsync("Card",new {model=Model.Listing.Card})</div>
-        <div>
-            @await Html.PartialAsync("~/Views/Shared/_MarketPrice.cshtml", Model.MarketPrice)
-            <div data-market-state>@await Html.PartialAsync("_AuctionState",Model)</div>
-            <p class="market-feedback" data-market-feedback role="status" hidden></p>
-            @if (!Model.Listing.IsSeller)
-            {
-                <form data-market-bid action="@Url.Action("Bid",new {id=auction.Id})" method="post" class="market-bid-form">
-                    @Html.AntiForgeryToken()
-                    <label>Votre enchère — monnaie MARCHÉ (¤)<input name="amount" type="number" min="@Model.Listing.MinimumBid.ToString("0",System.Globalization.CultureInfo.InvariantCulture)" max="999999999" step="1" required /></label>
-                    <p>Le montant est réservé immédiatement. Si vous êtes déjà en tête, seule la différence est réservée.</p>
-                    <button type="submit" class="market-button">Enchérir</button>
-                </form>
-            }
-            else
-            {
-                <form data-market-cancel action="@Url.Action("Cancel",new {id=auction.Id})" method="post" class="market-bid-form">
-                    @Html.AntiForgeryToken()
-                    <p>Votre carte est réservée pendant la vente. Vous ne pouvez pas enchérir sur votre propre carte.</p>
-                    <button class="market-button secondary" type="submit">Annuler la vente sans enchère</button>
-                </form>
-            }
+<div class="wt-page mk-page" data-market-auction="@auction.Id" data-state-url="@Url.Action("State", new { id = auction.Id })">
+    <div class="wt-wrap">
+        <div class="mk-statusline">
+            <a class="wt-btn" asp-action="Index" data-market-back><i data-lucide="arrow-left" aria-hidden="true"></i> Retour au marché</a>
+            <span class="mk-connection" data-market-connection role="status">Connexion…</span>
+        </div>
+        <div class="mk-room">
+            <div class="mk-showcase">
+                <div class="mk-stage" data-card-mode="inspection">
+                    <span class="mk-card-mount">@await Component.InvokeAsync("Card", new { model = card })</span>
+                </div>
+                <button type="button" class="wt-btn" data-market-zoom><i data-lucide="zoom-in" aria-hidden="true"></i> Agrandir la carte</button>
+                <dialog class="mk-zoom" data-market-zoom-dialog aria-label="@card.Name en grand">
+                    <form method="dialog"><button class="wt-btn" autofocus>Fermer</button></form>
+                    <div data-card-mode="inspection" data-market-zoom-slot></div>
+                </dialog>
+            </div>
+            <div class="mk-sheet">
+                <header class="mk-lot-head">
+                    <h1>@card.Name</h1>
+                    <p>@Model.CardSetName, carte @card.CardSetCode-@card.CollectionNumber</p>
+                </header>
+                <div data-market-state>@await Html.PartialAsync("_AuctionState", Model)</div>
+                <p class="wt-note" data-market-feedback role="status" hidden></p>
+                @if (!Model.Listing.IsSeller)
+                {
+                    <form data-market-bid action="@Url.Action("Bid", new { id = auction.Id })" method="post" class="mk-bid" hidden="@(!Model.Listing.IsOpen)">
+                        @Html.AntiForgeryToken()
+                        <label class="wt-field" for="mkAmount">Votre enchère (¤)</label>
+                        <div class="mk-bid-row">
+                            <input id="mkAmount" name="amount" class="wt-input" type="number" inputmode="numeric" min="@Model.Listing.MinimumBid.ToString("0", CultureInfo.InvariantCulture)" max="999999999" step="1" required autocomplete="off" aria-describedby="mkRecap" />
+                            <button type="submit" class="wt-btn wt-btn--gold">Vérifier et miser</button>
+                        </div>
+                        <div class="mk-steps" role="group" aria-label="Ajuster le montant">
+                            <button type="button" class="wt-chip" data-market-step="0">Minimum</button>
+                            <button type="button" class="wt-chip" data-market-step="1">+1</button>
+                            <button type="button" class="wt-chip" data-market-step="5">+5</button>
+                            <button type="button" class="wt-chip" data-market-step="10">+10</button>
+                        </div>
+                        <p id="mkRecap" class="mk-recap" data-market-recap aria-live="polite">Saisissez un montant pour voir ce qui sera réservé.</p>
+                        <p class="wt-muted">Aucuns frais. Le montant est débité tout de suite et réservé ; il vous est rendu en entier dès qu’un autre joueur surenchérit. Une enchère déposée ne se retire pas.</p>
+                    </form>
+                }
+                else
+                {
+                    <form data-market-cancel action="@Url.Action("Cancel", new { id = auction.Id })" method="post" class="mk-bid" hidden="@(!Model.Listing.IsOpen)">
+                        @Html.AntiForgeryToken()
+                        <p class="wt-muted">Un exemplaire est réservé pendant la vente. Vous pouvez l’annuler tant qu’aucune enchère n’a été déposée.</p>
+                        <button class="wt-btn wt-btn--danger" type="submit">Annuler la vente</button>
+                    </form>
+                }
+                @await Html.PartialAsync("~/Views/Shared/_MarketPrice.cshtml", Model.MarketPrice)
+            </div>
         </div>
     </div>
 </div>
-@section Scripts { <script src="~/js/market.js" asp-append-version="true"></script> }
+@section Scripts {
+    <script src="~/js/market.js" asp-append-version="true"></script>
+    <script src="~/js/market-price.js" asp-append-version="true"></script>
+}

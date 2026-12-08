@@ -26,6 +26,7 @@ namespace web_tcg.Services
 
                 Version =
                     state.Version,
+                Events = state.CombatEvents.ToList(),
 
                 Status =
                     state.Status,

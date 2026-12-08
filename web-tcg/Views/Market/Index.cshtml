@@ -1,25 +1,111 @@
+@using web_tcg.Data.Enums
+@using System.Globalization
 @model web_tcg.Models.Market.MarketIndexViewModel
-@{ ViewData["Title"]=Model.Title; Layout="_Layout"; }
+@{
+    ViewData["Title"] = Model.Title; Layout = "_Layout";
+    var q = Model.Query;
+    var rarities = new (CardRarity Value, string Label)[] { (CardRarity.Common, "Commune"), (CardRarity.Rare, "Rare"), (CardRarity.SuperRare, "Super rare"), (CardRarity.UltraRare, "Ultra rare"), (CardRarity.Gold, "Or") };
+    var types = new (CardType Value, string Label)[] { (CardType.Leader, "Leader"), (CardType.Character, "Personnage"), (CardType.PoliticalDecision, "Décision politique"), (CardType.Location, "Lieu"), (CardType.Secret, "Secrète") };
+    var arts = new (CardArtType Value, string Label)[] { (CardArtType.Normal, "Standard"), (CardArtType.FullArt, "Full Art"), (CardArtType.AlternateArt, "Alternative") };
+    var sorts = new (string Value, string Label)[] { ("", "Fin la plus proche"), ("new", "Nouveautés"), ("price_asc", "Prix croissant"), ("price_desc", "Prix décroissant"), ("bids", "Plus d’enchères"), ("rarity", "Rareté"), ("name", "Nom") };
+    var states = Model.Mode switch
+    {
+        "bids" => new (string, string)[] { ("leading", "En tête"), ("outbid", "Dépassées"), ("won", "Remportées"), ("lost", "Perdues") },
+        "sales" => new (string, string)[] { ("", "En cours"), ("sold", "Vendues"), ("unsold", "Invendues"), ("cancelled", "Annulées") },
+        "history" => new (string, string)[] { ("", "Tout"), ("sales", "Ventes"), ("purchases", "Achats") },
+        _ => Array.Empty<(string, string)>()
+    };
+    var active = new List<(string Key, string Label)>();
+    if (Model.Mode == "market")
+    {
+        if (q.Set != null) active.Add(("set", Model.Sets.FirstOrDefault(s => s.Id == q.Set).Name ?? "Extension"));
+        if (q.Rarity != null) active.Add(("rarity", rarities.FirstOrDefault(x => x.Value == q.Rarity).Label));
+        if (q.Type != null) active.Add(("type", types.FirstOrDefault(x => x.Value == q.Type).Label));
+        if (q.Art != null) active.Add(("art", arts.FirstOrDefault(x => x.Value == q.Art).Label));
+        if (q.Min != null) active.Add(("min", $"Dès {q.Min:0} ¤"));
+        if (q.Max != null) active.Add(("max", $"Jusqu’à {q.Max:0} ¤"));
+        if (q.Ending.Length > 0) active.Add(("ending", q.Ending == "1h" ? "Fin sous 1 h" : "Fin sous 24 h"));
+        if (q.NoBids) active.Add(("nobids", "Sans mise"));
+        if (q.Seller.Length > 0) active.Add(("seller", "Vendeur : " + q.Seller));
+    }
+}
 <link rel="stylesheet" href="~/css/market.css" asp-append-version="true" />
-<div class="market-page" data-market-list data-mode="@Model.Mode" data-search="@Model.Search" data-page="@Model.Page" data-list-url="@Url.Action("Listings")">
-    <header class="market-header">
-        <div><span class="market-kicker">ÉCHANGES ENTRE JOUEURS</span><h1>@Model.Title</h1><p>Une carte, une vente. Enchérissez avec votre monnaie MARCHÉ (¤).</p></div>
-        <a class="market-button" asp-action="Create"><i data-lucide="plus"></i> Mettre une carte en vente</a>
-    </header>
-    <nav class="market-tabs" aria-label="Navigation du marché">
-        <a class="@(Model.Mode == "market" ? "active" : "")" asp-action="Index">Marché en cours</a>
-        <a class="@(Model.Mode == "sales" ? "active" : "")" asp-action="MySales">Mes ventes en cours</a>
-        <a class="@(Model.Mode == "history" ? "active" : "")" asp-action="History">Historique de mes ventes</a>
-        <a class="@(Model.Mode == "purchases" ? "active" : "")" asp-action="Purchases">Historique de mes achats</a>
-    </nav>
-    <div class="market-toolbar">
-        @if (Model.Mode == "market")
+<link rel="stylesheet" href="~/css/card.css" asp-append-version="true" />
+<div class="wt-page mk-page" data-market-list data-mode="@Model.Mode" data-list-url="@Url.Action("Listings")">
+    <div class="wt-wrap">
+        <partial name="_Header" model="Model.Header" />
+
+        @if (states.Length > 0)
         {
-            <form method="get" asp-action="Index" class="market-search"><input name="search" value="@Model.Search" placeholder="Rechercher une carte…" aria-label="Nom de la carte" maxlength="100" /><button class="market-button secondary">Rechercher</button></form>
+            <nav class="mk-states" aria-label="Filtrer @Model.Title.ToLowerInvariant()">
+                @foreach (var (value, label) in states)
+                {
+                    <a class="wt-chip" asp-action="@Model.Action" asp-route-state="@(value.Length > 0 ? value : null)" aria-current="@(q.State == value ? "page" : null)">@label</a>
+                }
+            </nav>
         }
-        <span class="market-connection" data-market-connection role="status">Connexion au marché…</span>
+
+        <form method="get" asp-action="@Model.Action" class="mk-toolbar" role="search" data-market-filters>
+            @if (q.State.Length > 0) { <input type="hidden" name="state" value="@q.State" /> }
+            <label class="mk-search">
+                <i data-lucide="search" aria-hidden="true"></i>
+                <input type="search" name="search" class="wt-input" value="@q.Search" maxlength="100" list="mkSuggestions" autocomplete="off"
+                       placeholder="Nom, extension ou numéro (P01-12)" aria-label="Rechercher une carte" />
+            </label>
+            @if (Model.Mode == "market")
+            {
+                <datalist id="mkSuggestions">@foreach (var name in Model.Suggestions) { <option value="@name"></option> }</datalist>
+                <select name="sort" class="wt-input mk-sort" aria-label="Trier les enchères">
+                    @foreach (var sort in sorts) { <option value="@sort.Value" selected="@(q.Sort == sort.Value)">@sort.Label</option> }
+                </select>
+                <details class="mk-filters">
+                    <summary class="wt-btn"><i data-lucide="sliders-horizontal" aria-hidden="true"></i> Filtres @if (q.FilterCount > 0) { <b>@q.FilterCount</b> }</summary>
+                    <div class="mk-filter-panel">
+                        <label class="wt-field">Extension
+                            <select name="set" class="wt-input"><option value="">Toutes</option>@foreach (var set in Model.Sets) { <option value="@set.Id" selected="@(q.Set == set.Id)">@set.Code : @set.Name</option> }</select></label>
+                        <label class="wt-field">Rareté
+                            <select name="rarity" class="wt-input"><option value="">Toutes</option>@foreach (var item in rarities) { <option value="@item.Value" selected="@(q.Rarity == item.Value)">@item.Label</option> }</select></label>
+                        <label class="wt-field">Type
+                            <select name="type" class="wt-input"><option value="">Tous</option>@foreach (var item in types) { <option value="@item.Value" selected="@(q.Type == item.Value)">@item.Label</option> }</select></label>
+                        <label class="wt-field">Illustration
+                            <select name="art" class="wt-input"><option value="">Toutes</option>@foreach (var item in arts) { <option value="@item.Value" selected="@(q.Art == item.Value)">@item.Label</option> }</select></label>
+                        <label class="wt-field">Prix minimum (¤)<input type="number" name="min" class="wt-input" min="0" max="999999999" step="1" inputmode="numeric" value="@q.Min?.ToString("0", CultureInfo.InvariantCulture)" /></label>
+                        <label class="wt-field">Prix maximum (¤)<input type="number" name="max" class="wt-input" min="0" max="999999999" step="1" inputmode="numeric" value="@q.Max?.ToString("0", CultureInfo.InvariantCulture)" /></label>
+                        <label class="wt-field">Temps restant
+                            <select name="ending" class="wt-input"><option value="">Indifférent</option><option value="1h" selected="@(q.Ending == "1h")">Moins d’une heure</option><option value="24h" selected="@(q.Ending == "24h")">Moins de 24 heures</option></select></label>
+                        <label class="wt-field">Vendeur<input type="search" name="seller" class="wt-input" maxlength="100" value="@q.Seller" /></label>
+                        <label class="mk-check"><input type="checkbox" name="nobids" value="true" checked="@q.NoBids" /> Sans aucune mise</label>
+                        <div class="mk-filter-actions">
+                            <a class="wt-btn" asp-action="Index">Tout effacer</a>
+                            <button type="submit" class="wt-btn wt-btn--gold">Appliquer</button>
+                        </div>
+                    </div>
+                </details>
+            }
+            <button type="submit" class="wt-btn mk-submit">Rechercher</button>
+            @if (Model.Mode != "history")
+            {
+                <div class="mk-view" role="group" aria-label="Mode d’affichage">
+                    <button type="button" class="wt-btn wt-btn--icon" data-market-view="gallery" aria-pressed="true" aria-label="Galerie"><i data-lucide="layout-grid"></i></button>
+                    <button type="button" class="wt-btn wt-btn--icon" data-market-view="list" aria-pressed="false" aria-label="Liste"><i data-lucide="rows-3"></i></button>
+                </div>
+            }
+        </form>
+
+        <div class="mk-statusline">
+            <div class="mk-active">
+                @foreach (var (key, label) in active)
+                {
+                    <a class="wt-chip wt-chip--gold" asp-action="Index" asp-all-route-data="q.ToRoute(1, key)" aria-label="Retirer le filtre @label">@label <i data-lucide="x" aria-hidden="true"></i></a>
+                }
+                @if (active.Count > 1) { <a asp-action="Index">Tout effacer</a> }
+            </div>
+            <span class="mk-connection" data-market-connection role="status">Connexion au marché…</span>
+        </div>
+
+        <p class="wt-note" data-market-feedback role="status" hidden></p>
+        <button type="button" class="wt-btn mk-fresh" data-market-fresh hidden><i data-lucide="refresh-cw" aria-hidden="true"></i> Le marché a changé : actualiser la liste</button>
+        <div data-market-listings>@await Html.PartialAsync("_Listings", Model)</div>
     </div>
-    <p class="market-feedback" data-market-feedback role="status" hidden></p>
-    <div data-market-listings>@await Html.PartialAsync("_Listings",Model)</div>
 </div>
 @section Scripts { <script src="~/js/market.js" asp-append-version="true"></script> }

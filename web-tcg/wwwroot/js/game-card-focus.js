@@ -24,12 +24,32 @@
         status.textContent = [card.querySelector('.game-card-hp')?.textContent,
             card.querySelector('.game-card-states')?.getAttribute('aria-label')].filter(Boolean).join(' · ');
         status.hidden = !status.textContent;
+        describe(card.dataset.instanceId);
         popup.hidden = false;
         const rect = card.getBoundingClientRect();
         const width = popup.offsetWidth, height = popup.offsetHeight;
-        const left = rect.right + 16 + width <= window.innerWidth ? rect.right + 16 : rect.left - width - 16;
+        // Du côté opposé à la carte quand la place le permet : elle ne masque pas ce qu'on regarde.
+        const left = rect.left + (rect.width || 0) / 2 > window.innerWidth / 2 ? rect.left - width - 16 : rect.right + 16;
         popup.style.left = `${Math.max(8, Math.min(left, window.innerWidth - width - 8))}px`;
         popup.style.top = `${Math.max(8, Math.min(rect.top, window.innerHeight - height - 8))}px`;
+    }
+    function describe(id) {
+        const list = document.getElementById('gameCardFocusAbilities');
+        if (!list) return;
+        const state = window.worldsGame?.card(id);
+        list.replaceChildren();
+        const add = (title, text) => {
+            const term = document.createElement('dt'), value = document.createElement('dd');
+            term.textContent = title; value.textContent = text;
+            list.appendChild(term); list.appendChild(value);
+        };
+        for (const effect of state ? window.worldsGame.effects(state) : []) add(effect.label, effect.description);
+        for (const ability of state?.abilities || []) {
+            const kind = ability.type === 1 ? 'Compétence' : ability.type === 2 ? 'Talent' : 'Effet';
+            const limits = [ability.usageCost > 0 && `${ability.usageCost} énergie`, ability.cooldown > 0 && `recharge ${ability.cooldown} tour(s)`,
+                ability.unavailableReason].filter(Boolean).join(' · ');
+            add(`${kind} · ${ability.name}${limits ? ` · ${limits}` : ''}`, ability.description);
+        }
     }
     function inspect(event) {
         if (event.pointerType === 'touch' || event.buttons > 0) return;

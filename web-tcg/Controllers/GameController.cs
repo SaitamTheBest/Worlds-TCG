@@ -38,6 +38,18 @@ namespace web_tcg.Controllers
             _presentation = presentation;
         }
 
+        /// <summary>
+        /// Laboratoire d'animation : n'existe qu'en développement, lit le catalogue, ne touche ni compte ni partie.
+        /// </summary>
+        [HttpGet("Lab")]
+        public async Task<IActionResult> Lab([FromServices] IWebHostEnvironment environment)
+        {
+            if (!environment.IsDevelopment()) return NotFound();
+
+            var ids = await _context.Cards.AsNoTracking().OrderBy(c => c.Type).ThenBy(c => c.Id).Select(c => c.Id).Take(60).ToListAsync();
+            return View(await _presentation.GetAsync(ids));
+        }
+
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> Play(
             Guid id)

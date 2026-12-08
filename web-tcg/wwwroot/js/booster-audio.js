@@ -16,7 +16,8 @@
     const MAX_PER_SOUND = 3, MAX_VOICES = 20, MIN_GAP = .035;
     const KEY = 'worlds-booster-audio', LEGACY_MUTE = 'worlds-booster-muted';
 
-    function create({ baseUrl = '/sons/booster/' } = {}) {
+    // Réutilisé par le combat PvP : autre dossier, autre liste, mêmes préférences du joueur.
+    function create({ baseUrl = '/sons/booster/', files = FILES } = {}) {
         const settings = { muted: false, volume: .8, sfx: true, music: false };
         try {
             settings.muted = window.localStorage.getItem(LEGACY_MUTE) === 'true';
@@ -51,7 +52,7 @@
             return pending.get(name);
         }
 
-        const preload = (names = FILES) => Promise.all(names.map(load));
+        const preload = (names = files) => Promise.all(names.map(load));
 
         function ensure() {
             if (!AudioContext) return null;
@@ -222,7 +223,7 @@
             refresh();
         }
 
-        return { settings, preload, unlock, play, loop, set, stopAll, suspend, dispose, bindControls, files: FILES };
+        return { settings, preload, unlock, play, loop, set, stopAll, suspend, dispose, bindControls, files };
     }
 
     window.worldsBoosterAudio = { create };

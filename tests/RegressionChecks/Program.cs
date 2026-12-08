@@ -187,6 +187,7 @@ Check(streamedLogs.SequenceEqual(aiLogs), "IA : historique progressif complet sa
 
 await AbilityRuleChecks.RunAsync(Check, context);
 await CamouflageChecks.RunAsync(Check);
+await CombatEventChecks.RunAsync(Check);
 await LatestReleaseChecks.RunAsync(Check);
 HemicycleChecks.Run(Check);
 await GeographyChecks.RunAsync(Check);

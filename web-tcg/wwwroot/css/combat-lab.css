@@ -1,0 +1,22 @@
+.game-page.lab { display: grid; grid-template-columns: minmax(0,1fr) 340px; --game-card-width: clamp(72px, 9vw, 140px); }
+.lab-board { display: grid; grid-template-rows: 1fr 1.4fr; position: relative; }
+.lab-board .game-player-zone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 0; }
+.lab-row { display: flex; gap: 14px; justify-content: center; }
+.lab .game-card { width: var(--game-card-width); aspect-ratio: 63/88; position: relative; }
+.lab .game-card .game-card-visual { height: 100%; }
+.lab .game-card .tcg-card { --card-width: 100%; width: 100%; height: 100%; }
+.lab-hand { min-height: calc(var(--game-card-width) * 1.4); display: flex; gap: 8px; }
+.lab-player { padding: 4px 18px; border: 1px solid #c99d3d88; color: #ffe9b0; }
+.lab-piles { position: absolute; right: 18px; top: 50%; display: grid; gap: 8px; color: #c8bc9a; }
+.lab-panel { overflow-y: auto; padding: 14px; display: grid; gap: 12px; align-content: start; background: #0d0b07; border-left: 1px solid #c99d3d66; font-size: .85rem; }
+.lab-panel h1 { margin: 0; font-size: 1.3rem; }
+.lab-panel fieldset { display: grid; gap: 7px; border: 1px solid #c99d3d40; padding: 10px; min-width: 0; }
+.lab-panel label { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.lab-panel :is(select, input[type=number], textarea) { background: #17130c; color: #fff; border: 1px solid #6d5a2c; padding: 3px; max-width: 170px; }
+.lab-panel textarea { max-width: none; width: 100%; font: .72rem monospace; }
+.lab-panel button { padding: 5px 10px; border: 1px solid #c99d3d88; background: #231d12; color: #ffe9b0; cursor: pointer; }
+.lab-panel button:disabled { opacity: .45; }
+.lab-panel button[aria-pressed=true] { background: #c99d3d; color: #17130c; }
+.lab-buttons { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.lab-meter { margin: 0; font-variant-numeric: tabular-nums; color: #9ff3c4; }
+@media (max-width: 800px) { .game-page.lab { grid-template-columns: 1fr; grid-template-rows: 60dvh auto; height: auto; } }

@@ -1,27 +1,51 @@
+@using System.Globalization
 @using web_tcg.Data.Entities
 @model web_tcg.Models.Market.MarketDetailViewModel
-@{ var item=Model.Listing; var auction=item.Auction; var active=auction.Status == AuctionStatus.Active && auction.EndsAt > DateTime.UtcNow; }
-<section class="market-auction-state" data-active="@active.ToString().ToLowerInvariant()"
-         data-can-cancel="@((active && auction.HighestBidderId == null).ToString().ToLowerInvariant())"
-         data-minimum="@item.MinimumBid.ToString("0",System.Globalization.CultureInfo.InvariantCulture)"
+@{
+    var item = Model.Listing; var auction = item.Auction; var active = item.IsOpen; var standing = item.Standing;
+    var fr = CultureInfo.GetCultureInfo("fr-FR");
+    string Money(decimal value) => value.ToString("#,0", fr);
+    string Raw(decimal value) => value.ToString("0", CultureInfo.InvariantCulture);
+}
+<section class="mk-state" data-tone="@standing.Tone" data-active="@(active ? "true" : "false")"
+         data-can-cancel="@(active && auction.HighestBidderId == null ? "true" : "false")"
+         data-minimum="@Raw(item.MinimumBid)" data-price="@Raw(auction.CurrentPrice)" data-balance="@Raw(Model.AvailableBalance)"
+         data-leading="@(item.IsHighestBidder ? "true" : "false")" data-won="@(auction.Status == AuctionStatus.Sold && item.IsHighestBidder ? "true" : "false")"
          data-server-utc="@DateTime.UtcNow.ToString("O")">
-    <div class="market-auction-stats">
-        <div><span>Statut</span><strong>@item.Status</strong></div>
-        <div><span>@(auction.HighestBidderId == null ? "Prix de départ" : "Meilleure enchère")</span>@await Html.PartialAsync("~/Views/Shared/_MarketCurrency.cshtml", new web_tcg.Models.Balance.MarketCurrencyViewModel { Amount=auction.CurrentPrice })</div>
-        <div><span>Temps restant</span><strong data-market-end="@auction.EndsAt.ToString("O")">@(active ? "—" : "Terminée")</strong></div>
-        <div><span>Votre solde disponible</span>@await Html.PartialAsync("~/Views/Shared/_MarketCurrency.cshtml", new web_tcg.Models.Balance.MarketCurrencyViewModel { Amount=Model.AvailableBalance })</div>
+    <p class="mk-flag" data-tone="@standing.Tone" role="status"><i data-lucide="@standing.Icon" aria-hidden="true"></i>@standing.Label</p>
+    <div class="mk-board">
+        <div class="mk-price">
+            <span>@(auction.HighestBidderId == null ? "Mise de départ" : auction.Status == AuctionStatus.Sold ? "Prix final" : "Mise actuelle")</span>
+            <strong data-market-current>@Money(auction.CurrentPrice) <small>¤</small></strong>
+        </div>
+        <div class="mk-time">
+            <span>@(active ? "Fin dans" : "Vente")</span>
+            @if (auction.Status == AuctionStatus.Active) { <strong data-market-end="@auction.EndsAt.ToString("O")">—</strong> } else { <strong>Terminée</strong> }
+            <small>le <time datetime="@auction.EndsAt.ToString("O")" data-market-date>@auction.EndsAt.ToString("dd/MM HH:mm") UTC</time></small>
+        </div>
     </div>
-    <p>Vendeur : <strong>@auction.Seller.UserName</strong> · @item.BidCount enchère(s)</p>
-    @if (auction.HighestBidderId != null) { <p>@(auction.Status == AuctionStatus.Sold ? "Gagnant" : "En tête") : <strong>@auction.HighestBidder?.UserName</strong> @(item.IsHighestBidder ? "(vous)" : "")</p> }
-    @if (active) { <div class="market-minimum">Minimum de la prochaine enchère : @await Html.PartialAsync("~/Views/Shared/_MarketCurrency.cshtml", new web_tcg.Models.Balance.MarketCurrencyViewModel { Amount=item.MinimumBid })</div> }
-    @if (auction.Status == AuctionStatus.Sold) { <p class="market-feedback success">Vente terminée : la carte a été transférée au gagnant et le vendeur a reçu le paiement.</p> }
-    @if (auction.Status is AuctionStatus.Unsold or AuctionStatus.Cancelled) { <p class="market-feedback">La carte a été rendue au vendeur.</p> }
-    <h2>Dernières enchères</h2>
-    @if (Model.Bids.Count == 0) { <p class="market-muted">Aucune enchère pour le moment.</p> }
-    else
-    {
-        <ol class="market-bids">
-            @foreach (var bid in Model.Bids) { <li><strong>@bid.Bidder.UserName</strong>@await Html.PartialAsync("~/Views/Shared/_MarketCurrency.cshtml", new web_tcg.Models.Balance.MarketCurrencyViewModel { Amount=bid.Amount })<time datetime="@bid.CreatedAt.ToString("O")">@bid.CreatedAt.ToLocalTime().ToString("dd/MM HH:mm:ss")</time></li> }
-        </ol>
-    }
+    <dl class="mk-facts">
+        @if (active) { <div><dt>Prochaine mise minimale</dt><dd>@Money(item.MinimumBid) ¤</dd></div> }
+        <div><dt>Prix de départ</dt><dd>@Money(auction.StartingPrice) ¤</dd></div>
+        <div><dt>Enchères</dt><dd>@item.BidCount, de @Model.Bidders joueur@(Model.Bidders > 1 ? "s" : "")</dd></div>
+        <div><dt>Vendeur</dt><dd>@auction.Seller.UserName</dd></div>
+        @if (auction.HighestBidderId != null) { <div><dt>@(auction.Status == AuctionStatus.Sold ? "Gagnant" : "En tête")</dt><dd>@(item.IsHighestBidder ? "Vous" : auction.HighestBidder?.UserName)</dd></div> }
+        <div><dt>Votre solde disponible</dt><dd>@Money(Model.AvailableBalance) ¤</dd></div>
+    </dl>
+    @if (auction.Status == AuctionStatus.Sold) { <p class="wt-note">Vente terminée : la carte a été transférée au gagnant et le vendeur a reçu le paiement.</p> }
+    @if (auction.Status is AuctionStatus.Unsold or AuctionStatus.Cancelled) { <p class="wt-note">La carte a été rendue au vendeur.</p> }
+    @if (standing.Tone == "lost" && active) { <p class="wt-note wt-note--error">Un autre joueur a surenchéri. Votre mise précédente vous a été rendue.</p> }
+    <details class="mk-history" open>
+        <summary>Dernières enchères</summary>
+        @if (Model.Bids.Count == 0) { <p class="wt-muted">Aucune enchère pour le moment.</p> }
+        else
+        {
+            <ol>
+                @foreach (var bid in Model.Bids)
+                {
+                    <li><span>@bid.Bidder.UserName</span><time datetime="@bid.CreatedAt.ToString("O")" data-market-date="seconds">@bid.CreatedAt.ToString("dd/MM HH:mm:ss") UTC</time><strong>@Money(bid.Amount) ¤</strong></li>
+                }
+            </ol>
+        }
+    </details>
 </section>

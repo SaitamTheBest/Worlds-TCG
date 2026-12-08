@@ -459,6 +459,7 @@ namespace web_tcg.Services
                     await BroadcastStateAsync(state, cancellationToken);
                     await Task.Delay(650, cancellationToken);
                 }
+                state.CombatEvents.Clear();
                 var aiLogs =
                     await _ai.PlayTurnAsync(
                         state,
@@ -478,6 +479,7 @@ namespace web_tcg.Services
                             foreach (var log in actionLogs)
                                 await _hub.Clients.Group($"game:{state.MatchId}").SendAsync("GameLogAdded", new { message = log, createdAt = DateTime.UtcNow }, cancellationToken);
                             await BroadcastStateAsync(state, cancellationToken);
+                            state.CombatEvents.Clear();
                             if (state.Status == GameMatchStatus.InProgress) await Task.Delay(750, cancellationToken);
                         } : null,
                         progressive ? async preview =>

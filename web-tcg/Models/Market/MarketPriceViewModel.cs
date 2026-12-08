@@ -1,4 +1,4 @@
-namespace web_tcg.Models.Market;
+﻿namespace web_tcg.Models.Market;
 
 public sealed class MarketPriceViewModel
 {
@@ -6,6 +6,11 @@ public sealed class MarketPriceViewModel
     public bool CanSell { get; set; }
     public decimal? AveragePrice { get; init; }
     public int SaleCount { get; init; }
+    public decimal? LastPrice { get; init; }
+    public decimal? MedianPrice { get; init; }
+    public decimal? MinPrice { get; init; }
+    public decimal? MaxPrice { get; init; }
+    public int Days { get; init; } = 90;
     public List<MarketPricePoint> Points { get; init; } = new();
 }
 

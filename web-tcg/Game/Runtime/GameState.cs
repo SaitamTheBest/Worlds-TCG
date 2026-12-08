@@ -1,3 +1,4 @@
+﻿using web_tcg.Models.Game;
 using web_tcg.Data.Enums;
 
 namespace web_tcg.Game.Runtime
@@ -28,6 +29,9 @@ namespace web_tcg.Game.Runtime
         public GamePlayerState PlayerOne { get; set; } = new();
         [System.Text.Json.Serialization.JsonIgnore]
         public List<GameCardState> ActionReveals { get; } = new();
+        /// <summary>Événements publics de la dernière action, pour la mise en scène. Jamais persistés.</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public List<GameCombatEvent> CombatEvents { get; } = new();
         public GamePlayerState PlayerTwo { get; set; } = new();
 
         public GamePlayerState GetPlayer(string userId)

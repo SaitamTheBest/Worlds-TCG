@@ -1,71 +1,208 @@
-.market-page { width:100%; max-width: 1380px; margin: auto; padding: 32px; color: #eef2f8; box-sizing:border-box; }
-.market-page * { box-sizing:border-box; }
-.market-header { display:flex; justify-content:space-between; align-items:center; gap:24px; margin:20px 0 28px; }
-.market-kicker { color:#f4c430; font-size:.7rem; letter-spacing:.12em; font-weight:700; }
-.market-header h1 { font-size:clamp(1.6rem,3vw,2.4rem); font-weight:700; margin:8px 0; }
-.market-header p, .market-muted { color:#9caabd; line-height:1.6; }
-.market-button { display:inline-flex; justify-content:center; align-items:center; gap:8px; background:#f4c430; color:#15130a; padding:12px 18px; border:1px solid transparent; border-radius:10px; font-weight:700; font-size:.85rem; cursor:pointer; text-decoration:none; }
-.market-button svg { width:18px; height:18px; }
-.market-button:hover { background:#ffdc66; color:#15130a; }
-.market-button.secondary { background:#1a1a1a; color:#e7edf7; border-color:#ffffff24; }
-.market-button.secondary:hover { background:#242424; color:#f4c430; }
-.market-button:disabled { opacity:.45; cursor:not-allowed; }
-.market-page a:focus-visible, .market-page button:focus-visible, .market-page input:focus-visible, .market-page select:focus-visible { outline:2px solid #f4c430; outline-offset:4px; }
-.market-tabs { display:flex; flex-wrap:wrap; gap:10px; border-bottom:1px solid #ffffff14; padding-bottom:16px; margin-bottom:22px; }
-.market-tabs a { padding:10px 14px; border-radius:8px; color:#abb8ca; text-decoration:none; }
-.market-tabs a:hover, .market-tabs a.active { background:#f4c43017; color:#f4c430; }
-.market-toolbar, .market-summary { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; margin:18px 0; }
-.market-summary { color:#aab6c7; font-size:.85rem; }
-.market-summary strong { color:#f4c430; }
-.market-connection { font-size:.8rem; color:#9badc4; }
-.market-connection.connected { color:#7fe0a2; }
-.market-search { display:flex; gap:10px; max-width:550px; margin-bottom:20px; }
-.market-page input:not([type=radio]), .market-page select { min-width:0; border:1px solid #ffffff24; background:#151515; border-radius:9px; color:#eef2f8; padding:12px; font:inherit; }
-.market-search input { flex:1; }
-.market-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:24px; }
-.market-listing { min-width:0; padding:16px; background:#101010; border:1px solid #ffffff14; border-radius:16px; }
-.market-card-link { display:block; text-decoration:none; }
-.market-listing .tcg-card { --card-width:100%; }
-.market-listing-meta { margin-top:18px; font-size:.8rem; color:#aebcd0; }
-.market-listing-meta p { margin:8px 0; }
-.market-listing-meta .market-button { display:flex; margin-top:16px; }
-.market-status { font-size:.7rem; color:#f4c430; background:#f4c43018; padding:5px 9px; border-radius:6px; }
-.market-listing-price { margin:12px 0; }
-.market-minimum { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin:16px 0; font-size:.9rem; color:#b1bfd3; }
-.market-empty { text-align:center; background:#101010; border-radius:16px; padding:50px 24px; color:#a9b8cc; }
-.market-empty svg { margin:auto; width:36px; height:36px; color:#f4c430; }
-.market-empty h2 { font-size:1.15rem; color:#edf2f8; margin:18px 0 10px; }
-.market-pagination { display:flex; justify-content:center; gap:24px; padding:28px 0; font-size:.85rem; color:#a9b8cc; }
-.market-pagination a, .market-back { color:#f4c430; text-decoration:none; }
-.market-feedback { padding:14px 18px; border-radius:10px; background:#211d12; color:#e9dcad; margin:16px 0; line-height:1.5; }
-.market-feedback.error { background:#3b1f27; color:#ffabb6; }
-.market-feedback.success { background:#15352b; color:#9ce5bd; }
-.market-feedback.validation-summary-valid { display:none; }
-.market-create-form fieldset { border:0; margin-top:26px; min-width:0; }
-.market-create-form legend { font-size:1.2rem; font-weight:700; margin-bottom:24px; }
-.market-choice { position:relative; cursor:pointer; display:flex; flex-direction:column; gap:14px; color:#acbad0; font-size:.8rem; padding:12px; border:1px solid #ffffff14; border-radius:14px; background:#101010; }
-.market-choice > input[type="radio"] { position:absolute; top:8px; right:8px; z-index:61; width:20px; height:20px; accent-color:#f4c430; }
-.market-choice-card { display:block; position:relative; width:200px; aspect-ratio:63 / 88; flex:0 0 auto; margin:22px auto 0; contain:layout; }
-.market-choice-mount { display:block; position:absolute; left:0; top:0; width:320px; transform:scale(.625); transform-origin:top left; }
-.market-choice-hit-area { position:absolute; inset:0; z-index:60; border-radius:inherit; cursor:pointer; }
-.market-choice:has(> input[type="radio"]:checked) { border-color:#f4c430; box-shadow:0 0 0 2px #f4c43055; }
-.market-choice:has(> input[type="radio"]:focus-visible) { outline:2px solid #f4c430; outline-offset:4px; }
-.market-sale-settings { max-width:650px; padding:24px; background:#101010; border-radius:16px; }
-.market-sale-settings label, .market-bid-form label { display:flex; flex-direction:column; gap:10px; margin-bottom:20px; font-size:.9rem; }
-.market-sale-settings p, .market-bid-form p { color:#a8b7cb; font-size:.85rem; line-height:1.6; margin:18px 0; }
-.market-detail { display:grid; grid-template-columns:minmax(240px,360px) minmax(0,1fr); gap:48px; align-items:start; }
-.market-detail-card .tcg-card { --card-width:100%; }
-.market-auction-stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-.market-auction-stats > div { background:#151515; padding:18px; border-radius:12px; display:flex; flex-direction:column; gap:10px; }
-.market-auction-stats span { color:#9aacc4; font-size:.75rem; }
-.market-auction-state > p { margin:16px 0; color:#b1bfd3; font-size:.9rem; }
-.market-auction-state h2 { font-size:1.2rem; font-weight:700; margin:24px 0 14px; }
-.market-bids { max-height:300px; overflow:auto; list-style:none; padding:0; }
-.market-bids li { display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; padding:12px 0; border-bottom:1px solid #ffffff14; font-size:.85rem; }
-.market-bids time { color:#8fa2bc; font-size:.75rem; }
-.market-bid-form { margin-top:24px; padding:20px; border-radius:12px; background:#101010; }
-@media(max-width:750px) { .market-page{padding:20px 16px;} .market-header{align-items:flex-start;flex-direction:column;} .market-detail{grid-template-columns:1fr;gap:24px;} .market-detail-card{max-width:300px;margin:auto;width:100%;} .market-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;} .market-listing{padding:10px;} .market-price{font-size:1.2rem;} }
-.market-selection { grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr)); }
-@media(max-width:640px) { .market-choice-mount { width:280px; transform:scale(.7142857143); } }
+/* Marché : salle des ventes. Jetons de shell.css, socle d'arena.css. La carte est l'objet, le cartouche porte le prix. */
+.mk-page [hidden] { display: none !important; }
+.mk-page .inv-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.mk-page { font-variant-numeric: tabular-nums; }
+.mk-page .lucide { width: 18px; height: 18px; flex: none; }
 
-body:has(.market-page), body:has(.market-page) main { background:radial-gradient(ellipse at 80% 0%,#f4c43008,transparent 45%),#080808; }
+.mk-masthead { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; }
+.mk-title { margin-right: auto; }
+.mk-title p { color: var(--hud-ink-3); margin-top: 4px; }
+.mk-purse { display: flex; gap: 28px; margin: 0; }
+.mk-purse dt { color: var(--hud-ink-3); font-size: .85rem; }
+.mk-purse dd { margin: 0; font: 900 1.7rem var(--hud-display); color: var(--hud-market); }
+.mk-purse div + div dd { color: var(--hud-ink-2); }
+.mk-purse small, .mk-price small { font-size: .65em; }
+
+.mk-tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--hud-line); scrollbar-width: none; }
+.mk-tabs a { display: inline-flex; align-items: center; gap: 8px; flex: none; min-height: 48px; padding: 0 16px; color: var(--hud-ink-2); font: 800 1.15rem var(--hud-display); text-transform: uppercase; border-bottom: 3px solid transparent; }
+.mk-tabs a:hover { color: var(--hud-ink); }
+.mk-tabs a[aria-current] { color: var(--hud-gold-hi); border-bottom-color: var(--hud-gold); }
+.mk-tabs b, .mk-filters summary b { min-width: 22px; padding: 0 6px; background: var(--hud-gold); color: #17120a; font: 700 .85rem var(--hud-font); text-align: center; }
+
+.mk-states { display: flex; flex-wrap: wrap; gap: 8px; }
+.mk-states a { min-height: 40px; padding-inline: 16px; }
+.mk-states a[aria-current] { background: var(--hud-gold); border-color: var(--hud-gold); color: #17120a; }
+
+.mk-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; position: relative; }
+.mk-search { position: relative; flex: 1 1 260px; display: flex; align-items: center; }
+.mk-search .lucide { position: absolute; left: 12px; color: var(--hud-ink-3); pointer-events: none; }
+.mk-page .mk-search .wt-input { padding-left: 40px; }
+.mk-toolbar .mk-sort { width: auto; }
+.mk-view { display: flex; gap: 2px; }
+.mk-view .wt-btn[aria-pressed="true"] { background: var(--hud-gold); color: #17120a; }
+.mk-filters summary { list-style: none; }
+.mk-filters summary::-webkit-details-marker { display: none; }
+.mk-filter-panel { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 8px); display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; padding: 20px; background: var(--hud-raise); border: 1px solid var(--hud-line-gold); box-shadow: 0 24px 40px rgba(0, 0, 0, .55); }
+.mk-check { display: flex; align-items: center; gap: 10px; min-height: 44px; align-self: end; cursor: pointer; }
+.mk-check input { width: 20px; height: 20px; accent-color: var(--hud-gold); }
+.mk-filter-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 10px; }
+.mk-statusline { margin-block: -6px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.mk-active { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.mk-active .lucide { width: 14px; height: 14px; }
+.mk-connection { margin-left: auto; font-size: .9rem; color: var(--hud-ink-3); }
+.mk-connection::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border: 1px solid currentColor; border-radius: 50%; }
+.mk-connection.connected { color: #7fe0a2; }
+.mk-connection.connected::before { background: currentColor; }
+.mk-fresh { justify-self: center; }
+.mk-page .mk-count { color: var(--hud-ink-3); margin-bottom: 12px; }
+[data-market-listings] { transition: opacity var(--hud-fast); }
+[data-market-listings][aria-busy] { opacity: .55; }
+
+/* La carte partagée garde sa taille native ; seul son conteneur est réduit. */
+.mk-card-mount { --base: 320; --w: 220; display: block; width: calc(var(--base) * 1px); zoom: calc(var(--w) / var(--base)); }
+
+.mk-lots { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 36px 20px; }
+.mk-lot { display: grid; grid-template-rows: auto 1fr; justify-items: center; min-width: 0; content-visibility: auto; contain-intrinsic-size: auto 590px; }
+/* Socle éclairé : un halo sous la carte, pas de cadre autour. */
+.mk-lot-card { display: block; padding: 12px 12px 18px; background: radial-gradient(60% 18% at 50% 100%, rgba(244, 196, 48, .22), transparent 75%); transition: transform var(--hud-slow) var(--hud-ease); }
+.mk-lot-card:hover { transform: translateY(-6px); }
+.mk-plate { --cut: 12px; align-self: stretch; width: 100%; box-sizing: border-box; display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto auto auto 1fr; gap: 8px 12px; padding: 14px; background: var(--hud-raise); clip-path: var(--chamfer); border-top: 2px solid var(--hud-line-gold); }
+.mk-lot-name, .mk-plate > .mk-flag, .mk-meta, .mk-plate > .wt-btn { grid-column: 1 / -1; }
+.mk-page .mk-lot-name h2 { font-size: 1.25rem; text-transform: none; line-height: 1.1; }
+.mk-lot-name h2 a { color: var(--hud-ink); }
+.mk-lot-name mark { background: var(--hud-gold); color: #17120a; }
+.mk-lot-name p, .mk-meta { color: var(--hud-ink-3); font-size: .9rem; }
+.mk-meta { display: flex; justify-content: space-between; gap: 10px; }
+.mk-meta span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-plate > .wt-btn { align-self: end; }
+
+.mk-flag { display: inline-flex; align-items: center; gap: 6px; justify-self: start; font-weight: 700; color: var(--hud-ink-2); }
+.mk-page .mk-flag[data-tone="win"] { color: #7fe0a2; }
+.mk-page .mk-flag[data-tone="lost"] { color: #ff9d8c; }
+.mk-page .mk-flag[data-tone="mine"] { color: var(--hud-gold-hi); }
+.mk-lot[data-tone="win"] .mk-plate { border-top-color: #7fe0a2; }
+.mk-lot[data-tone="lost"] .mk-plate { border-top-color: #ff9d8c; }
+
+.mk-price span, .mk-time span, .mk-time small { display: block; color: var(--hud-ink-3); font-size: .85rem; }
+.mk-price strong { display: block; font: 900 2rem/1.05 var(--hud-display); color: var(--hud-gold-hi); }
+.mk-time { text-align: right; }
+.mk-time strong { display: block; font: 800 1.35rem/1.5 var(--hud-display); white-space: nowrap; }
+.mk-time strong[data-urgency="soon"] { color: #ffb08a; }
+
+/* Vue liste : le même balisage, resserré pour comparer. */
+[data-view="list"] .mk-lots { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+[data-view="list"] .mk-lot { grid-template-columns: 76px minmax(0, 1fr); grid-template-rows: auto; align-items: center; background: var(--hud-raise); contain-intrinsic-size: auto 104px; }
+[data-view="list"] .mk-lot-card { padding: 6px; background: none; transform: none; }
+[data-view="list"] .mk-card-mount { --w: 64; }
+[data-view="list"] .mk-plate { grid-template-columns: minmax(150px, 2fr) minmax(130px, 1.1fr) minmax(90px, .8fr) minmax(100px, .8fr) minmax(100px, 1fr) minmax(170px, auto); grid-template-rows: auto; align-items: center; border: 0; clip-path: none; background: none; }
+[data-view="list"] :is(.mk-lot-name, .mk-plate > .mk-flag, .mk-meta, .mk-plate > .wt-btn) { grid-column: auto; }
+[data-view="list"] .mk-meta { flex-direction: column; gap: 0; min-width: 0; }
+[data-view="list"] .mk-price strong { font-size: 1.5rem; }
+[data-view="list"] .mk-time { text-align: left; }
+[data-view="list"] .mk-plate > .wt-btn { align-self: center; }
+
+.mk-pagination { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px; margin-top: 28px; }
+
+.mk-ledger { width: 100%; border-collapse: collapse; }
+.mk-ledger th { text-align: left; color: var(--hud-ink-3); font-weight: 600; font-size: .9rem; padding: 8px 12px; border-bottom: 1px solid var(--hud-line-gold); }
+.mk-ledger td { padding: 12px; border-bottom: 1px solid var(--hud-line); vertical-align: middle; }
+.mk-ledger small { display: block; color: var(--hud-ink-3); }
+.mk-ledger code { color: var(--hud-ink-3); }
+.mk-amount { font-weight: 800; white-space: nowrap; }
+.mk-amount[data-sign="in"] { color: #7fe0a2; }
+
+/* Salle d'enchère : la carte d'un côté, la feuille de vente de l'autre. */
+.mk-room { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
+.mk-showcase { position: sticky; top: 76px; display: grid; justify-items: center; gap: 16px; padding: 24px 0 36px; background: radial-gradient(65% 50% at 50% 42%, rgba(244, 196, 48, .15), transparent 70%); }
+.mk-stage { display: grid; justify-items: center; }
+.mk-stage .mk-card-mount { --w: 370; }
+.mk-zoom { padding: 16px; border: 1px solid var(--hud-line-gold); background: var(--hud-sunk); max-width: 96vw; max-height: 96vh; overflow: auto; }
+.mk-zoom::backdrop { background: rgba(0, 0, 0, .85); }
+.mk-zoom form { display: flex; justify-content: flex-end; margin: 0 0 12px; }
+.mk-zoom .mk-card-mount { zoom: min(1.8, (100vw - 80px) / 320px, (100vh - 150px) / 448px); }
+.mk-sheet { display: grid; gap: 20px; min-width: 0; }
+.mk-page .mk-lot-head p { color: var(--hud-ink-2); margin-top: 6px; }
+.mk-state { display: grid; gap: 16px; }
+.mk-state > .mk-flag { font-size: 1.15rem; }
+.mk-board { --cut: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px; padding: 20px 22px; background: var(--hud-raise); clip-path: var(--chamfer); border-top: 2px solid var(--hud-gold); }
+.mk-board .mk-price strong { font-size: clamp(3rem, 6vw, 4.2rem); }
+.mk-board .mk-time strong { font-size: clamp(1.8rem, 3vw, 2.4rem); }
+.mk-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin: 0; }
+.mk-facts dt { color: var(--hud-ink-3); font-size: .85rem; }
+.mk-facts dd { margin: 2px 0 0; font-weight: 700; overflow-wrap: anywhere; }
+.mk-history summary { cursor: pointer; font-weight: 700; min-height: 36px; }
+.mk-history ol { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow-y: auto; }
+.mk-history li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--hud-line); }
+.mk-history time { color: var(--hud-ink-3); }
+.mk-bid { display: grid; gap: 10px; padding: 18px; margin: 0; border: 1px solid var(--hud-line-gold); }
+.mk-bid-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.mk-page .mk-bid-row .wt-input { flex: 1 1 160px; width: auto; font: 900 1.5rem var(--hud-display); }
+.mk-steps { display: flex; flex-wrap: wrap; gap: 8px; }
+.mk-steps button { min-height: 44px; min-width: 64px; justify-content: center; }
+.mk-recap { font-weight: 700; }
+.mk-page .mk-recap[data-invalid="true"] { color: #ff9d8c; }
+.mk-sheet .market-price-panel { margin: 0; border-radius: 0; background: transparent; border-color: var(--hud-line); }
+
+/* Mise en vente : l'inventaire à gauche, le bordereau à droite. */
+.mk-consign { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); gap: 28px; align-items: start; }
+.mk-picker { display: grid; gap: 14px; min-width: 0; align-content: start; }
+.market-selection { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px 10px; }
+.mk-choice { position: relative; display: grid; justify-items: center; align-content: start; content-visibility: auto; contain-intrinsic-size: auto 270px; }
+.mk-choice input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.mk-choice label { display: grid; justify-items: center; align-content: start; gap: 4px; width: 100%; padding: 8px 4px; cursor: pointer; text-align: center; border: 2px solid transparent; }
+.mk-choice .mk-card-mount { --w: 136; min-height: 448px; pointer-events: none; }
+.mk-choice small { color: var(--hud-ink-3); }
+.mk-choice input:checked + label { border-color: var(--hud-gold); background: rgba(244, 196, 48, .09); }
+.mk-choice input:focus-visible + label { outline: 2px solid var(--hud-gold-hi); outline-offset: 2px; }
+.mk-slip { position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow-y: auto; margin: 0; }
+.mk-slip .mk-card-mount { --w: 150; }
+.mk-slip .market-price-panel { margin: 0; border-radius: 0; padding: 12px; }
+.mk-slip :is(.market-price-chart, .market-price-periods) { display: none; }
+.mk-page .mk-sale-name { text-align: center; margin-top: 10px; }
+.mk-sale-name span { display: block; color: var(--hud-ink-3); }
+.mk-durations { border: 0; padding: 0; margin: 0 0 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+.mk-durations legend { color: var(--hud-ink-2); font-weight: 600; margin-bottom: 6px; }
+.mk-durations label { position: relative; cursor: pointer; }
+.mk-durations input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.mk-durations span { display: grid; place-items: center; min-width: 60px; min-height: 44px; border: 1px solid var(--hud-line); font-weight: 700; }
+.mk-durations input:checked + span { background: var(--hud-gold); border-color: var(--hud-gold); color: #17120a; }
+.mk-durations input:focus-visible + span { outline: 2px solid var(--hud-gold-hi); outline-offset: 2px; }
+.mk-errors.validation-summary-valid { display: none; }
+
+@media (max-width: 1180px) {
+    [data-view="list"] .mk-plate { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 980px) {
+    .mk-room, .mk-consign { grid-template-columns: minmax(0, 1fr); }
+    .mk-showcase, .mk-slip { position: static; max-height: none; }
+    .mk-stage .mk-card-mount { --w: 300; }
+}
+@media (max-width: 640px) {
+    .mk-masthead { gap: 10px 14px; }
+    .mk-title p { display: none; }
+    .mk-sell { order: -1; margin-left: auto; padding-inline: 14px; }
+    .mk-title { order: -2; margin-right: 0; }
+    .mk-purse { width: 100%; justify-content: space-between; gap: 12px; }
+    .mk-purse div { display: flex; align-items: baseline; gap: 6px; }
+    .mk-purse dd { font-size: 1.25rem; }
+    .mk-purse div:first-child dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .mk-purse div + div dt::after { content: " :"; }
+    .mk-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+    .mk-tabs a { font-size: 1rem; justify-content: center; padding: 0 6px; border-bottom-width: 2px; }
+    .mk-tabs .lucide { display: none; }
+    .mk-search { flex-basis: 100%; }
+    .mk-toolbar .mk-sort { flex: 1 1 0; min-width: 0; }
+    .mk-toolbar[data-market-filters] .mk-submit { display: none; }
+    /* Filtres en panneau bas. */
+    .mk-filter-panel { position: fixed; inset: auto 0 0 0; z-index: 1005; max-height: 75vh; overflow-y: auto; grid-template-columns: 1fr 1fr; padding-bottom: 90px; }
+    /* Une colonne compacte : carte à gauche, cartouche à droite. */
+    .mk-lots { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .mk-lot { grid-template-columns: 128px minmax(0, 1fr); grid-template-rows: auto; align-items: start; background: var(--hud-raise); contain-intrinsic-size: auto 250px; }
+    .mk-lot .mk-lot-card { padding: 10px 4px; }
+    .mk-lot .mk-card-mount { --w: 116; }
+    .mk-lot .mk-plate { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto; border: 0; clip-path: none; padding: 10px; gap: 6px; }
+    [data-view="list"] .mk-lot { grid-template-columns: 60px minmax(0, 1fr); }
+    [data-view="list"] .mk-lot .mk-card-mount { --w: 48; }
+    [data-view="list"] :is(.mk-lot-name, .mk-plate > .wt-btn) { grid-column: 1 / -1; }
+    [data-view="list"] .mk-meta { display: none; }
+    .mk-stage .mk-card-mount { --w: 200; }
+    .mk-showcase { padding: 0; gap: 10px; }
+    .mk-ledger thead { display: none; }
+    .mk-ledger, .mk-ledger tbody, .mk-ledger tr, .mk-ledger td { display: block; }
+    .mk-ledger tr { padding: 10px 0; border-bottom: 1px solid var(--hud-line-gold); }
+    .mk-ledger td { display: flex; justify-content: space-between; gap: 14px; border: 0; padding: 4px 0; text-align: right; }
+    .mk-ledger td::before { content: attr(data-label); color: var(--hud-ink-3); text-align: left; }
+    .mk-choice .mk-card-mount { --w: 120; }
+    .mk-picker .mk-search { flex-basis: 0; }
+    .market-selection { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); }
+}

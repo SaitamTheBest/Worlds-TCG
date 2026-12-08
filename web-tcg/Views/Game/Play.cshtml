@@ -40,6 +40,8 @@
 
             </header>
 
+            <div class="game-opponent-hand" id="opponentHandBacks" role="img" aria-label="Main adverse"></div>
+
             <div class="game-board-row">
 
                 <div class="game-side-zone">
@@ -103,7 +105,7 @@
             </div>
             <div class="game-center-actions">
                 <span id="gameOpponentAction" class="game-opponent-action" role="status" aria-live="polite" hidden></span>
-                <div id="gameOpponentActionLine" class="game-opponent-action-line" aria-hidden="true" hidden></div>
+
 
             <div class="game-action-feedback">
                 <span id="gameActionStatus" role="status" aria-live="polite"></span>
@@ -215,9 +217,27 @@
 
     </section>
 
-    <button type="button" id="gameJournalToggle" class="game-journal-toggle" aria-controls="gameSidebar" aria-expanded="false">
-        <i data-lucide="scroll-text"></i><span>Journal</span>
-    </button>
+    <nav class="game-tools" aria-label="Partie">
+        <a href="/Pvp/Play" class="game-tool" title="Quitter l’arène (la partie reste en cours)"><i data-lucide="door-open"></i><span>Quitter</span></a>
+        <details class="game-settings" id="gameSettings">
+            <summary class="game-tool"><i data-lucide="sliders-horizontal"></i><span>Réglages</span></summary>
+            <div class="game-settings-panel">
+                <label><input type="checkbox" data-audio="muted" /> Son activé</label>
+                <label>Volume <input type="range" min="0" max="100" step="5" data-audio="volume" /></label>
+                <label><input type="checkbox" data-audio="sfx" /> Effets sonores</label>
+                <label>Qualité
+                    <select data-battle="quality"><option value="auto">Auto</option><option value="high">Haute</option><option value="medium">Moyenne</option><option value="low">Basse</option></select>
+                </label>
+                <label>Animations
+                    <select data-battle="speed"><option value="1">Normales</option><option value="1.5">Rapides</option><option value="2.5">Très rapides</option></select>
+                </label>
+                <label><input type="checkbox" data-battle="shake" /> Secousses d’impact</label>
+            </div>
+        </details>
+        <button type="button" id="gameJournalToggle" class="game-tool game-journal-toggle" aria-controls="gameSidebar" aria-expanded="false">
+            <i data-lucide="scroll-text"></i><span>Journal</span>
+        </button>
+    </nav>
     <aside class="game-sidebar" id="gameSidebar">
         <section class="game-guide" aria-label="Situation de la partie">
             <div class="game-guide-heading"><strong id="gamePhase">Préparation du plateau</strong><span id="gameConnection" role="status">Connexion…</span></div>
@@ -332,7 +352,10 @@
 <aside id="gameRevealedCards" class="game-revealed-cards" role="status" aria-live="polite" hidden></aside>
 <aside id="gameCardFocus" class="game-card-focus" aria-label="Carte agrandie" hidden>
     <div id="gameCardFocusVisual"></div>
-    <p id="gameCardFocusStatus"></p>
+    <div class="game-card-focus-details">
+        <p id="gameCardFocusStatus"></p>
+        <dl id="gameCardFocusAbilities"></dl>
+    </div>
 </aside>
 <div id="gameEffectTooltip" class="game-effect-tooltip" role="tooltip" popover="manual" hidden>
     <strong id="gameEffectTooltipTitle"></strong>
@@ -341,6 +364,8 @@
 
 @section Scripts {
     <script src="~/js/card-components.js" asp-append-version="true"></script>
+    <script src="~/js/booster-audio.js" asp-append-version="true"></script>
+    <script src="~/js/battle.js" asp-append-version="true"></script>
     <script src="~/js/game-card-focus.js" asp-append-version="true"></script>
     <script src="~/js/game.js"
             asp-append-version="true">
