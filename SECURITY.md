@@ -12,6 +12,7 @@ agressifs ni avec les comptes d'autrui.
 | [Protections](docs/security/protections.md) | HTTPS, proxy, authentification, API, économie, PvP |
 | [Déploiement](docs/security/deployment.md) | Mise en production, TLS, secrets, base, Cloudflare, retour arrière |
 | [Exploitation](docs/security/operations.md) | Sauvegarde, restauration, supervision, incident |
+| [Diagnostic HTTPS](docs/security/https-diagnostic.md) | Avertissement « connexion non sécurisée », réseaux filtrés, surveillance |
 | [Checklist](docs/security/checklist.md) | À parcourir avant chaque mise en production |
 | [Audit et rapport](docs/security/rapport.md) | Vulnérabilités, tests réels, risques restants |
 

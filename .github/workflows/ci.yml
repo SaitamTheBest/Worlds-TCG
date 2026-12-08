@@ -64,7 +64,7 @@ jobs:
         with:
           name: sbom
           path: sbom/
-      - run: node --test .github/scripts/release.test.mjs .github/scripts/prepare-deploy.test.mjs tests/frontend-regressions.test.cjs tests/friends-pagination.test.cjs tests/inventory-discard.test.cjs tests/popup-confirmation.test.cjs tests/friend-duel.test.cjs tests/booster-sounds.test.cjs tests/card-materials.test.cjs
+      - run: node --test .github/scripts/release.test.mjs .github/scripts/prepare-deploy.test.mjs tests/frontend-regressions.test.cjs tests/friends-pagination.test.cjs tests/inventory-discard.test.cjs tests/popup-confirmation.test.cjs tests/friend-duel.test.cjs tests/booster-sounds.test.cjs tests/card-materials.test.cjs tests/https-regressions.test.cjs
       - run: dotnet run --project tests/RegressionChecks/RegressionChecks.csproj -p:NuGetAudit=false
       - name: Vérifier les enchères concurrentes et les transferts
         env:
@@ -208,6 +208,10 @@ jobs:
           ssh "${opts[@]}" -p "${VPS_PORT:-22}" "$VPS_USER@$VPS_HOST" "mkdir -p /opt/worlds-tcg/releases/$GITHUB_SHA && chmod 700 /opt/worlds-tcg/releases/$GITHUB_SHA"
           scp -r "${opts[@]}" -P "${VPS_PORT:-22}" deployment-bundle/* "$VPS_USER@$VPS_HOST:/opt/worlds-tcg/releases/$GITHUB_SHA/"
           ssh "${opts[@]}" -p "${VPS_PORT:-22}" "$VPS_USER@$VPS_HOST" "bash /opt/worlds-tcg/releases/$GITHUB_SHA/remote-deploy.sh $GITHUB_SHA $GITHUB_ACTOR"
+      - name: Contrôler le HTTPS public après déploiement
+        env:
+          APP_DOMAIN: ${{ secrets.APP_DOMAIN }}
+        run: bash scripts/check-https.sh "$APP_DOMAIN"
       - name: Effacer les fichiers temporaires du runner
         if: always()
         run: rm -rf deployment-bundle "$RUNNER_TEMP/deploy-ssh"

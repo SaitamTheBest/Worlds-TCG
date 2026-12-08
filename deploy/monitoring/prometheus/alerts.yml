@@ -21,6 +21,11 @@ groups:
         for: 10m
         labels: {severity: warning}
         annotations: {summary: 'Certificat expire dans moins de 14 jours : {{ $labels.instance }}'}
+      - alert: CertificateExpiringCritical
+        expr: (probe_ssl_earliest_cert_expiry - time()) < 7 * 86400
+        for: 10m
+        labels: {severity: critical}
+        annotations: {summary: 'Certificat expire dans moins de 7 jours : {{ $labels.instance }}'}
       - alert: HighHttpErrorRate
         expr: sum(rate(http_requests_received_total{code=~"5.."}[5m])) / clamp_min(sum(rate(http_requests_received_total[5m])), 0.01) > 0.05
         for: 5m

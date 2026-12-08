@@ -3,6 +3,7 @@
 ## HTTPS, WSS et proxy (`deploy/Caddyfile`)
 - Certificats ACME délivrés et renouvelés par Caddy (volume `caddy_data`) ; HTTP redirigé vers HTTPS.
 - TLS 1.2 et 1.3 uniquement (défauts de Caddy). WebSocket relayé par `reverse_proxy`.
+- HTTP/1.1 et HTTP/2 uniquement (UDP 443 non publié).
 - `Strict-Transport-Security: max-age=$HSTS_MAX_AGE` (86400 par défaut, sans `includeSubDomains` ni `preload`).
 - Corps limité à 11 Mo, en-têtes à 32 Ko, délais de lecture ; pas de délai d'écriture (WebSockets).
 - Journaux JSON avec `token`, `userId` et `access_token` masqués.

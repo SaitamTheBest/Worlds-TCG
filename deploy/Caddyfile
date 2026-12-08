@@ -2,6 +2,8 @@
     email {$ACME_EMAIL}
     # Pas de délai d'écriture : il couperait les WebSockets du jeu.
     servers {
+        # UDP 443 n'est pas publié : ne pas annoncer HTTP/3 (voir docs/security/https-diagnostic.md).
+        protocols h1 h2
         timeouts {
             read_header 10s
             read_body 60s

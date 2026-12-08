@@ -1,0 +1,22 @@
+name: Surveillance HTTPS
+
+# Point de vue extérieur au VPS ; GitHub envoie un e-mail quand le contrôle échoue.
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  https:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - name: Contrôler le domaine public (alerte à moins de 14 jours d'expiration)
+        env:
+          PUBLIC_DOMAIN: ${{ vars.PUBLIC_DOMAIN || 'worlds-tcg.com' }}
+        run: bash scripts/check-https.sh "$PUBLIC_DOMAIN" 14
