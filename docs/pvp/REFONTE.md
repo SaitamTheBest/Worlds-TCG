@@ -12,7 +12,7 @@ Le jeu est politique : l'arène est un hémicycle vu de dessus. Pierre sombre, m
 | `Services/GameStateProjector.cs`, `Services/GameService.cs` | Transmission avec l'état ; liste vidée entre deux actions du bot. |
 | `wwwroot/js/battle.js` | Mise en scène seule : file ordonnée, un canvas de particules, caméra (secousse), visée, sons. Ne décide d'aucune règle et ne bloque pas la saisie. |
 | `wwwroot/js/game.js` | Relève les positions, rend l'état, confie les événements à `battle.js`. Une version d'état n'est jouée qu'une fois. |
-| `wwwroot/css/game.css`, `css/arena-floor.svg` | Arène, cartes compactes, états, main, adaptations d'écran. |
+| `wwwroot/css/game.css`, `css/arena-floor.svg` | Arène, états, main, adaptations d’écran. |
 | `Views/Game/Play.cshtml`, `js/game-card-focus.js` | Outils de partie, dos de la main adverse, inspection avec capacités et états. |
 | `js/booster-audio.js` | Réutilisé avec un autre dossier de sons ; les réglages audio restent communs. |
 | `Views/Game/Lab.cshtml`, `js/combat-lab.js`, `css/combat-lab.css` | Laboratoire de développement. |
@@ -74,7 +74,7 @@ Défauts trouvés en testant et corrigés : GSAP lu avant son chargement (aucune
 
 ## Captures (`captures/`)
 
-`avant-1440.jpg` montre l'ancien plateau ; les autres montrent plateau, inspection, ciblage, effets, destruction, fin de partie, Lab et formats d'écran. Certaines captures d'effets datent d'avant les derniers ajustements de mise en page.
+`avant-1440.jpg` montre l’ancien plateau, `cartes-completes.jpg` les cartes du terrain actuelles (composant `Card` complet). Les autres captures de plateau datent d’avant ce changement.
 
 ## Limites
 
