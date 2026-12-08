@@ -436,18 +436,12 @@ body:has(#gamePage) { background: #060504; }
 .game-card-back { width: 46px; height: 64px; flex: 0 0 46px; margin-top: -26px; margin-left: -14px; border-radius: 4px; border: 2px solid #c99d3d; background: radial-gradient(circle,#c99d3d 0 5px,#2b1210 6px 11px,#c99d3d 12px 13px,transparent 14px), repeating-linear-gradient(45deg,#3a1613 0 3px,#2b1210 3px 7px); box-shadow: 0 3px 8px #000b; }
 .game-card-back:first-child { margin-left: 0; }
 
-/* Cartes sur le terrain : l'illustration domine, les chiffres restent lisibles. */
-.game-board-row .tcg-card :is(.tcg-card-abilities, .tcg-card-bottom-meta, .tcg-card-region, .tcg-card-country, .tcg-card-party, .tcg-card-hp-plate, .tcg-card-stat-hp, .tcg-card-type-banner, .tcg-card-info) { display: none; }
-.game-board-row .tcg-card .tcg-card-art { top: 4%; bottom: 17%; left: 4%; right: 4%; height: auto; width: auto; }
-.game-board-row .tcg-card .tcg-card-identity { position: absolute; left: 0; right: 0; bottom: 0; height: 17%; display: grid; place-items: center; }
-.game-board-row .tcg-card .tcg-card-name { font-size: calc(var(--game-card-width) * .085); line-height: 1.05; text-align: center; padding: 0 4px; }
+/* Cartes sur le terrain : le composant Card complet, avec son détail. */
 .game-board .game-card-visual { filter: none; }
 .game-board-row .game-card { border-radius: 9px; box-shadow: 0 2px 0 #6d5220, 0 5px 0 #2c2010, 0 12px 18px #000c; transition: translate .14s ease, box-shadow .14s ease; }
 .game-board-row .game-card:hover { translate: 0 -5px; box-shadow: 0 3px 0 #6d5220, 0 7px 0 #2c2010, 0 22px 26px #000b; }
 .game-card-hp { top: auto; bottom: -9px; right: -8px; z-index: 66; min-width: 44px; padding: 3px 7px; text-align: center; border-width: 2px; border-radius: 14px; font-size: clamp(.72rem, calc(var(--game-card-width) * .1), 1rem); box-shadow: 0 3px 8px #000c; }
-.game-card-states { bottom: auto; top: -10px; left: -6px; right: -6px; }
 .game-hand .game-card-hp { bottom: auto; top: 3px; right: 3px; font-size: .72rem; min-width: 0; }
-.game-hand .game-card-states { top: auto; bottom: calc(100% + 4px); }
 
 /* États : un repère local, jamais un voile sur toute l'illustration. */
 .game-card.is-exhausted .game-card-visual { opacity: 1; filter: brightness(.58) saturate(.55); }
