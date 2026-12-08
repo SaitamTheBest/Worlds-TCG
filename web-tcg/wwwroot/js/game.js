@@ -7,6 +7,10 @@
         return;
 
     const matchId = page.dataset.matchId;
+    // La mise en scène est facultative : sans elle, le plateau reste complet et jouable.
+    const battle = window.worldsBattle?.create({ page, board: page.querySelector(".game-board"),
+        anchors: { player: id => document.getElementById(latestState && id === latestState.me.userId ? "selfMoney" : "opponentMoney") } });
+    let presentedVersion = -1;
 
     const el = {
         opponentAvatar: document.getElementById("opponentAvatar"),
@@ -29,6 +33,7 @@
         selfDeck: document.getElementById("selfDeck"),
         selfGraveyard: document.getElementById("selfGraveyard"),
         selfHand: document.getElementById("selfHand"),
+        opponentHand: document.getElementById("opponentHandBacks"),
 
         turnLabel: document.getElementById("gameTurnLabel"),
         activePlayer: document.getElementById("gameActivePlayer"),
@@ -105,7 +110,7 @@
         const cancel=document.createElement("button"); cancel.type="button"; cancel.className="game-dialog-action"; cancel.textContent="Annuler"; cancel.addEventListener("click",cancelCostSelection);
         el.dialogActions.appendChild(confirm); el.dialogActions.appendChild(cancel); if (!el.dialog.open) el.dialog.showModal();
     }
-    let opponentPreview = null, opponentPreviewTimer, pendingOpponentAttack = null;
+    let opponentPreview = null, opponentPreviewTimer;
     function publishPreview(sourceId = null, abilityId = null, targetId = null, slot = null) {
         if (!latestState || gameFinished || !latestState.isMyTurn) return;
         connection.invoke("PreviewAction", matchId, sourceId, abilityId, targetId, slot).catch(() => {});
@@ -113,26 +118,23 @@
 
     function renderOpponentPreview() {
         const label = document.getElementById("gameOpponentAction");
-        const line = document.getElementById("gameOpponentActionLine");
-        if (!label || !line) return;
-        label.hidden = !opponentPreview; line.hidden = true;
+        if (!label) return;
+        label.hidden = !opponentPreview;
         const nodes = [...page.querySelectorAll(".game-card[data-instance-id]")];
         nodes.forEach(node => {
             node.classList.toggle("is-opponent-source", !!opponentPreview?.sourceId && node.dataset.instanceId === opponentPreview.sourceId);
             node.classList.toggle("is-opponent-target", !!opponentPreview?.targetId && node.dataset.instanceId === opponentPreview.targetId);
         });
         [...el.opponentCharacters.children].forEach((node, index) => node.classList.toggle("is-opponent-slot", !!opponentPreview && opponentPreview.slot === index));
+        if (!targeting) battle?.aimOff();
         if (!opponentPreview) return;
         const source = nodes.find(n => n.dataset.instanceId === opponentPreview.sourceId);
         const target = nodes.find(n => n.dataset.instanceId === opponentPreview.targetId);
         const targetCard = visibleCard(opponentPreview.targetId);
         label.textContent = `${latestState.opponent.displayName} · ${opponentPreview.confirmed ? "Action confirmée" : "Préparation"} : ${opponentPreview.label}${targetCard ? ` → ${targetCard.name}` : ""}`;
-        if (!source || !target) return;
-        const a = source.getBoundingClientRect(), b = target.getBoundingClientRect();
-        const x = a.left + a.width / 2, y = a.top + a.height / 2;
-        const dx = b.left + b.width / 2 - x, dy = b.top + b.height / 2 - y;
-        Object.assign(line.style, { left: `${x}px`, top: `${y}px`, width: `${Math.hypot(dx, dy)}px`, transform: `rotate(${Math.atan2(dy, dx)}rad)` });
-        line.hidden = false;
+        if (!source || !target || opponentPreview.confirmed) return;
+        const b = target.getBoundingClientRect();
+        battle?.aim(source, { x: b.left + b.width / 2, y: b.top + b.height / 2 }, "foe");
     }
 
     function clearOpponentPreview() {
@@ -249,6 +251,8 @@
         const div = document.createElement("div");
         div.className = "game-card";
         div.dataset.instanceId = card.instanceId;
+        if (card.currentHealth != null) { div.dataset.health = card.currentHealth; div.dataset.maxHealth = card.maxHealth ?? 0; }
+        div.dataset.cost = card.usageCost ?? 0;
 
         if (card.isExhausted)
             div.classList.add("is-exhausted");
@@ -381,6 +385,8 @@
                             onClick: c => onBoardCardClick(c)
                         });
 
+                // Repère « peut agir » : mon tour, ni épuisée ni en prison, une capacité activable que je peux payer.
+                if (isSelf) cardEl.classList.toggle("is-ready", canAct(state, player, card));
                 slot.appendChild(cardEl);
             }
             else if (isSelf) {
@@ -404,6 +410,12 @@
         if (isSelf) {
             renderHand(state, player);
         }
+    }
+
+    function canAct(state, player, card) {
+        return state.isMyTurn && !gameFinished && !card.isExhausted && !card.isImprisoned && (card.abilities || []).some(ability =>
+            ability.type !== 3 && ability.usageCost <= player.money && !(ability.cooldown > 0) && !ability.unavailableReason
+            && (ability.type !== 1 || player.turnsPlayed > 1));
     }
 
     function renderHand(state, player) {
@@ -462,10 +474,13 @@
         const previous = latestState;
         if (previous !== state) clockReceivedAt = Date.now();
         const positions = new Map();
-        if (previous && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+        if (previous && battle) {
             page.querySelectorAll(".game-card[data-instance-id]").forEach(node => {
-                const onBoard = [previous.me, previous.opponent].some(player => [player.leader, player.location, ...player.characters].some(card => card?.instanceId === node.dataset.instanceId));
-                positions.set(node.dataset.instanceId, { rect: node.getBoundingClientRect(), node, onBoard, self: !!node.closest(".game-self-zone") });
+                const id = node.dataset.instanceId;
+                const onBoard = [previous.me, previous.opponent].some(player => [player.leader, player.location, ...player.characters].some(card => card?.instanceId === id));
+                positions.set(id, { rect: node.getBoundingClientRect(), node, onBoard, self: !!node.closest(".game-self-zone"),
+                    leader: [previous.me.leader, previous.opponent.leader].some(card => card?.instanceId === id),
+                    hp: node.dataset.health === undefined ? undefined : Number(node.dataset.health) });
             });
         }
         latestState = state;
@@ -486,15 +501,23 @@
         if (opponentPreview && (state.isMyTurn || gameFinished || state.version > opponentPreview.version && !opponentPreview.confirmed)) clearOpponentPreview();
         else renderOpponentPreview();
         updateClocks();
-        if (previous && previous !== state) notifyStatChanges(previous, state);
-        if (el.dialog.open) { if (costSelection) renderCostSelection(); else renderCardDialog(); }
-        if (previous !== state && positions.size) animateCards(positions);
-        if (pendingOpponentAttack && state.version >= pendingOpponentAttack.version) {
-            animateAttack(pendingOpponentAttack.animation); pendingOpponentAttack = null;
+        let staged = null;
+        if (battle && previous && previous !== state) {
+            // Un même état peut arriver deux fois : ses événements ne sont joués qu'une fois.
+            const fresh = state.version > presentedVersion;
+            if (fresh) presentedVersion = state.version;
+            staged = battle.present({ events: fresh ? state.events || [] : [], positions,
+                decks: self => self ? el.selfDeck : el.opponentDeck,
+                graveyards: self => self ? el.selfGraveyard : el.opponentGraveyard,
+                handOf: self => self ? el.selfHand : el.opponentHand });
         }
+        if (previous && previous !== state) notifyStatChanges(previous, state, staged?.delays);
+        if (el.dialog.open) { if (costSelection) renderCostSelection(); else renderCardDialog(); }
         if (state.status === 3) {
             document.getElementById("gameOpeningDialog")?.close();
-            showResult(state);
+            // Le coup décisif se voit en entier avant le verdict.
+            if (staged) { gameFinished = true; staged.done.then(() => showResult(state)); }
+            else showResult(state);
         } else showOpeningToss(state);
     }
 
@@ -506,14 +529,21 @@
         phase.textContent = gameFinished ? "Partie terminée" : `Tour ${state.turnNumber} · ${state.isMyTurn ? "À vous de jouer" : "Tour adverse"}`;
         el.turnLabel.textContent = `TOUR ${state.turnNumber}`;
         hand.textContent = `Main adverse : ${state.opponent.handCount} carte(s)`;
+        if (el.opponentHand) {
+            el.opponentHand.innerHTML = "";
+            for (let i = 0; i < Math.min(12, state.opponent.handCount || 0); i++) {
+                const back = document.createElement("i"); back.className = "game-card-back"; el.opponentHand.appendChild(back);
+            }
+            el.opponentHand.setAttribute?.("aria-label", hand.textContent);
+        }
         const announcement = document.getElementById("gameTurnAnnouncement");
         if (!gameFinished && announcement && (!previous || previous.turnNumber !== state.turnNumber)) {
             window.clearTimeout(announcementTimer);
             announcement.textContent = state.isMyTurn ? `Tour ${state.turnNumber} · À vous de jouer` : `Tour ${state.turnNumber} · ${state.opponent.displayName}`;
             announcement.hidden = false;
             announcement.classList.remove("is-visible"); void announcement.offsetWidth; announcement.classList.add("is-visible");
-            announcementTimer = window.setTimeout(() => { announcement.hidden = true; }, 2200);
-            if (previous) showStatus("");
+            announcementTimer = window.setTimeout(() => { announcement.hidden = true; }, 1500);
+            if (previous) { showStatus(""); battle?.turn(state.isMyTurn); }
         }
     }
 
@@ -583,7 +613,7 @@
         selectedHandCardId = null; targeting = null;
         el.dialog.close(); refreshTargeting(); updateControls();
         el.surrenderButton.disabled = true;
-        if (!resultShown) { resultShown = true; dialog.showModal(); }
+        if (!resultShown) { resultShown = true; dialog.showModal(); battle?.finale(won); }
     }
     document.getElementById("gameResultClose")?.addEventListener("click", () => document.getElementById("gameResultDialog").close());
 
@@ -604,7 +634,7 @@
         }
     }
 
-    function notifyStatChanges(previous, next) {
+    function notifyStatChanges(previous, next, delays) {
         let anchor = null;
         let offset = 0;
         function notify(message, gain, shortText) {
@@ -618,24 +648,17 @@
             item.style.left = `${Math.max(8, Math.min(board.width - 70, rect.right - board.left + 5))}px`;
             item.style.top = `${rect.top - board.top + offset}px`;
             offset += 25;
+            const delay = delays?.get(anchor.dataset?.instanceId);
+            if (delay) item.style.animationDelay = `${Math.round(delay)}ms`;
             el.statNotifications.appendChild(item);
             while (el.statNotifications.children.length > 12) el.statNotifications.children[0].remove();
-            window.setTimeout(() => item.remove(), 2000);
+            window.setTimeout(() => item.remove(), 2000 + (delay || 0));
         }
         function delta(label, oldValue, value, benefitSign = 1) {
             if (typeof oldValue !== "number" || typeof value !== "number" || oldValue === value) return;
             const difference = Math.round((value - oldValue) * 100) / 100;
             const signed = `${difference > 0 ? "+" : ""}${difference}`;
             notify(`${label} : ${signed} (${oldValue} → ${value})`, difference * benefitSign > 0, signed);
-            if (difference < 0 && label.endsWith("· PV")) impact(anchor);
-        }
-        // Dégâts réellement reçus : la carte encaisse.
-        function impact(node) {
-            if (!node?.animate || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-            node.animate([
-                { translate: "0", filter: "brightness(1)" }, { translate: "-7px 2px", filter: "brightness(2.2) sepia(1) hue-rotate(-40deg)", offset: .2 },
-                { translate: "6px -1px", offset: .4 }, { translate: "-3px", offset: .65 }, { translate: "0", filter: "brightness(1)" }
-            ], { duration: 420, delay: 280, easing: "ease-out" });
         }
         const visible = player => [player.leader, player.location, ...player.characters, ...player.hand].filter(Boolean);
         for (const side of ["me", "opponent"]) {
@@ -668,66 +691,6 @@
                 }
             }
         }
-    }
-
-    function animateCards(positions) {
-        const currentIds = new Set();
-        page.querySelectorAll(".game-card[data-instance-id]").forEach(node => {
-            currentIds.add(node.dataset.instanceId);
-            const previous = positions.get(node.dataset.instanceId);
-            const target = node.getBoundingClientRect();
-            const source = previous?.rect || (node.closest(".game-self-zone") ? el.selfDeck : el.opponentDeck).getBoundingClientRect();
-            if (!target.width || !source.width || !node.animate) return;
-            const dx = source.left - target.left, dy = source.top - target.top;
-            if (Math.abs(dx) + Math.abs(dy) < 2) return;
-            const frames = [
-                { transformOrigin: "top left", transform: `translate(${dx}px, ${dy}px) scale(${source.width / target.width}, ${source.height / target.height})`, opacity: previous ? 1 : 0.35 },
-                { transformOrigin: "top left", transform: "translate(0, 0) scale(1)", opacity: 1 }
-            ];
-            // Arrivée sur le terrain : une onde marque l'emplacement.
-            if (!previous?.onBoard && node.closest(".game-board-row")) {
-                frames[0].boxShadow = "0 0 0 0 #ffe58a00";
-                frames.splice(1, 0, { transformOrigin: "top left", transform: "translate(0, 0) scale(1)", boxShadow: "0 0 0 2px #ffe58a", offset: .7 });
-                frames[2].boxShadow = "0 0 0 14px #ffe58a00";
-            }
-            node.animate(frames, { duration: 620, easing: "cubic-bezier(.2,.8,.2,1)" });
-        });
-        positions.forEach((previous, id) => {
-            if (currentIds.has(id) || !previous.node.animate) return;
-            const ghost = previous.node.cloneNode(true);
-            ghost.classList.add("game-card-moving");
-            ghost.setAttribute("aria-hidden", "true");
-            ghost.style.visibility = "visible";
-            const rect = previous.rect;
-            Object.assign(ghost.style, { position: "fixed", left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px`, margin: "0" });
-            document.body.appendChild(ghost);
-            const graveyard = previous.self ? el.selfGraveyard : el.opponentGraveyard;
-            const target = graveyard.getBoundingClientRect();
-            const dx = target.left + target.width / 2 - rect.left - rect.width / 2;
-            const dy = target.top + target.height / 2 - rect.top - rect.height / 2;
-            let burst = null;
-            if (previous.onBoard) {
-                ghost.classList.add("game-card-dying");
-                burst = document.createElement("div"); burst.className = "game-death-burst"; burst.setAttribute("aria-hidden", "true");
-                Object.assign(burst.style, { left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px` });
-                document.body.appendChild(burst);
-            }
-            const frames = previous.onBoard ? [
-                { transform: "scale(1) rotate(0deg)", opacity: 1, filter: "brightness(1) saturate(1) blur(0px)", offset: 0 },
-                { transform: "scale(1.06) rotate(-3deg)", opacity: 1, filter: "brightness(1.7) saturate(.5) blur(0px)", offset: .14 },
-                { transform: "translateY(8px) scale(.98) rotate(5deg)", opacity: .85, filter: "brightness(.7) saturate(0) blur(.4px)", offset: .36 },
-                { transform: `translate(${dx * .25}px,${dy * .25}px) scale(.8) rotate(-8deg)`, opacity: .6, filter: "brightness(.6) saturate(0) blur(1px)", offset: .6 },
-                { transform: `translate(${dx}px,${dy}px) scale(.12) rotate(-18deg)`, opacity: 0, filter: "brightness(.4) saturate(0) blur(4px)", offset: 1 }
-            ] : [{ transform: "none", opacity: 1 }, { transform: `translate(${dx}px,${dy}px) scale(.35)`, opacity: 0 }];
-            const animation = ghost.animate(frames, { duration: previous.onBoard ? 1050 : 520, easing: "cubic-bezier(.3,.05,.35,1)", fill: "forwards" });
-            if (previous.onBoard) graveyard.animate?.([
-                { boxShadow: "0 0 0 0 #f4c43000", borderColor: "#ffffff12" },
-                { boxShadow: "0 0 18px 3px #f4c43077", borderColor: "#f4c430" },
-                { boxShadow: "0 0 0 0 #f4c43000", borderColor: "#ffffff12" }
-            ], { duration: 450, delay: 750, easing: "ease-out" });
-            const finish = () => { ghost.remove(); burst?.remove(); };
-            animation.finished.then(finish, finish);
-        });
     }
 
     function appendLog(message, createdAt) {
@@ -820,10 +783,14 @@
                 document.body.appendChild(drag.ghost);
                 node.classList.add("is-dragging");
                 page.classList.add("is-dragging-hand");
+                battle?.sound("grab");
                 showStatus("Déposez sur un emplacement libre.");
             }
-            drag.ghost.style.left = `${event.clientX - drag.ghost.getBoundingClientRect().width / 2}px`;
-            drag.ghost.style.top = `${event.clientY - drag.ghost.getBoundingClientRect().height / 2}px`;
+            drag.ghost.style.left = `${event.clientX - (drag.ghost.offsetWidth || 96) / 2}px`;
+            drag.ghost.style.top = `${event.clientY - (drag.ghost.offsetHeight || 134) / 2}px`;
+            const speed = event.clientX - (drag.lastX ?? event.clientX);
+            drag.lastX = event.clientX;
+            drag.ghost.style.rotate = `${Math.max(-14, Math.min(14, speed * .9))}deg`;
             const hit = document.elementFromPoint(event.clientX, event.clientY)?.closest(".game-character-slot");
             const slot = hit?.parentElement === el.selfCharacters ? Number(hit.dataset.slot) : null;
             const previousSlot = drag.slot;
@@ -834,6 +801,14 @@
         node.addEventListener("pointerup", event => {
             if (!handDrag || handDrag.pointerId !== event.pointerId) return;
             const drag = handDrag, dropped = !!drag.ghost;
+            // Lâchée hors d'un emplacement : la carte retourne visiblement dans la main.
+            if (battle && dropped && drag.slot === null && drag.ghost.animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                const back = drag.node.getBoundingClientRect(), flying = drag.ghost.cloneNode(true), at = drag.ghost.getBoundingClientRect();
+                document.body.appendChild(flying);
+                flying.animate([{ translate: "0 0" }, { translate: `${back.left - at.left}px ${back.top - at.top}px`, scale: .92, rotate: "0deg" }],
+                    { duration: 260, easing: "cubic-bezier(.3,1.3,.6,1)" }).finished.then(() => flying.remove(), () => flying.remove());
+                battle.sound("cancel");
+            }
             endHandDrag();
             if (!dropped) return;
             ignoreHandClickUntil = Date.now() + 400;
@@ -1022,7 +997,8 @@
         if (actionPending || !latestState.isMyTurn || gameFinished) return;
         const ids = targetsFor(card,ability).map(t => t.card.instanceId);
         if (!ids.length) { showStatus("Aucune cible ne remplit les conditions de cette action.",true); return; }
-        targeting = { sourceId: card.instanceId, abilityId: ability?.id, label: ability?.name || "Jouer la carte", slot, ids, isAttack: !!ability?.isAttack };
+        targeting = { sourceId: card.instanceId, abilityId: ability?.id, label: ability?.name || "Jouer la carte", slot, ids };
+        battle?.sound("select");
         publishPreview(card.instanceId, ability?.id ?? null, null, slot);
         dialogSignature = null;
         el.dialog.close();
@@ -1032,6 +1008,7 @@
 
     function cancelTargeting() {
         publishPreview();
+        if (targeting) battle?.sound("cancel");
         targeting = null; selectedHandTargetId = null;
         el.dialog.close(); refreshTargeting(); updateControls();
         showStatus("Sélection annulée. Aucune action effectuée.");
@@ -1048,6 +1025,7 @@
             if (!targeting.ids.length || targeting.targetId && !targeting.ids.includes(targeting.targetId)) { cancelTargeting(); showStatus("La cible n'est plus disponible. Sélectionnez à nouveau votre action.",true); return; }
         }
         page.classList.toggle("is-targeting",!!targeting);
+        if (!targeting) battle?.aimOff();
         document.getElementById("gameTargetBar").hidden = !targeting;
         document.getElementById("gameTargetLabel").textContent = targeting ? `${visibleCard(targeting.sourceId)?.name} · ${targeting.label} : choisissez une cible en surbrillance` : "";
         page.querySelectorAll(".game-card[data-instance-id]").forEach(node => {
@@ -1057,8 +1035,21 @@
         });
     }
 
+    // La flèche suit le pointeur et dit tout de suite si la carte survolée est une cible permise.
+    page.addEventListener?.("pointermove", event => {
+        if (!battle || !targeting || targeting.targetId) return;
+        const nodes = [...page.querySelectorAll(".game-card[data-instance-id]")];
+        const source = nodes.find(n => n.dataset.instanceId === targeting.sourceId) || el.selfLeader;
+        const over = event.target.closest?.(".game-card[data-instance-id]");
+        const valid = over && targeting.ids.includes(over.dataset.instanceId);
+        const box = valid && over.getBoundingClientRect();
+        battle.aim(source, box ? { x: box.left + box.width / 2, y: box.top + box.height / 2 } : { x: event.clientX, y: event.clientY },
+            valid ? "valid" : over && over !== source ? "invalid" : "seek");
+    });
+
     function renderTargetConfirmation() {
         if (!targeting?.targetId) return;
+        battle?.aimOff();
         const source = visibleCard(targeting.sourceId), target = visibleCard(targeting.targetId);
         if (!source || !target) { cancelTargeting(); return; }
         el.dialogTitle.textContent = targeting.label;
@@ -1079,42 +1070,16 @@
     async function confirmTargeting() {
         if (!targeting || actionPending) return;
         const selection = targeting;
-        const animation = selection.isAttack ? captureAttack(selection.sourceId,selection.targetId) : null;
         targeting = null; refreshTargeting();
-        if (selection.abilityId != null) await executeCardAction("UseAbility",selection.sourceId,selection.abilityId,selection.targetId,animation);
+        if (selection.abilityId != null) await executeCardAction("UseAbility",selection.sourceId,selection.abilityId,selection.targetId);
         else { selectedHandCardId = selection.sourceId; selectedHandTargetId = selection.targetId; await playSelectedCard(selection.slot); }
-    }
-
-    function captureAttack(sourceId,targetId) {
-        if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return null;
-        const nodes = [...page.querySelectorAll(".game-card[data-instance-id]")];
-        const source = nodes.find(n => n.dataset.instanceId === sourceId), target = nodes.find(n => n.dataset.instanceId === targetId);
-        if (!source || !target) return null;
-        return { ghost: source.cloneNode(true), source: source.getBoundingClientRect(), target: target.getBoundingClientRect(), sourceId, targetId };
-    }
-
-    function animateAttack(attack) {
-        if (!attack) return;
-        const { ghost, source, target } = attack;
-        ghost.classList.add("game-attack-ghost");
-        Object.assign(ghost.style,{ position:"fixed", left:`${source.left}px`, top:`${source.top}px`, width:`${source.width}px`, height:`${source.height}px`, margin:"0", zIndex:"10000", pointerEvents:"none" });
-        ghost.setAttribute("aria-hidden","true"); document.body.appendChild(ghost);
-        const dx = target.left + target.width / 2 - source.left - source.width / 2;
-        const dy = target.top + target.height / 2 - source.top - source.height / 2;
-        const sourceNode = [...page.querySelectorAll(".game-card[data-instance-id]")].find(n => n.dataset.instanceId === attack.sourceId);
-        if (sourceNode) sourceNode.style.visibility = "hidden";
-        const finish = () => { ghost.remove(); if (sourceNode) sourceNode.style.visibility = ""; };
-        ghost.animate([{ transform:"translate(0,0)" },{ transform:`translate(${dx * .82}px,${dy * .82}px) scale(1.06)`,offset:.45 },{ transform:"translate(0,0)" }],{ duration:650,easing:"ease-in-out" }).finished.then(finish,finish);
-        const targetNode = [...page.querySelectorAll(".game-card[data-instance-id]")].find(n => n.dataset.instanceId === attack.targetId);
-        targetNode?.animate([{ transform:"translateX(0)" },{ transform:"translateX(-8px)" },{ transform:"translateX(8px)" },{ transform:"translateX(0)" }],{ duration:250,delay:280 });
     }
 
     async function executeCardAction(method, ...args) {
         if (actionPending || !latestState.isMyTurn || gameFinished) return;
-        const attack = args.length > 3 ? args.pop() : null;
         const source=visibleCard(args[0]), ability=source?.abilities?.find(a=>a.id===args[1]);
         if (method==="UseAbility" && ability?.handCosts?.length && !(authorizedCosts?.sourceId===args[0] && authorizedCosts.abilityId===args[1])) {
-            openCostSelection(source,ability.handCosts,()=>executeCardAction(method,...args,attack),args[1]); return;
+            openCostSelection(source,ability.handCosts,()=>executeCardAction(method,...args),args[1]); return;
         }
         actionPending = true; el.dialog.close(); updateControls();
         if (method === "UseAbility" && args[2]) {
@@ -1122,7 +1087,7 @@
             target?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
         }
         try { if (method==="UseAbility" && authorizedCosts) await connection.invoke("UseAbilityWithCosts",matchId,...args,authorizedCosts.selections);
-            else await connection.invoke(method, matchId, ...args); animateAttack(attack); showStatus(""); }
+            else await connection.invoke(method, matchId, ...args); showStatus(""); }
         catch (error) {
             showError(error); openCardDialog(inspectedCardId);
             el.dialogStatus.textContent = el.actionStatus.textContent;
@@ -1196,7 +1161,6 @@
         opponentPreview = preview; renderOpponentPreview();
         window.clearTimeout(opponentPreviewTimer);
         opponentPreviewTimer = window.setTimeout(clearOpponentPreview, preview.confirmed ? 1800 : 15000);
-        if (preview.confirmed && preview.isAttack) pendingOpponentAttack = { version: preview.version, animation: captureAttack(preview.sourceId, preview.targetId) };
     });
 
     connection.on("GameLogAdded", data => appendLog(data.message, data.createdAt));
@@ -1235,12 +1199,26 @@
         if (node) { node.textContent = text; node.hidden = !offline; node.classList.toggle("is-offline", offline); }
         if (offline) { actionPending = true; updateControls(); }
     }
-    connection.onreconnecting?.(() => { clearOpponentPreview(); connectionStatus("Reconnexion…", true); });
+    connection.onreconnecting?.(() => { battle?.flush(); clearOpponentPreview(); connectionStatus("Reconnexion…", true); });
     connection.onclose?.(() => { clearOpponentPreview(); connectionStatus("Hors connexion", true); showStatus("Connexion interrompue. Rechargez la page pour reprendre la partie.", true); });
     connection.onreconnected?.(async () => {
         try { await connection.invoke("JoinGame", matchId); actionPending = false; updateControls(); connectionStatus("En direct"); }
         catch (error) { showError(error); }
     });
+
+    // Inspection : l'état exact de la carte, tel que le serveur l'a envoyé.
+    window.worldsGame = { card: id => latestState && visibleCard(id), effects: cardEffects, battle };
+    window.addEventListener("pagehide", () => battle?.flush());
+    document.addEventListener?.("pointerdown", () => battle?.unlock(), { once: true });
+    const settings = document.getElementById("gameSettings");
+    if (settings && battle) {
+        battle.audio?.bindControls(settings);
+        settings.querySelectorAll("[data-battle]").forEach(input => {
+            const name = input.dataset.battle;
+            if (input.type === "checkbox") input.checked = !!battle.settings[name]; else input.value = battle.settings[name];
+            input.addEventListener("change", () => battle.set(name, input.type === "checkbox" ? input.checked : name === "speed" ? Number(input.value) : input.value));
+        });
+    }
 
     const journal = document.getElementById("gameJournalToggle");
     journal?.addEventListener("click", () => {

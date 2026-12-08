@@ -306,9 +306,9 @@
     "semantic_hash": ""
   },
   "tests/RegressionChecks/Program.cs": {
-    "mtime": 1796750181.1909235,
-    "seen": 1796751578.4177432,
-    "ast_hash": "e3dde26868cfeb4967426a201e364e6b",
+    "mtime": 1796753057.3560169,
+    "seen": 1796753318.533227,
+    "ast_hash": "24080ebb13519fcd0e7b0c850feb44a6",
     "semantic_hash": ""
   },
   "tests/RegressionChecks/RegressionChecks.csproj": {
@@ -360,9 +360,9 @@
     "semantic_hash": ""
   },
   "tests/frontend-regressions.test.cjs": {
-    "mtime": 1796750181.1985545,
-    "seen": 1796751578.4177542,
-    "ast_hash": "ccdb0d703311db6453e66c22b7261b1f",
+    "mtime": 1796753042.0514371,
+    "seen": 1796753318.534059,
+    "ast_hash": "4adadeb3306ba51e166f7768e3bcfc09",
     "semantic_hash": ""
   },
   "tests/inventory-discard.test.cjs": {
@@ -468,9 +468,9 @@
     "semantic_hash": ""
   },
   "web-tcg/Controllers/GameController.cs": {
-    "mtime": 1796750181.2215633,
-    "seen": 1796751578.4177763,
-    "ast_hash": "8b3c606982bcea0081b6979515d7bb80",
+    "mtime": 1796752923.0844388,
+    "seen": 1796753318.5360203,
+    "ast_hash": "30da95e485a87fbd5ee6573ccf268e8d",
     "semantic_hash": ""
   },
   "web-tcg/Controllers/HomeController.cs": {
@@ -732,10 +732,10 @@
     "semantic_hash": "f30517ad03d22b9a5890029673db0001"
   },
   "web-tcg/Game/Effect/GameEffectEngine.cs": {
-    "mtime": 1796750181.2585244,
-    "seen": 1796751578.4178205,
-    "ast_hash": "43fb5ee4245e4c10f182db1e60e5b11b",
-    "semantic_hash": "43fb5ee4245e4c10f182db1e60e5b11b"
+    "mtime": 1796752277.471593,
+    "seen": 1796753318.5406861,
+    "ast_hash": "f7a326a00d7c9dbd6a3948bd9f94f15b",
+    "semantic_hash": ""
   },
   "web-tcg/Game/Effect/HealEffectHandler.cs": {
     "mtime": 1796750181.2595234,
@@ -828,9 +828,9 @@
     "semantic_hash": "a1946b14909c13c814681e2fe071669d"
   },
   "web-tcg/Game/Runtime/GameState.cs": {
-    "mtime": 1796750181.2735827,
-    "seen": 1796751578.4178364,
-    "ast_hash": "47b0b91156f0c91261a63f4c1d2f5ed1",
+    "mtime": 1796752277.408544,
+    "seen": 1796753318.5421402,
+    "ast_hash": "e0e6ee339644936a4b7cac81f5a52c08",
     "semantic_hash": ""
   },
   "web-tcg/Hubs/BalanceHub.cs": {
@@ -1260,10 +1260,10 @@
     "semantic_hash": ""
   },
   "web-tcg/Models/Game/GameDtos.cs": {
-    "mtime": 1796750181.3478317,
-    "seen": 1796751578.417917,
-    "ast_hash": "fd0e3659b14c4badb7791292f0095258",
-    "semantic_hash": "fd0e3659b14c4badb7791292f0095258"
+    "mtime": 1796752277.3759813,
+    "seen": 1796753318.550338,
+    "ast_hash": "a3b26e1b9b058bed3ff999f64510b68e",
+    "semantic_hash": ""
   },
   "web-tcg/Models/Home/HomeViewModel.cs": {
     "mtime": 1796750181.3508773,
@@ -1482,9 +1482,9 @@
     "semantic_hash": ""
   },
   "web-tcg/Services/GameService.cs": {
-    "mtime": 1796750181.3826892,
-    "seen": 1796751578.4179537,
-    "ast_hash": "29e42fad8319b2a1ce53d6d56f243719",
+    "mtime": 1796752277.5050404,
+    "seen": 1796753318.5543864,
+    "ast_hash": "e835cb5e63455ffc0352c93a821d1441",
     "semantic_hash": ""
   },
   "web-tcg/Services/GameStateFactory.cs": {
@@ -1494,10 +1494,10 @@
     "semantic_hash": ""
   },
   "web-tcg/Services/GameStateProjector.cs": {
-    "mtime": 1796750181.384689,
-    "seen": 1796751578.4179556,
-    "ast_hash": "c801d9fede66220450d5981ec7ecfe40",
-    "semantic_hash": "c801d9fede66220450d5981ec7ecfe40"
+    "mtime": 1796752277.3759813,
+    "seen": 1796753318.554482,
+    "ast_hash": "97c049771da1aeb5d884b5b458bee0c3",
+    "semantic_hash": ""
   },
   "web-tcg/Services/GameStateRepository.cs": {
     "mtime": 1796750181.384689,
@@ -1836,9 +1836,9 @@
     "semantic_hash": ""
   },
   "web-tcg/Views/Game/Play.cshtml": {
-    "mtime": 1796750181.4484572,
-    "seen": 1796751578.4180155,
-    "ast_hash": "a6dc4c10d7e84464966a73d43b3fc977",
+    "mtime": 1796752592.3572867,
+    "seen": 1796753318.5609648,
+    "ast_hash": "d7f8999409a710b274e804d7b09c4f00",
     "semantic_hash": ""
   },
   "web-tcg/Views/Game/Play.cshtml.cs": {
@@ -2244,9 +2244,9 @@
     "semantic_hash": ""
   },
   "web-tcg/wwwroot/css/game.css": {
-    "mtime": 1796750181.535499,
-    "seen": 1796751578.4180892,
-    "ast_hash": "a532f69eb2d0d5abe9265e3b94007ff2",
+    "mtime": 1796753244.6213255,
+    "seen": 1796753318.5717163,
+    "ast_hash": "6cd0acc27e6ac2ac738cdd8cb35da311",
     "semantic_hash": ""
   },
   "web-tcg/wwwroot/css/home.css": {
@@ -2430,15 +2430,15 @@
     "semantic_hash": ""
   },
   "web-tcg/wwwroot/js/game-card-focus.js": {
-    "mtime": 1796750181.6040661,
-    "seen": 1796751578.4181297,
-    "ast_hash": "2f5cd45099b1e6c31b5654f51b389e47",
+    "mtime": 1796752463.6852868,
+    "seen": 1796753318.575731,
+    "ast_hash": "1ab4927f208b3df39b31fe15dc2bdc70",
     "semantic_hash": ""
   },
   "web-tcg/wwwroot/js/game.js": {
-    "mtime": 1796750181.606065,
-    "seen": 1796751578.4181304,
-    "ast_hash": "23dece83e0f6cea489bd9720a97643f6",
+    "mtime": 1796752592.4584365,
+    "seen": 1796753318.5757322,
+    "ast_hash": "bd91d0ceb71d6a968730bea686367bc1",
     "semantic_hash": ""
   },
   "web-tcg/wwwroot/js/inventory-discard.js": {
@@ -3084,9 +3084,9 @@
     "semantic_hash": ""
   },
   "web-tcg/wwwroot/js/booster-audio.js": {
-    "mtime": 1796750181.5769079,
-    "seen": 1796751578.4181075,
-    "ast_hash": "091b42faf603a4edc3effc69c668b0a1",
+    "mtime": 1796752463.683072,
+    "seen": 1796753318.5735314,
+    "ast_hash": "9f7a74d6957f30d439056004ae516c22",
     "semantic_hash": ""
   },
   "web-tcg/wwwroot/js/booster-fx.js": {
@@ -3699,6 +3699,324 @@
     "mtime": 1796751531.2852445,
     "seen": 1796751578.4182227,
     "ast_hash": "cc45b25112719524b06d860081266a72",
+    "semantic_hash": ""
+  },
+  "tests/RegressionChecks/CombatEventChecks.cs": {
+    "mtime": 1796753056.725942,
+    "seen": 1796753318.5317233,
+    "ast_hash": "34f7418750613806ea8c3a1bf7f06c0e",
+    "semantic_hash": ""
+  },
+  "tools/sounds/generate_battle_sounds.py": {
+    "mtime": 1796752245.4079332,
+    "seen": 1796753318.5348856,
+    "ast_hash": "8b0594b8f1397944d3240671fb4969d2",
+    "semantic_hash": ""
+  },
+  "web-tcg/Views/Game/Lab.cshtml": {
+    "mtime": 1796752923.22286,
+    "seen": 1796753318.5609612,
+    "ast_hash": "3f3f99cfe3959ddc0518ee2574490c78",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/css/combat-lab.css": {
+    "mtime": 1796752923.5051315,
+    "seen": 1796753318.57124,
+    "ast_hash": "d1f12518bb06a463d4a44e4295719025",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/js/battle.js": {
+    "mtime": 1796752923.0844388,
+    "seen": 1796753318.573529,
+    "ast_hash": "c4444eea51219d1a2d55d522f2cfa058",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/js/combat-lab.js": {
+    "mtime": 1796752923.8810844,
+    "seen": 1796753318.5752647,
+    "ast_hash": "c158455ce37fba58725d14ecf65342b6",
+    "semantic_hash": ""
+  },
+  "docs/pvp/REFONTE.md": {
+    "mtime": 1796753312.4999027,
+    "seen": 1796753318.5845842,
+    "ast_hash": "e517c4683db3d732c6ebad38f4bd1b71",
+    "semantic_hash": ""
+  },
+  "docs/pvp/captures/avant-1440.jpg": {
+    "mtime": 1796753312.3721128,
+    "seen": 1796753318.5867915,
+    "ast_hash": "93ec58bddd92be50d98673040d0f544a",
+    "semantic_hash": ""
+  },
+  "docs/pvp/captures/carte-presentee.jpg": {
+    "mtime": 1796753312.3834245,
+    "seen": 1796753318.5867932,
+    "ast_hash": "2cf00554c35e476746a5d5e837f72661",
+    "semantic_hash": ""
+  },
+  "docs/pvp/captures/ciblage-provocation.jpg": {
+    "mtime": 1796753312.3782196,
+    "seen": 1796753318.5867946,
+    "ast_hash": "c93f4fcc4d3ba3f629338791fd6bdd46",
+    "semantic_hash": ""
+  },
+  "docs/pvp/captures/combat-lab.jpg": {
+    "mtime": 1796753312.3854296,
+    "seen": 1796753318.5867958,
+    "ast_hash": "c031ac52b187631a7d82adbb8ca20bdd",
+    "semantic_hash": ""
+  },
+  "docs/pvp/captures/confirmation-cible.jpg": {
+    "mtime": 1796753312.3794923,
+    "seen": 1796753318.5867968,
+    "ast_hash": "9cf702441855a3ae97c0bfb5fbf60ea3",
+    "semantic_hash": ""
+  },
+  "docs/pvp/captures/defaite.jpg": {
+    "mtime": 1796753312.3844311,
+    "seen": 1796753318.5867982,
+    "ast_hash": "d45b02f7ad94f369ff3a8a25b2e51390",
+    "semantic_hash": ""
+  },
+  "docs/pvp/captures/degats.jpg": {
+    "mtime": 1796753312.3807628,
+    "seen": 1796753318.5867996,
+    "ast_hash": "8900454577c0c4b1c87288e398a1ca08",
+    "semantic_hash": ""
+  },
+  "docs/pvp/captures/destruction.jpg": {
+    "mtime": 1796753312.382233,
+    "seen": 1796753318.5868003,
+    "ast_hash": "42e4667a01bd8f86e8222e3affd9f7cf",
+    "semantic_hash": ""
+  },
+  "docs/pvp/captures/deux-joueurs-plateau.jpg": {
+    "mtime": 1796753312.3772168,
+    "seen": 1796753318.5868013,
+    "ast_hash": "8689eb8a3bdb8e031840ec43a3d7e75a",
+    "semantic_hash": ""
+  },
+  "docs/pvp/captures/effet-de-zone-et-bouclier.jpg": {
+    "mtime": 1796753312.3794923,
+    "seen": 1796753318.5868027,
+    "ast_hash": "53bb29c6cf00aef6046c5405c8ece9bc",
+    "semantic_hash": ""
+  },
+  "docs/pvp/captures/inspection.jpg": {
+    "mtime": 1796753312.3772168,
+    "seen": 1796753318.586804,
+    "ast_hash": "cb286e1be514da983c1ac3b74c58d164",
+    "semantic_hash": ""
+  },
+  "docs/pvp/captures/mobile.jpg": {
+    "mtime": 1796753312.3888216,
+    "seen": 1796753318.586805,
+    "ast_hash": "9847604bc64e2eb9ec56638a4427bc60",
+    "semantic_hash": ""
+  },
+  "docs/pvp/captures/plateau-1366.jpg": {
+    "mtime": 1796753312.3854296,
+    "seen": 1796753318.586806,
+    "ast_hash": "6f1d686a978934db55cf9b9e494623ce",
+    "semantic_hash": ""
+  },
+  "docs/pvp/captures/plateau-1920.jpg": {
+    "mtime": 1796753312.3867984,
+    "seen": 1796753318.5868068,
+    "ast_hash": "5db4bceb40880e721c0a8a7005599091",
+    "semantic_hash": ""
+  },
+  "docs/pvp/captures/plateau-ultralarge.jpg": {
+    "mtime": 1796753312.3867984,
+    "seen": 1796753318.5868077,
+    "ast_hash": "ca7c0775f12d11008279eaa9ecf3f44d",
+    "semantic_hash": ""
+  },
+  "docs/pvp/captures/plateau-vide-et-main-1440.jpg": {
+    "mtime": 1796753312.373113,
+    "seen": 1796753318.5868092,
+    "ast_hash": "06dc43dc3273f0d99d6530a547aeef3b",
+    "semantic_hash": ""
+  },
+  "docs/pvp/captures/tablette.jpg": {
+    "mtime": 1796753312.387805,
+    "seen": 1796753318.5868099,
+    "ast_hash": "f90ae11ffadd2d9f1b80a4855e6ca750",
+    "semantic_hash": ""
+  },
+  "docs/pvp/captures/tour-adverse-projectile.jpg": {
+    "mtime": 1796753312.3807628,
+    "seen": 1796753318.586811,
+    "ast_hash": "fe72d7107657ec82d804c6cc488a8230",
+    "semantic_hash": ""
+  },
+  "docs/pvp/captures/victoire.jpg": {
+    "mtime": 1796753312.3834245,
+    "seen": 1796753318.5868125,
+    "ast_hash": "cc8347974e9151b99fd2acafb7ea731d",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/css/arena-floor.svg": {
+    "mtime": 1796752592.330917,
+    "seen": 1796753318.5868137,
+    "ast_hash": "eb71214cf2696569469d4227625998e5",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/sons/battle/buff.wav": {
+    "mtime": 1796752262.6808465,
+    "seen": 1796753318.5874934,
+    "ast_hash": "2dd06f8af54169fcb098840ff6e573e0",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/sons/battle/cancel.wav": {
+    "mtime": 1796752262.4813082,
+    "seen": 1796753318.5874949,
+    "ast_hash": "d9fc0a71fb6285f4f124b12bb2aaa13e",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/sons/battle/charge.wav": {
+    "mtime": 1796752262.5361004,
+    "seen": 1796753318.587496,
+    "ast_hash": "32896c5e3b4347fc869f3a8e4b3fd13f",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/sons/battle/debuff.wav": {
+    "mtime": 1796752262.6901631,
+    "seen": 1796753318.5874972,
+    "ast_hash": "b318388218490e0d802d26b8f681d1ab",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/sons/battle/defeat.wav": {
+    "mtime": 1796752262.8658812,
+    "seen": 1796753318.5874982,
+    "ast_hash": "3eb21ae6cc22475e95dae64266a8a88d",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/sons/battle/destroy.wav": {
+    "mtime": 1796752262.780061,
+    "seen": 1796753318.5874996,
+    "ast_hash": "2ab641f0d3974727736196ca3e4b32f1",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/sons/battle/draw.wav": {
+    "mtime": 1796752262.4854069,
+    "seen": 1796753318.587501,
+    "ast_hash": "ece117f33c50eca19f9b31bf17d1445f",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/sons/battle/energy.wav": {
+    "mtime": 1796752262.7840593,
+    "seen": 1796753318.587502,
+    "ast_hash": "a6017551b68470d3e88ec958d171ad2d",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/sons/battle/grab.wav": {
+    "mtime": 1796752262.489487,
+    "seen": 1796753318.5875032,
+    "ast_hash": "9af535387077eabeac976bfbf336af6b",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/sons/battle/heal.wav": {
+    "mtime": 1796752262.6509988,
+    "seen": 1796753318.5875044,
+    "ast_hash": "018ef465b3338ce088f494c8598715d2",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/sons/battle/hover.wav": {
+    "mtime": 1796752262.4719656,
+    "seen": 1796753318.5875053,
+    "ast_hash": "6eac4a262c759020850cacd67bb91e35",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/sons/battle/impact-heavy.wav": {
+    "mtime": 1796752262.6007736,
+    "seen": 1796753318.5875063,
+    "ast_hash": "9544931af188deec0ca0eb8a2ff7bf67",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/sons/battle/impact-light.wav": {
+    "mtime": 1796752262.5485075,
+    "seen": 1796753318.5875072,
+    "ast_hash": "28fc1bd6799ab6bb30c5f2fd6aa5115d",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/sons/battle/impact.wav": {
+    "mtime": 1796752262.564574,
+    "seen": 1796753318.5875084,
+    "ast_hash": "2618f86f01e5c694004f41eecbe54b3f",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/sons/battle/lunge.wav": {
+    "mtime": 1796752262.5455027,
+    "seen": 1796753318.5875094,
+    "ast_hash": "bf46c8274d13366ad4204a50b9e5de55",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/sons/battle/place.wav": {
+    "mtime": 1796752262.4991157,
+    "seen": 1796753318.5875108,
+    "ast_hash": "8ac7e6be1110ada2b5f042ceb45cee39",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/sons/battle/prison.wav": {
+    "mtime": 1796752262.6981642,
+    "seen": 1796753318.5875118,
+    "ast_hash": "c57d110bf5c723df0e2cae6771f208b1",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/sons/battle/select.wav": {
+    "mtime": 1796752262.4760492,
+    "seen": 1796753318.5875127,
+    "ast_hash": "f717ca676c6def1076c76ae07994834f",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/sons/battle/shield-hit.wav": {
+    "mtime": 1796752262.6720443,
+    "seen": 1796753318.587514,
+    "ast_hash": "451baa9ac697ad7f90e9c0b9b38e7401",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/sons/battle/shield-up.wav": {
+    "mtime": 1796752262.6650376,
+    "seen": 1796753318.587515,
+    "ast_hash": "46bdb2f8a120636ef3fe41af441cca0d",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/sons/battle/shot.wav": {
+    "mtime": 1796752262.6136239,
+    "seen": 1796753318.587516,
+    "ast_hash": "a2dcbbd2ed89f0a187c98ea4c06dd419",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/sons/battle/summon.wav": {
+    "mtime": 1796752262.5211005,
+    "seen": 1796753318.5875173,
+    "ast_hash": "54f0d8483556b8733d1d75e40bfa6a16",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/sons/battle/turn-foe.wav": {
+    "mtime": 1796752262.8040588,
+    "seen": 1796753318.587518,
+    "ast_hash": "065559e2584b8a7e267b2f17f918c372",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/sons/battle/turn.wav": {
+    "mtime": 1796752262.79606,
+    "seen": 1796753318.5875187,
+    "ast_hash": "64ef5356c659e22f21dc32f7ecc3120b",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/sons/battle/victory.wav": {
+    "mtime": 1796752262.8390596,
+    "seen": 1796753318.5875196,
+    "ast_hash": "432b3a62f953f7c06331a4c885672ae6",
+    "semantic_hash": ""
+  },
+  "web-tcg/wwwroot/sons/battle/wave.wav": {
+    "mtime": 1796752262.6383944,
+    "seen": 1796753318.5875206,
+    "ast_hash": "a525177684e0a766f693c34c2e1d5cab",
     "semantic_hash": ""
   },
   "web-tcg/package-lock.json": {

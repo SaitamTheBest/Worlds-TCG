@@ -320,6 +320,10 @@ test('composants : ressources persistantes uniques et cartes seules après chaqu
 function game(motion = false) {
     const timeouts = [];
     const animations = [];
+    // La mise en scène (battle.js) est remplacée par un témoin : game.js doit seulement lui transmettre le serveur.
+    const staged = [], aims = [];
+    const battle = { settings: {}, present(input) { staged.push(input); return { delays: new Map(), done: Promise.resolve() }; },
+        aim(from, to, state) { aims.push(state); }, aimOff() { aims.push('off'); }, turn() {}, finale() {}, sound() {}, flush() {}, unlock() {} };
     let now = Date.UTC(2026, 9, 2, 12), clockTick, dropHit = null;
     class GameElement extends Element {
         set innerHTML(value) { this._html = value; this.children = []; }
@@ -363,7 +367,7 @@ function game(motion = false) {
     };
     vm.runInNewContext(script('game.js'), {
         document: { body: new GameElement(), elementFromPoint: () => dropHit, addEventListener() {}, getElementById: id => elements[id], createElement: () => new GameElement(), querySelectorAll: () => [] },
-        window: { matchMedia: () => ({ matches: !motion }), setTimeout(fn,delay) { timeouts.push({fn,delay}); return timeouts.length; }, clearTimeout() {}, setInterval(fn) { clockTick = fn; return 1; }, clearInterval() {}, addEventListener() {} }, console,
+        window: { matchMedia: () => ({ matches: !motion }), setTimeout(fn,delay) { timeouts.push({fn,delay}); return timeouts.length; }, clearTimeout() {}, setInterval(fn) { clockTick = fn; return 1; }, clearInterval() {}, addEventListener() {}, worldsBattle: motion ? { create: () => battle } : undefined }, console,
         Date: class extends Date { static now() { return now; } },
         signalR: { HubConnectionBuilder: class { withUrl() { return this; } withAutomaticReconnect() { return this; } build() { return hub; } } }
     });
@@ -371,7 +375,7 @@ function game(motion = false) {
     const player = () => ({ displayName: 'Test', money: 40, remainingSeconds: 1200, characters: [null, null, null, null], leader: { ...card, type: 1, instanceId: 'leader' }, hand: [card] });
     const state = { turnNumber: 1, isMyTurn: true, me: { ...player(), userId: 'me', turnsPlayed: 1 }, opponent: { ...player(), userId: 'opponent', handCount: 5 } };
     handlers.GameStateUpdated(state);
-    return { elements, handlers, calls, state, animations, runTimeout(delay) { const index=timeouts.findLastIndex(t=>t.delay===delay); assert.notEqual(index,-1); timeouts.splice(index,1)[0].fn(); },
+    return { elements, handlers, calls, state, animations, staged, aims, runTimeout(delay) { const index=timeouts.findLastIndex(t=>t.delay===delay); assert.notEqual(index,-1); timeouts.splice(index,1)[0].fn(); },
         dragTo(slot, cancel = false) {
             const node = elements.selfHand.children[0];
             node.listeners.pointerdown({ button: 0, pointerId: 1, clientX: 10, clientY: 400 });
@@ -394,11 +398,10 @@ test('adversaire : préparation visible, annulation et anciennes sélections ign
     assert.match(app.elements.gameOpponentAction.textContent, /Préparation.*Frappe/);
     assert.equal(app.elements.opponentLeader.children[0].classList.contains('is-opponent-source'), true);
     assert.equal(app.elements.selfLeader.children[0].classList.contains('is-opponent-target'), true);
-    assert.equal(app.elements.gameOpponentActionLine.hidden, false);
-    assert.equal(app.animations.some(a => a.options.duration === 650), false);
+    assert.equal(app.aims.at(-1), 'foe');
     app.handlers.GameActionPreviewUpdated({ userId: 'opponent', version: 2, label: '' });
     assert.equal(app.elements.gameOpponentAction.hidden, true);
-    assert.equal(app.elements.gameOpponentActionLine.hidden, true);
+    assert.equal(app.aims.at(-1), 'off');
     assert.equal(app.elements.selfLeader.children[0].classList.contains('is-opponent-target'), false);
     app.handlers.GameActionPreviewUpdated({ ...preview, version: 1 });
     assert.equal(app.elements.gameOpponentAction.hidden, true);
@@ -427,60 +430,40 @@ test('pile ou face : avatars, gagnant serveur, annonce puis fermeture automatiqu
     assert.notEqual(resumed.elements.gameOpeningDialog.open,true);
 });
 
-test('adversaire : seule une attaque confirmée déclenche le mouvement', () => {
+test('adversaire : les événements ne viennent que du serveur et ne sont joués qu’une fois', () => {
     const app = game(true);
-    const state = { ...app.state, version: 1, isMyTurn: false,
-        me: { ...app.state.me, leader: { ...app.state.me.leader, instanceId: 'self' } },
-        opponent: { ...app.state.opponent, leader: { ...app.state.opponent.leader, instanceId: 'enemy' } } };
-    app.handlers.GameStateUpdated(state);
-    app.handlers.GameActionPreviewUpdated({ userId: 'opponent', version: 2, sourceId: 'enemy', targetId: 'self', label: 'Frappe', confirmed: true, isAttack: true });
-    assert.match(app.elements.gameOpponentAction.textContent, /Action confirmée/);
-    assert.equal(app.animations.filter(a => a.options.duration === 650).length, 0);
-    app.handlers.GameStateUpdated({ ...state, version: 2 });
-    assert.equal(app.animations.filter(a => a.options.duration === 650).length, 1);
-    app.handlers.GameActionPreviewUpdated({ userId: 'me', version: 1, sourceId: 'self', targetId: 'enemy', label: 'Frappe', confirmed: true, isAttack: true });
-    assert.equal(app.animations.filter(a => a.options.duration === 650).length, 1);
+    const events = [{ type: 1, targetId: 'leader' }];
+    app.handlers.GameStateUpdated({ ...app.state, version: 1 });
+    app.staged.length = 0;
+    app.handlers.GameActionPreviewUpdated({ userId: 'opponent', version: 2, label: 'Frappe', confirmed: true, isAttack: true });
+    assert.equal(app.staged.length, 0);
+    const next = { ...app.state, version: 2, events };
+    app.handlers.GameStateUpdated(next);
+    app.handlers.GameStateUpdated({ ...next });
+    assert.deepEqual(app.staged.map(call => call.events.length), [1, 0]);
 });
 
-test('partie : la confirmation serveur anime la pose sans remplacer la carte animée', async () => {
+test('partie : la confirmation serveur transmet la position d’origine de la carte posée', async () => {
     const app = game(true); await app.select();
     app.onPlay(() => {
         const card = app.state.me.hand[0];
-        app.handlers.GameStateUpdated({ ...app.state, me: { ...app.state.me, hand: [], characters: [card, null, null, null] } });
+        app.handlers.GameStateUpdated({ ...app.state, version: 2, me: { ...app.state.me, hand: [], characters: [card, null, null, null] } });
     });
     await app.elements.playCardButton.click(); await tick();
-    const animation = app.animations.find(a => a.node.dataset.instanceId === 'hand-1');
-    assert.equal(animation.options.duration, 620);
-    assert.equal(animation.node, app.elements.selfCharacters.children[0].children[0]);
-    assert.match(animation.frames[0].transform, /translate\(-100px, 300px\)/);
+    const before = app.staged.at(-1).positions.get('hand-1');
+    assert.equal(before.onBoard, false);
+    assert.equal(before.rect.top, 400);
 });
 
-test('mort : impact et départ vers le cimetière uniquement pour une carte du terrain', () => {
+test('mort : seule une carte du terrain est signalée comme quittant le plateau', () => {
     const app = game(true);
     const card = { ...app.state.me.hand[0], instanceId: 'dying', currentHealth: 20 };
     const before = { ...app.state, me: { ...app.state.me, characters: [card, null, null, null] } };
-    app.handlers.GameStateUpdated(before); app.animations.length = 0;
-    app.handlers.GameStateUpdated({ ...before, me: { ...before.me, characters: [null,null,null,null], graveyardCount: 1 } });
-    const death = app.animations.find(a => a.options.duration === 1050);
-    assert.equal(death.node.dataset.instanceId, 'dying');
-    assert.equal(death.node.classList.contains('game-card-dying'), true);
-    assert.equal(death.node['aria-hidden'], 'true');
-    assert.equal(death.frames.length, 5);
-    assert.equal(death.frames.at(-1).opacity, 0);
-    assert.match(death.frames.at(-1).transform, /scale\(\.12\)/);
-    assert.equal(app.animations.some(a => a.node === app.elements.selfGraveyard && a.options.delay === 750), true);
-    app.animations.length = 0;
-    app.handlers.GameStateUpdated({ ...before, me: { ...before.me, characters: [null,null,null,null], hand: [] } });
-    assert.equal(app.animations.some(a => a.options.duration === 1050), false);
-    assert.equal(app.animations.some(a => a.options.duration === 520), true);
-});
-
-test('mort : aucun déplacement lorsque les animations sont réduites', () => {
-    const app = game(false);
-    const before = { ...app.state, me: { ...app.state.me, characters: [app.state.me.hand[0],null,null,null], hand: [] } };
     app.handlers.GameStateUpdated(before);
-    app.handlers.GameStateUpdated({ ...before, me: { ...before.me, characters: [null,null,null,null] } });
-    assert.equal(app.animations.length, 0);
+    app.handlers.GameStateUpdated({ ...before, version: 2, me: { ...before.me, characters: [null,null,null,null] } });
+    const positions = app.staged.at(-1).positions;
+    assert.equal(positions.get('dying').onBoard, true);
+    assert.equal(positions.get('hand-1').onBoard, false);
 });
 
 test('partie : une carte sélectionnée peut être posée dans un emplacement précis', async () => {
@@ -732,7 +715,7 @@ test('coût de main : une pose attend son paiement et une révélation adverse u
     assert.equal(app.elements.gameRevealedCards.children[1].children[0].children[0].dataset.cardComponent,12);
 });
 
-test('ciblage : attaque animée après confirmation, refus sans animation', async () => {
+test('ciblage : effets joués après confirmation du serveur, refus sans effet', async () => {
     const app=game(true); app.state.me.turnsPlayed=2; app.state.opponent.leader.instanceId='enemy';
     app.state.me.leader.abilities=[{id:7,type:1,name:'Attaque',usageCost:1,targetTypes:[22],targetIds:['enemy'],isAttack:true}];
     app.handlers.GameStateUpdated(app.state);
@@ -742,12 +725,15 @@ test('ciblage : attaque animée après confirmation, refus sans animation', asyn
         await app.elements.opponentLeader.children[0].click();
     }
     await choose();
-    assert.equal(app.animations.some(a=>a.options.duration===650),false);
+    const played = () => app.staged.filter(call => call.events.length).length;
+    assert.equal(played(), 0);
+    app.onInvoke(name => { if (name === 'UseAbility') app.handlers.GameStateUpdated({ ...app.state, version: 2, events: [{ type: 1, targetId: 'enemy' }] }); });
     await app.elements.gameCardDialogActions.children.find(n=>n.textContent==='Confirmer l’action').click(); await tick();
-    assert.equal(app.animations.filter(a=>a.options.duration===650).length,1);
+    assert.equal(played(), 1);
+    app.onInvoke(null);
     app.fail('HubException: Condition non remplie : au moins 20 énergie (actuellement 10).');
     await choose(); await app.elements.gameCardDialogActions.children.find(n=>n.textContent==='Confirmer l’action').click(); await tick();
-    assert.equal(app.animations.filter(a=>a.options.duration===650).length,1);
+    assert.equal(played(), 1);
     assert.match(app.elements.gameCardDialogStatus.textContent,/Condition non remplie.*20/);
     assert.equal(app.elements.gameCardDialogStatus.classList.contains('is-error'),true);
 });

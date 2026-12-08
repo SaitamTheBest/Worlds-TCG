@@ -39,8 +39,13 @@ namespace web_tcg.Models.Game
         public Guid OpponentDeckId { get; set; }
     }
 
+    /// <summary>Un effet résolu par le serveur. Ne désigne que des cartes visibles des deux joueurs.</summary>
+    public sealed record GameCombatEvent(GameEffectType Type, GameEffectTrigger Trigger, Guid? SourceId, int? SourceCardId,
+        string? SourceName, Guid? TargetId, string? PlayerId, int Amount, bool Absorbed);
+
     public sealed class GameStateDto
     {
+        public IReadOnlyList<GameCombatEvent> Events { get; init; } = Array.Empty<GameCombatEvent>();
         public Guid MatchId { get; init; }
         public long Version { get; init; }
 

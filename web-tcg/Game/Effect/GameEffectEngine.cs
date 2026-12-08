@@ -1,6 +1,7 @@
 using web_tcg.Data.Enums;
 using web_tcg.Game.Engine;
 using web_tcg.Game.Runtime;
+using web_tcg.Models.Game;
 
 namespace web_tcg.Game.Effects
 {
@@ -62,6 +63,9 @@ namespace web_tcg.Game.Effects
                         effect,
                         cancellationToken);
 
+                    if (effect.Target is GameTargetType.FriendlyPlayer or GameTargetType.EnemyPlayer)
+                        Record(context, effect, trigger, null,
+                            (effect.Target == GameTargetType.EnemyPlayer ? context.Opponent : context.Player).UserId, (int)effect.Value, false);
                     continue;
                 }
 
@@ -72,11 +76,18 @@ namespace web_tcg.Game.Effects
                     affected++;
                     context.Target = target;
                     var healthBefore = target.CurrentHealth;
+                    var shielded = target.HasShield;
 
                     await handler.ExecuteAsync(
                         context,
                         effect,
                         cancellationToken);
+
+                    // Montant réellement appliqué pour les dégâts et soins, valeur de l'effet sinon.
+                    Record(context, effect, trigger, target, null,
+                        effect.Type is GameEffectType.Damage or GameEffectType.Heal
+                            ? Math.Abs((target.CurrentHealth ?? 0) - (healthBefore ?? 0)) : (int)effect.Value,
+                        effect.Type == GameEffectType.Damage && shielded && !target.HasShield);
 
                     if (effect.Type == GameEffectType.Damage && target.CurrentHealth < healthBefore)
                     {
@@ -94,6 +105,18 @@ namespace web_tcg.Game.Effects
                 if (affected == 0 && trigger is GameEffectTrigger.OnPlay or GameEffectTrigger.OnSkill or GameEffectTrigger.OnTalent)
                     context.Logs.Add($"L'action de {context.Source?.Name} n'a aucun bénéficiaire : aucune carte ne remplit les conditions.");
             }
+        }
+
+        // Les passifs sont réappliqués après chaque action : les raconter à chaque fois mentirait.
+        private static void Record(GameEffectContext context, GameEffectDefinition effect, GameEffectTrigger trigger,
+            GameCardState? target, string? playerId, int amount, bool absorbed)
+        {
+            if (trigger == GameEffectTrigger.Passive) return;
+            var source = context.Source is { Zone: not (GameCardZone.Hand or GameCardZone.Deck) } shown ? shown
+                : trigger == GameEffectTrigger.OnPlay ? context.Source : null;
+            if (target is { Zone: GameCardZone.Hand or GameCardZone.Deck }) target = null;
+            context.State.CombatEvents.Add(new GameCombatEvent(effect.Type, trigger, source?.InstanceId, source?.CardId,
+                source?.Name, target?.InstanceId, playerId, amount, absorbed));
         }
 
         public void ValidateTargets(GameEffectContext context, IEnumerable<GameEffectDefinition> effects, GameEffectTrigger trigger)

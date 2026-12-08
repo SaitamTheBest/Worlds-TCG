@@ -1,0 +1,100 @@
+@model IReadOnlyList<web_tcg.Models.Card.CardViewModel>
+@{
+    ViewData["Title"] = "Combat Lab";
+}
+
+<link rel="stylesheet" href="~/css/card.css" asp-append-version="true" />
+<script src="~/js/card-layout.js" asp-append-version="true" defer></script>
+<link rel="stylesheet" href="~/css/game.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/combat-lab.css" asp-append-version="true" />
+
+@foreach (var card in Model)
+{
+    <template id="card-template-@card.Id">@await Component.InvokeAsync("Card", new { model = card })</template>
+}
+
+<div class="game-page lab" data-card-mode="gameplay" id="gamePage">
+    <section class="game-board lab-board">
+        <div class="game-player-zone game-opponent-zone">
+            <div class="lab-player" id="labFoe">Adversaire</div>
+            <div class="lab-row" id="labTargets"></div>
+        </div>
+        <div class="game-player-zone game-self-zone">
+            <div class="lab-row" id="labSources"></div>
+            <div class="game-hand lab-hand" id="labHand"></div>
+            <div class="lab-player" id="labSelf">Vous</div>
+        </div>
+        <div class="lab-piles"><span id="labDeck">Pioche</span><span id="labGrave">Cimetière</span></div>
+    </section>
+
+    <form class="lab-panel" id="labPanel">
+        <h1>Combat Lab</h1>
+        <p class="lab-meter" id="labMeter" aria-live="off"></p>
+
+        <fieldset>
+            <legend>Scène</legend>
+            <label>Source
+                <select id="labSourceCard">@foreach (var card in Model) { <option value="@card.Id" data-health="@card.HealthPoints" data-cost="@card.UsageCost">@card.Name</option> }</select>
+            </label>
+            <label>Cible
+                <select id="labTargetCard">@foreach (var card in Model) { <option value="@card.Id" data-health="@card.HealthPoints" data-cost="@card.UsageCost">@card.Name</option> }</select>
+            </label>
+            <label>Événement
+                <select id="labScenario">
+                    <option value="attack">Attaque</option>
+                    <option value="lethal">Attaque mortelle</option>
+                    <option value="leader">Coup décisif sur le leader</option>
+                    <option value="absorbed">Attaque bloquée par un bouclier</option>
+                    <option value="area">Attaque de zone</option>
+                    <option value="summon">Pose d'un personnage</option>
+                    <option value="draw">Pioche</option>
+                    <option value="decision">Carte d'effet présentée</option>
+                    <option value="destroy">Destruction</option>
+                    <option value="turn">Votre tour</option>
+                    <option value="foeTurn">Tour adverse</option>
+                    <option value="victory">Victoire</option>
+                    <option value="defeat">Défaite</option>
+                </select>
+            </label>
+            <label>Montant <input type="number" id="labAmount" min="0" max="999" step="10" value="110" /></label>
+            <div class="lab-buttons">
+                <button type="button" id="labPlay">Jouer</button>
+                <label><input type="checkbox" id="labLoop" /> En boucle</label>
+                <button type="button" id="labPause" aria-pressed="false">Pause</button>
+                <button type="button" id="labStep">Image suivante</button>
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend>Rendu</legend>
+            <label>Qualité <select data-lab="quality"><option value="auto">Automatique</option><option value="high">Élevée</option><option value="medium">Moyenne</option><option value="low">Faible</option></select></label>
+            <label>Vitesse <select data-lab="speed"><option value="0.1">0,1×</option><option value="0.25">0,25×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option><option value="2.5">2,5×</option></select></label>
+            <label>Intensité des particules <input type="range" min="0" max="2" step="0.1" data-lab="intensity" /></label>
+            <label><input type="checkbox" data-lab="shake" /> Secousse de caméra</label>
+            <label><input type="checkbox" data-audio="muted" /> Son activé</label>
+            <label>Volume <input type="range" min="0" max="100" step="5" data-audio="volume" /></label>
+            <label><input type="checkbox" data-audio="sfx" /> Effets sonores</label>
+            <label>Écouter <select id="labSound"><option value="">Choisir un son</option></select></label>
+        </fieldset>
+
+        <fieldset>
+            <legend>Réglages (secondes)</legend>
+            <label>Palier <select id="labTier"><option value="light">Léger</option><option value="normal" selected>Normal</option><option value="heavy">Lourd</option><option value="decisive">Décisif</option></select></label>
+            <div id="labTierFields"></div>
+            <div id="labCommonFields"></div>
+            <div class="lab-buttons">
+                <button type="button" id="labSnapshot">Mémoriser « avant »</button>
+                <button type="button" id="labCompare" disabled aria-pressed="false">Voir « avant »</button>
+                <button type="button" id="labExport">Exporter</button>
+            </div>
+            <textarea id="labOutput" rows="6" readonly aria-label="Configuration exportée"></textarea>
+        </fieldset>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="~/js/card-components.js" asp-append-version="true"></script>
+    <script src="~/js/booster-audio.js" asp-append-version="true"></script>
+    <script src="~/js/battle.js" asp-append-version="true"></script>
+    <script src="~/js/combat-lab.js" asp-append-version="true"></script>
+}
