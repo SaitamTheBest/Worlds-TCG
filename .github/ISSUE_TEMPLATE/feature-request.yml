@@ -1,0 +1,26 @@
+name: Proposition de fonctionnalité
+description: Une idée pour le jeu
+title: "[IDÉE] "
+labels: ["type:feature", "needs-triage", "source:developer"]
+body:
+  - type: markdown
+    attributes:
+      value: "⚠️ Ce dépôt est **public**. N'y mettez ni e-mail, ni mot de passe, ni jeton, ni adresse IP, ni donnée d'un autre joueur. Pour une faille ou une fraude : voir le lien « Signaler une vulnérabilité »."
+  - type: dropdown
+    id: module
+    attributes:
+      label: Module concerné
+      multiple: false
+      options: [PvP, Boosters, Cartes, Deck Builder, Inventaire, Marché, Enchères, Amis, Profil, Authentification, Notifications, Infrastructure, Autre]
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes: { label: Objectif }
+    validations: { required: true }
+  - type: textarea
+    id: usecase
+    attributes: { label: Cas d'utilisation }
+  - type: textarea
+    id: benefit
+    attributes: { label: Bénéfice attendu }

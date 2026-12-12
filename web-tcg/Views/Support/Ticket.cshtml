@@ -1,0 +1,54 @@
+@using web_tcg.Data.Entities
+@using web_tcg.Services
+@model web_tcg.Controllers.SupportTicketModel
+@{
+    var t = Model.Ticket;
+    ViewData["Title"] = t.Reference;
+    ViewData["SpActive"] = "mine";
+    // Fil unique : message initial, réponses et événements publics, par date.
+    var items = Model.Messages.Select(m => (m.CreatedAt, (object)m)).Concat(Model.History.Where(h => h.EventType == "status" && h.Actor != SupportAuthorType.Player).Select(h => (h.CreatedAt, (object)h))).OrderBy(x => x.CreatedAt).ToList();
+    var steps = new List<(string Text, DateTime At)> { ("Ticket reçu", t.CreatedAt) };
+    steps.AddRange(Model.History.Where(h => h.EventType == "status" && h.NewStatus is { } s && s != SupportPublicStatus.Received).Select(h => (SupportRules.StatusLabel(h.NewStatus!.Value, t.CloseReason), h.CreatedAt)));
+}
+<div class="sp">
+    <partial name="_Nav" />
+    @if (TempData["Created"] is string created) { <p class="sp-notice" role="status" style="margin-bottom:20px">Ticket <b>@created</b> enregistré. @(t.SyncStatus == SupportSyncStatus.Pending ? "Il sera transmis à l'équipe de développement sous peu." : "")</p> }
+    @if (TempData["Error"] is string err) { <p class="sp-error" role="alert">@err</p> }
+    <header class="sp-head"><div><p class="sp-eyebrow">@t.Reference · @SupportRules.Categories[t.Category].Label</p><h1>@t.Subject</h1></div><partial name="_Status" model="t" /></header>
+    <div class="sp-thread">
+        <div>
+            <div class="sp-msgs" aria-live="polite">
+                <article class="sp-msg player first"><header><span>Vous</span><time>@t.CreatedAt.ToString("dd/MM/yyyy HH:mm") UTC</time></header>@t.Description</article>
+                @foreach (var (_, item) in items)
+                {
+                    if (item is SupportMessage m)
+                    {
+                        <article class="sp-msg @(m.AuthorType == SupportAuthorType.Player ? "player" : "support")"><header><span>@(m.AuthorType == SupportAuthorType.Player ? "Vous" : "Support Worlds TCG")</span><time>@m.CreatedAt.ToString("dd/MM/yyyy HH:mm") UTC</time></header>@m.Content</article>
+                    }
+                    else if (item is SupportTicketHistory h)
+                    {
+                        <p class="sp-event">@SupportRules.StatusLabel(h.NewStatus!.Value, t.CloseReason) · @h.CreatedAt.ToString("dd/MM HH:mm")</p>
+                    }
+                }
+            </div>
+            @if (t.PublicStatus != SupportPublicStatus.Closed)
+            {
+                <form class="sp-reply" method="post" asp-action="Reply" asp-route-id="@t.Id">
+                    @Html.AntiForgeryToken()
+                    <label for="sp-content" class="sp-eyebrow">Votre réponse</label>
+                    <textarea id="sp-content" name="content" maxlength="4000" required></textarea>
+                    <div><button class="sp-btn gold" type="submit">Envoyer</button></div>
+                </form>
+            }
+        </div>
+        <aside class="sp-side">
+            <dl>
+                <div><dt>Référence</dt><dd>@t.Reference</dd></div>
+                <div><dt>Module</dt><dd>@(SupportRules.Modules.GetValueOrDefault(t.Module).Label ?? "Autre")</dd></div>
+                @if (t.TargetVersion != null) { <div><dt>Version cible</dt><dd>@t.TargetVersion</dd></div> }
+            </dl>
+            <div><p class="sp-eyebrow">Avancement</p>
+                <ol class="sp-steps">@foreach (var (text, at) in steps) { <li>@text<time>@at.ToString("dd/MM/yyyy HH:mm") UTC</time></li> }</ol></div>
+        </aside>
+    </div>
+</div>

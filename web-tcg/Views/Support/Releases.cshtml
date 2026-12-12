@@ -1,0 +1,13 @@
+@model IReadOnlyList<web_tcg.Data.Entities.Announcement>
+@{ ViewData["Title"] = "Notes de mise à jour"; ViewData["SpActive"] = "releases"; }
+<div class="sp">
+    <partial name="_Nav" />
+    <header class="sp-head"><div><p class="sp-eyebrow">Versions publiées</p><h1>Notes de mise à jour</h1></div></header>
+    @if (Model.Count == 0) { <div class="sp-empty"><h2>Aucune version publiée</h2></div> }
+    <div class="sp-notes">
+        @foreach (var r in Model)
+        {
+            <article><h2>@r.Title</h2><p class="sp-eyebrow">@r.PublishedAt.ToString("dd/MM/yyyy")</p>@if (r.Body != null) { <p>@r.Body</p> }</article>
+        }
+    </div>
+</div>

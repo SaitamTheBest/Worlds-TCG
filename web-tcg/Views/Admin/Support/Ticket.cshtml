@@ -1,0 +1,42 @@
+@using web_tcg.Data.Entities
+@using web_tcg.Services
+@model web_tcg.Controllers.SupportAdminTicket
+@{ var t = Model.Ticket; ViewData["Title"] = t.Reference; }
+<link rel="stylesheet" href="~/css/support.css" asp-append-version="true" />
+<div class="sp">
+    <p><a asp-action="Index">← Support</a></p>
+    @if (TempData["Error"] is string err) { <p class="sp-error" role="alert">@err</p> }
+    <header class="sp-head"><div><p class="sp-eyebrow">@t.Reference · @SupportRules.Categories[t.Category].Label · joueur @t.UserId</p><h1>@t.Subject</h1></div><partial name="~/Views/Support/_Status.cshtml" model="t" /></header>
+    <div class="sp-thread">
+        <div>
+            <div class="sp-msgs">
+                <article class="sp-msg player first"><header><span>Description (privée)</span><time>@t.CreatedAt.ToString("dd/MM/yyyy HH:mm") UTC</time></header>@t.Description</article>
+                @foreach (var m in Model.Messages)
+                {
+                    <article class="sp-msg @(m.AuthorType == SupportAuthorType.Player ? "player" : "support")" style="@(m.IsPublic ? "" : "opacity:.75;border-style:dashed")"><header><span>@m.AuthorType@(m.IsPublic ? "" : " · NOTE INTERNE")@(m.GithubCommentId != null ? " · GitHub" : "")</span><time>@m.CreatedAt.ToString("dd/MM/yyyy HH:mm") UTC</time></header>@m.Content</article>
+                }
+            </div>
+            <form class="sp-reply" method="post" asp-action="Reply" asp-route-id="@t.Id">@Html.AntiForgeryToken()
+                <textarea name="content" maxlength="4000" required aria-label="Message"></textarea>
+                <label class="sp-check"><input type="checkbox" name="isPublic" value="true" checked /> Visible par le joueur (décocher = note interne)</label>
+                <div><button class="sp-btn gold" type="submit">Enregistrer</button></div></form>
+        </div>
+        <aside class="sp-side">
+            <dl>
+                <div><dt>Synchronisation</dt><dd>@t.SyncStatus</dd></div>
+                @if (t.IssueLink != null) { <div><dt>Issue GitHub</dt><dd>#@t.IssueLink.IssueNumber (@t.IssueLink.IssueState)<br />Project : @(t.IssueLink.ProjectStatus ?? "n/d")</dd></div> }
+                @if (t.Details != null) { <div><dt>Détails</dt><dd style="overflow-wrap:anywhere">@t.Details</dd></div> }
+                @if (t.Diagnostics != null) { <div><dt>Diagnostic</dt><dd>@t.Diagnostics</dd></div> }
+                @if (Model.SameIssue.Count > 0) { <div><dt>Même issue</dt><dd>@foreach (var o in Model.SameIssue) { <a asp-action="Ticket" asp-route-id="@o.Id">@o.Reference</a> <text> </text> }</dd></div> }
+            </dl>
+            @foreach (var o in Model.Outbox.Where(x => x.Status == OutboxStatus.Dead))
+            { <form method="post" asp-action="Retry" asp-route-id="@o.Id">@Html.AntiForgeryToken()<p class="sp-error">@o.Operation : @o.LastError</p><button class="sp-btn quiet" type="submit">Relancer</button></form> }
+            @if (t.IssueLinkId == null)
+            {
+                <form method="post" asp-action="SetStatus" asp-route-id="@t.Id" class="sp-form">@Html.AntiForgeryToken()
+                    <label>Statut (ticket privé)<select name="status">@foreach (var v in Enum.GetValues<SupportPublicStatus>()) { <option value="@v" selected="@(v == t.PublicStatus)">@SupportRules.StatusLabel(v)</option> }</select></label>
+                    <button class="sp-btn" type="submit">Appliquer</button></form>
+            }
+        </aside>
+    </div>
+</div>

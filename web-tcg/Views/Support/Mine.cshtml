@@ -1,0 +1,45 @@
+@using web_tcg.Services
+@model web_tcg.Controllers.SupportListModel
+@{
+    ViewData["Title"] = "Mes tickets";
+    ViewData["SpActive"] = "mine";
+    var tabs = new[] { ("all", "Tous"), ("open", "Ouverts"), ("progress", "En traitement"), ("waiting", "En attente de réponse"), ("resolved", "Résolus"), ("closed", "Fermés") };
+}
+<div class="sp">
+    <partial name="_Nav" />
+    <header class="sp-head"><div><p class="sp-eyebrow">Suivi</p><h1>Mes tickets</h1></div><a class="sp-btn gold" asp-action="Index">Nouveau ticket</a></header>
+    <div class="sp-tools">
+        <div class="sp-tabs">
+            @foreach (var (key, label) in tabs)
+            {
+                <a asp-action="Mine" asp-route-filter="@key" asp-route-q="@Model.Query" asp-route-sort="@Model.Sort" aria-current="@(Model.Filter == key ? "page" : null)">@label<small>@(Model.Counts.GetValueOrDefault(key))</small></a>
+            }
+        </div>
+        <form class="sp-search" method="get" role="search">
+            <input type="hidden" name="filter" value="@Model.Filter" />
+            <input type="search" name="q" value="@Model.Query" placeholder="Sujet ou TCG-000123" aria-label="Rechercher" />
+            <select name="sort" aria-label="Tri" onchange="this.form.submit()"><option value="recent" selected="@(Model.Sort != "oldest")">Récents</option><option value="oldest" selected="@(Model.Sort == "oldest")">Anciens</option></select>
+        </form>
+    </div>
+    @if (Model.Tickets.Count == 0)
+    {
+        <div class="sp-empty"><h2>Rien ici</h2><p>Aucun ticket ne correspond à ce filtre.</p></div>
+    }
+    else
+    {
+        <ul class="sp-list">
+            @foreach (var t in Model.Tickets)
+            {
+                <li><a class="sp-row" asp-action="Ticket" asp-route-id="@t.Id">
+                    <span class="sp-ref">@t.Reference</span>
+                    <b>@t.Subject @if (t.HasUnread) { <span class="sp-unread">NOUVEAU</span> }</b>
+                    <partial name="_Status" model="t" />
+                    <small>@SupportRules.Categories[t.Category].Label · créé le @t.CreatedAt.ToString("dd/MM/yyyy") · mis à jour le @t.UpdatedAt.ToString("dd/MM/yyyy HH:mm") UTC · @t.PublicReplyCount réponse(s)@(t.TargetVersion != null ? " · version cible " + t.TargetVersion : "")</small></a></li>
+            }
+        </ul>
+        <div class="sp-tools" style="margin-top:18px">
+            @if (Model.Page > 1) { <a class="sp-btn quiet" asp-action="Mine" asp-route-filter="@Model.Filter" asp-route-q="@Model.Query" asp-route-sort="@Model.Sort" asp-route-page="@(Model.Page - 1)">Précédent</a> }
+            @if (Model.HasNext) { <a class="sp-btn quiet" asp-action="Mine" asp-route-filter="@Model.Filter" asp-route-q="@Model.Query" asp-route-sort="@Model.Sort" asp-route-page="@(Model.Page + 1)">Suivant</a> }
+        </div>
+    }
+</div>

@@ -1,0 +1,38 @@
+@using web_tcg.Services
+@model web_tcg.Controllers.SupportAdminIndex
+@{ ViewData["Title"] = "Support"; var s = Model.Stats; }
+<link rel="stylesheet" href="~/css/support.css" asp-append-version="true" />
+<div class="sp">
+    <header class="sp-head"><div><p class="sp-eyebrow">Administration</p><h1>Support</h1></div><a class="sp-btn" asp-action="Roadmap">Roadmap publique</a></header>
+    @if (TempData["Success"] is string ok) { <p class="sp-notice" role="status">@ok</p> }
+    <div class="sp-stats">
+        <div><strong>@s.Open</strong><span>Ouverts</span></div><div><strong>@s.NewWeek</strong><span>Nouveaux (7 j)</span></div>
+        <div><strong>@s.Resolved</strong><span>Résolus</span></div><div><strong>@s.NoFirstReply</strong><span>Sans première réponse</span></div>
+        <div><strong>@(s.FirstReplyHours?.ToString("0.0") ?? "n/d")</strong><span>1ʳᵉ réponse moy. (h)</span></div>
+        <div><strong>@(s.MedianResolutionHours?.ToString("0.0") ?? "n/d")</strong><span>Résolution méd. (h)</span></div>
+        <div><strong>@s.FailedSyncs</strong><span>Synchros en échec</span></div>
+    </div>
+    <p>Par catégorie : @(s.ByCategory.Count == 0 ? "aucune donnée" : string.Join(" · ", s.ByCategory.Select(x => $"{x.Label} {x.Count}")))</p>
+    <p>Par module : @(s.ByModule.Count == 0 ? "aucune donnée" : string.Join(" · ", s.ByModule.Select(x => $"{x.Label} {x.Count}")))</p>
+    @if (Model.Failed.Count > 0)
+    {
+        <h2 style="margin-top:28px">Synchronisations en échec</h2>
+        <table class="sp-table"><tr><th>Opération</th><th>Ticket</th><th>Erreur</th><th></th></tr>
+        @foreach (var f in Model.Failed)
+        {
+            <tr><td>@f.Operation</td><td><a asp-action="Ticket" asp-route-id="@f.TicketId">#@f.TicketId</a></td><td>@f.LastError</td>
+                <td><form method="post" asp-action="Retry" asp-route-id="@f.Id">@Html.AntiForgeryToken()<button class="sp-btn quiet" type="submit">Relancer</button></form></td></tr>
+        }</table>
+    }
+    <div class="sp-tabs" style="margin:28px 0 12px">
+        @foreach (var (k, l) in new[] { ("open", "Ouverts"), ("private", "Privés"), ("failed", "Échec synchro"), ("all", "Tous") })
+        { <a asp-action="Index" asp-route-filter="@k" aria-current="@(Model.Filter == k ? "page" : null)">@l</a> }
+    </div>
+    <ul class="sp-list">
+        @foreach (var t in Model.Tickets)
+        {
+            <li><a class="sp-row" asp-action="Ticket" asp-route-id="@t.Id"><span class="sp-ref">@t.Reference</span><b>@t.Subject</b><partial name="~/Views/Support/_Status.cshtml" model="t" />
+                <small>@SupportRules.Categories[t.Category].Label · synchro : @t.SyncStatus · @t.UpdatedAt.ToString("dd/MM/yyyy HH:mm") UTC</small></a></li>
+        }
+    </ul>
+</div>

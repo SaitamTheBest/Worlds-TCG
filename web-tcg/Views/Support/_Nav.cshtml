@@ -1,0 +1,9 @@
+@{ var active = ViewData["SpActive"] as string; }
+<link rel="stylesheet" href="~/css/support.css" asp-append-version="true" />
+<nav class="sp-nav" aria-label="Support">
+    <a asp-controller="Support" asp-action="Index" aria-current="@(active == "home" ? "page" : null)">Accueil</a>
+    <a asp-controller="Support" asp-action="Mine" aria-current="@(active == "mine" ? "page" : null)">Mes tickets</a>
+    <a asp-controller="Support" asp-action="KnownIssues" aria-current="@(active == "known" ? "page" : null)">Problèmes connus</a>
+    <a asp-controller="Support" asp-action="Roadmap" aria-current="@(active == "roadmap" ? "page" : null)">Roadmap</a>
+    <a asp-controller="Support" asp-action="Releases" aria-current="@(active == "releases" ? "page" : null)">Notes de mise à jour</a>
+</nav>

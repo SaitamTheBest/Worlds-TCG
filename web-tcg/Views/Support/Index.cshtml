@@ -1,0 +1,48 @@
+@using web_tcg.Data.Entities
+@using web_tcg.Services
+@model web_tcg.Controllers.SupportHomeModel
+@{
+    ViewData["Title"] = "Support";
+    ViewData["SpActive"] = "home";
+    var cats = new (SupportCategory C, string Color, string Blurb)[]
+    {
+        (SupportCategory.Bug, "#f08a7e", "Quelque chose ne fonctionne pas comme prévu."),
+        (SupportCategory.Pvp, "#7fb7ff", "Déconnexion, action refusée, résultat incohérent."),
+        (SupportCategory.Boosters, "#f4c430", "Ouverture, tirage, carte manquante."),
+        (SupportCategory.Market, "#8fd19e", "Annonce, enchère ou transaction."),
+        (SupportCategory.Performance, "#c9a4ff", "Lenteurs, saccades, chargements."),
+        (SupportCategory.Feature, "#f4c430", "Une idée pour le jeu ? Dites-nous."),
+        (SupportCategory.Gameplay, "#7fb7ff", "Équilibrage, règles, sensations de jeu."),
+        (SupportCategory.Account, "#b3ac9a", "Connexion, e-mail, données du compte (privé)."),
+        (SupportCategory.Contact, "#b3ac9a", "Une autre question pour l'équipe (privé)."),
+        (SupportCategory.Security, "#f08a7e", "Faille ou fraude : canal privé, jamais publié."),
+    };
+}
+<div class="sp">
+    <partial name="_Nav" />
+    <header class="sp-head">
+        <div><p class="sp-eyebrow">Centre de support</p><h1>Un souci ? On s'en occupe.</h1></div>
+        <a class="sp-btn" asp-action="Mine">Mes tickets</a>
+    </header>
+    @if (Model.Active.Count > 0)
+    {
+        <h2>Vos tickets actifs</h2>
+        <ul class="sp-list" style="margin:12px 0 36px">
+            @foreach (var t in Model.Active)
+            {
+                <li><a class="sp-row" asp-action="Ticket" asp-route-id="@t.Id">
+                    <span class="sp-ref">@t.Reference</span><b>@t.Subject @if (t.HasUnread) { <span class="sp-unread">NOUVEAU</span> }</b>
+                    <partial name="_Status" model="t" /></a></li>
+            }
+        </ul>
+    }
+    <h2 style="margin-bottom:14px">Que souhaitez-vous faire ?</h2>
+    <ul class="sp-cats">
+        @for (var i = 0; i < cats.Length; i++)
+        {
+            var (c, color, blurb) = cats[i];
+            <li><a class="sp-cat @(SupportRules.Categories[c].SyncsToGitHub ? "" : "private")" style="--c:@color" asp-action="New" asp-route-category="@c">
+                <i>@((i + 1).ToString("00"))</i><b>@SupportRules.Categories[c].Label</b><span>@blurb</span></a></li>
+        }
+    </ul>
+</div>

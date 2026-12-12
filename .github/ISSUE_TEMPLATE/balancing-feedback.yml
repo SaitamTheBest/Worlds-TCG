@@ -1,0 +1,24 @@
+name: Retour d'équilibrage
+description: Une carte ou un mécanisme déséquilibré
+title: "[BALANCE] "
+labels: ["type:balance", "needs-triage", "source:developer"]
+body:
+  - type: markdown
+    attributes:
+      value: "⚠️ Ce dépôt est **public**. N'y mettez ni e-mail, ni mot de passe, ni jeton, ni adresse IP, ni donnée d'un autre joueur. Pour une faille ou une fraude : voir le lien « Signaler une vulnérabilité »."
+  - type: dropdown
+    id: module
+    attributes:
+      label: Module concerné
+      multiple: false
+      options: [PvP, Boosters, Cartes, Deck Builder, Inventaire, Marché, Enchères, Amis, Profil, Authentification, Notifications, Infrastructure, Autre]
+    validations:
+      required: true
+  - type: textarea
+    id: cards
+    attributes: { label: Cartes ou mécanismes concernés }
+    validations: { required: true }
+  - type: textarea
+    id: argument
+    attributes: { label: Pourquoi c'est déséquilibré, avec exemples }
+    validations: { required: true }
