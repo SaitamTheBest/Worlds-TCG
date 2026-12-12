@@ -14,6 +14,8 @@ public sealed class GitHubWebhookController(ApplicationDbContext db, IOptions<Su
     private static readonly HashSet<string> Events = ["issues", "issue_comment", "projects_v2_item", "ping"];
 
     [HttpPost]
+    // Pas de CSRF possible : aucun cookie n'authentifie cet appel, seule la signature HMAC du corps le fait.
+    [IgnoreAntiforgeryToken]
     [RequestSizeLimit(SupportRules.MaxWebhookBytes)]
     public async Task<IActionResult> Receive(CancellationToken ct)
     {
