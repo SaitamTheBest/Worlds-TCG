@@ -1,0 +1,30 @@
+@using web_tcg.Data.Entities
+@using web_tcg.Services
+@model (IReadOnlyList<RoadmapItem> Items, RoadmapItem? Edit)
+@{ ViewData["Title"] = "Roadmap publique"; var e = Model.Edit ?? new RoadmapItem(); }
+<link rel="stylesheet" href="~/css/support.css" asp-append-version="true" />
+<div class="sp">
+    <p><a asp-action="Index">← Support</a></p>
+    <header class="sp-head"><div><p class="sp-eyebrow">Publication contrôlée</p><h1>Roadmap publique</h1><p>Rien n'apparaît côté joueur tant que « Publié » n'est pas coché.</p></div></header>
+    @if (TempData["Error"] is string err) { <p class="sp-error" role="alert">@err</p> }
+    <form method="post" asp-action="SaveRoadmap" class="sp-form" style="margin-bottom:36px">@Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@(Model.Edit?.Id)" />
+        <label>Titre public<input type="text" name="Title" maxlength="120" value="@e.Title" required /></label>
+        <label>Description publique<textarea name="Description" maxlength="1000">@e.Description</textarea></label>
+        <label>Type<select name="Kind">@foreach (var v in Enum.GetValues<RoadmapKind>()) { <option value="@v" selected="@(v == e.Kind)">@(v == RoadmapKind.Roadmap ? "Roadmap" : "Problème connu")</option> }</select></label>
+        <label>Étape<select name="Stage">@foreach (var v in Enum.GetValues<RoadmapStage>()) { <option value="@v" selected="@(v == e.Stage)">@v</option> }</select></label>
+        <label>Module<select name="Module">@foreach (var m in SupportRules.Modules) { <option value="@m.Key" selected="@(m.Key == e.Module)">@m.Value.Label</option> }</select></label>
+        <label>Version cible<input type="text" name="TargetVersion" maxlength="40" value="@e.TargetVersion" /></label>
+        <label>Date cible<input type="text" name="TargetDate" placeholder="AAAA-MM-JJ" value="@e.TargetDate?.ToString("yyyy-MM-dd")" /></label>
+        <label class="sp-check"><input type="checkbox" name="DateConfirmed" value="true" checked="@e.DateConfirmed" /> Date confirmée (sinon affichée « prévisionnel »)</label>
+        <label class="sp-check"><input type="checkbox" name="IsPublished" value="true" checked="@e.IsPublished" /> Publié</label>
+        <div><button class="sp-btn gold" type="submit">Enregistrer</button></div>
+    </form>
+    <table class="sp-table"><tr><th>Titre</th><th>Type</th><th>Étape</th><th>Publié</th><th></th></tr>
+    @foreach (var i in Model.Items)
+    {
+        <tr><td>@i.Title</td><td>@i.Kind</td><td>@i.Stage</td><td>@(i.IsPublished ? "oui" : "non")</td>
+            <td><a asp-action="Roadmap" asp-route-edit="@i.Id">Modifier</a>
+                <form method="post" asp-action="DeleteRoadmap" asp-route-id="@i.Id" style="display:inline" data-popup-confirm="Supprimer « @i.Title » ?" data-confirm-text="Supprimer">@Html.AntiForgeryToken()<button class="sp-btn quiet" type="submit">Supprimer</button></form></td></tr>
+    }</table>
+</div>

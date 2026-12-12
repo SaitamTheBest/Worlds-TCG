@@ -1,0 +1,29 @@
+@using web_tcg.Data.Entities
+@using web_tcg.Services
+@model web_tcg.Controllers.SupportPublicModel
+@{
+    ViewData["Title"] = "Roadmap";
+    ViewData["SpActive"] = "roadmap";
+    var stages = new[] { (RoadmapStage.Considered, "Envisagé"), (RoadmapStage.Planned, "Planifié"), (RoadmapStage.InProgress, "En développement"), (RoadmapStage.Validating, "En validation"), (RoadmapStage.Released, "Disponible") };
+}
+<div class="sp">
+    <partial name="_Nav" />
+    <header class="sp-head"><div><p class="sp-eyebrow">Ce qui arrive</p><h1>Roadmap</h1><p>Sélection publiée par l'équipe. Les dates « prévisionnelles » ne sont pas un engagement.</p></div></header>
+    @if (Model.Items.Count == 0) { <div class="sp-empty"><h2>Rien de publié pour l'instant</h2><p>L'équipe n'a pas encore communiqué de feuille de route.</p></div> }
+    <div class="sp-stages">
+        @foreach (var (stage, label) in stages)
+        {
+            var items = Model.Items.Where(i => i.Stage == stage).ToList();
+            if (items.Count == 0) { continue; }
+            <section class="sp-stage"><h3>@label</h3>
+                @foreach (var i in items)
+                {
+                    <div class="sp-card"><b>@i.Title</b>@if (i.Description != null) { <small>@i.Description</small> }<br />
+                        @if (i.TargetVersion != null) { <span class="sp-tag">@i.TargetVersion</span> }
+                        @if (i.TargetDate is { } d) { <span class="sp-tag @(i.DateConfirmed ? "" : "forecast")">@(i.DateConfirmed ? "Date confirmée" : "Prévisionnel") · @d.ToString("dd/MM/yyyy")</span> }
+                    </div>
+                }
+            </section>
+        }
+    </div>
+</div>

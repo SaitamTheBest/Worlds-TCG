@@ -12,6 +12,13 @@ namespace web_tcg.Data
         {
         }
         public DbSet<Announcement> Announcements { get; set; }
+        public DbSet<SupportTicket> SupportTickets { get; set; }
+        public DbSet<SupportMessage> SupportMessages { get; set; }
+        public DbSet<SupportTicketHistory> SupportTicketHistory { get; set; }
+        public DbSet<GitHubIssueLink> GitHubIssueLinks { get; set; }
+        public DbSet<GitHubWebhookEvent> GitHubWebhookEvents { get; set; }
+        public DbSet<SupportSyncOutbox> SupportSyncOutbox { get; set; }
+        public DbSet<RoadmapItem> RoadmapItems { get; set; }
         public DbSet<CardSet> CardSets { get; set; }
         public DbSet<Friendship> Friendships { get; set; }
         public DbSet<FriendDuelInvitation> FriendDuelInvitations { get; set; }
@@ -282,6 +289,40 @@ namespace web_tcg.Data
                 })
                 .IsUnique();
             });
+
+            modelBuilder.Entity<SupportTicket>(e =>
+            {
+                e.HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(x => x.IssueLink).WithMany().HasForeignKey(x => x.IssueLinkId).OnDelete(DeleteBehavior.SetNull);
+                e.Ignore(x => x.Reference);
+                e.HasIndex(x => new { x.UserId, x.UpdatedAt });
+                e.HasIndex(x => x.IssueLinkId);
+                e.HasIndex(x => x.PublicStatus);
+            });
+            modelBuilder.Entity<SupportMessage>(e =>
+            {
+                e.HasOne(x => x.Ticket).WithMany(x => x.Messages).HasForeignKey(x => x.TicketId).OnDelete(DeleteBehavior.Cascade);
+                e.HasIndex(x => new { x.TicketId, x.CreatedAt });
+                // Un commentaire GitHub ne produit qu'un message par ticket : empêche les doublons et les boucles.
+                e.HasIndex(x => new { x.TicketId, x.GithubCommentId }).IsUnique().HasFilter("\"GithubCommentId\" IS NOT NULL");
+            });
+            modelBuilder.Entity<SupportTicketHistory>(e =>
+            {
+                e.HasOne(x => x.Ticket).WithMany(x => x.History).HasForeignKey(x => x.TicketId).OnDelete(DeleteBehavior.Cascade);
+                e.HasIndex(x => new { x.TicketId, x.CreatedAt });
+            });
+            modelBuilder.Entity<GitHubIssueLink>(e =>
+            {
+                e.HasIndex(x => new { x.RepositoryId, x.IssueNodeId }).IsUnique();
+                e.HasIndex(x => new { x.RepositoryId, x.IssueNumber }).IsUnique();
+            });
+            modelBuilder.Entity<GitHubWebhookEvent>(e => e.HasIndex(x => new { x.Status, x.NextAttemptAt }));
+            modelBuilder.Entity<SupportSyncOutbox>(e =>
+            {
+                e.HasIndex(x => new { x.Operation, x.TicketId, x.MessageId }).IsUnique();
+                e.HasIndex(x => new { x.Status, x.NextAttemptAt });
+            });
+            modelBuilder.Entity<RoadmapItem>(e => e.HasIndex(x => new { x.IsPublished, x.Kind }));
 
             modelBuilder.ConfigureGameModel();
         }

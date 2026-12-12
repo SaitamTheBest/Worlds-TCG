@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Signaler une vulnérabilité (privé)
+    url: https://github.com/SaitamTheBest/Worlds-TCG/security/advisories/new
+    about: Faille, fraude ou données personnelles. Ne les publiez jamais dans une issue publique.
+  - name: Centre de support du jeu
+    url: https://github.com/SaitamTheBest/Worlds-TCG#support
+    about: Les joueurs ouvrent un ticket depuis le site, sans compte GitHub.

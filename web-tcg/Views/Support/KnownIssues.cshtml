@@ -1,0 +1,12 @@
+@using web_tcg.Services
+@model web_tcg.Controllers.SupportPublicModel
+@{ ViewData["Title"] = "Problèmes connus"; ViewData["SpActive"] = "known"; }
+<div class="sp">
+    <partial name="_Nav" />
+    <header class="sp-head"><div><p class="sp-eyebrow">Déjà identifiés</p><h1>Problèmes connus</h1><p>Avant d'ouvrir un ticket, vérifiez si votre souci est déjà pris en charge.</p></div></header>
+    @if (Model.Items.Count == 0) { <div class="sp-empty"><h2>Aucun problème connu publié</h2></div> }
+    @foreach (var i in Model.Items)
+    {
+        <div class="sp-card"><b>@i.Title <span class="sp-tag">@(SupportRules.Modules.GetValueOrDefault(i.Module).Label ?? "Autre")</span></b><small>@i.Description</small></div>
+    }
+</div>

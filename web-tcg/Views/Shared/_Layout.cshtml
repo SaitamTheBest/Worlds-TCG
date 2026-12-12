@@ -109,6 +109,7 @@
         ("Arène", "PVP", "pvp", "Pvp", "Play", At("Pvp") || At("Game") || At("FriendDuels")),
         ("Échanges", "Marché", "market", "Market", "Index", At("Market")),
         ("Échanges", "Amis", "friends", "Friends", "Index", At("Friends")),
+        ("Aide", "Support", "support", "Support", "Index", At("Support")),
     };
     var admin = new (string Label, string Controller, string Action, bool Active)[]
     {
@@ -122,6 +123,7 @@
         ("Créer un pays", "Admin", "CreateCountry", At("Admin", "CreateCountry")),
         ("Gérer les pays", "Admin", "Countries", At("Admin", "Countries")),
         ("Partis politiques", "PoliticalParties", "Index", At("PoliticalParties")),
+        ("Support", "SupportAdmin", "Index", At("SupportAdmin")),
     };
     var inAdmin = admin.Any(item => item.Active);
     var here = destinations.FirstOrDefault(item => item.Active);

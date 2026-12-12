@@ -1,0 +1,4 @@
+@using web_tcg.Data.Entities
+@using web_tcg.Services
+@model SupportTicket
+<span class="sp-status" data-g="@SupportRules.Group(Model.PublicStatus)">@SupportRules.StatusLabel(Model.PublicStatus, Model.CloseReason)</span>

@@ -1,0 +1,64 @@
+@using web_tcg.Data.Entities
+@using web_tcg.Services
+@model web_tcg.Controllers.SupportFormModel
+@{
+    var info = SupportRules.Categories[Model.Category];
+    ViewData["Title"] = info.Label;
+    ViewData["SpActive"] = "home";
+    var c = Model.Category;
+    bool Bug() => c is SupportCategory.Bug or SupportCategory.Pvp or SupportCategory.Boosters or SupportCategory.Market or SupportCategory.Performance;
+    bool Idea() => c is SupportCategory.Feature or SupportCategory.Gameplay;
+}
+<div class="sp">
+    <partial name="_Nav" />
+    <header class="sp-head"><div><p class="sp-eyebrow">Nouveau ticket</p><h1>@info.Label</h1></div></header>
+    @if (!info.SyncsToGitHub)
+    {
+        <p class="sp-notice private" style="max-width:720px;margin-bottom:24px">Ce ticket reste <b>privé</b> : il n'est jamais publié sur GitHub et seule l'équipe du support peut le lire.</p>
+    }
+    <form method="post" class="sp-form">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="All" class="sp-error"></div>
+        @if (!ViewData.ModelState.IsValid) { foreach (var e in ViewData.ModelState.Values.SelectMany(v => v.Errors)) { <p class="sp-error">@e.ErrorMessage</p> } }
+        <label>Module concerné
+            <select name="module">
+                @foreach (var m in SupportRules.Modules) { <option value="@m.Key" selected="@(m.Key == info.DefaultModule)">@m.Value.Label</option> }
+            </select></label>
+        <label>Sujet <input type="text" name="subject" maxlength="120" required minlength="5" /></label>
+        <label>Description <small>Privée : seule l'équipe du support la lit.</small><textarea name="description" maxlength="4000" required minlength="10"></textarea></label>
+        @if (Bug())
+        {
+            <label>Étapes de reproduction<textarea name="d_steps" maxlength="600"></textarea></label>
+            <label>Comportement observé<textarea name="d_observed" maxlength="600"></textarea></label>
+            <label>Comportement attendu<textarea name="d_expected" maxlength="600"></textarea></label>
+            <label>Fréquence
+                <select name="d_frequency"><option value="">Je ne sais pas</option><option>Une seule fois</option><option>Parfois</option><option>Souvent</option><option>Toujours</option></select></label>
+        }
+        @if (c == SupportCategory.Pvp)
+        {
+            <label>Type de problème
+                <select name="d_problem"><option>Déconnexion</option><option>Action refusée</option><option>Résultat incohérent</option><option>Carte concernée</option><option>Autre</option></select></label>
+            <label>Référence de la partie <small>Facultatif, vérifiée sur votre historique.</small><input type="text" name="d_match" /></label>
+        }
+        @if (c == SupportCategory.Market)
+        {
+            <label>Référence de l'enchère ou de l'annonce <small>Facultatif, vérifiée sur votre historique.</small><input type="text" name="d_auction" /></label>
+        }
+        @if (Idea())
+        {
+            <label>Objectif<textarea name="d_goal" maxlength="600"></textarea></label>
+            <label>Cas d'utilisation<textarea name="d_usecase" maxlength="600"></textarea></label>
+            <label>Bénéfice attendu<textarea name="d_benefit" maxlength="600"></textarea></label>
+        }
+        @if (info.SyncsToGitHub)
+        {
+            <label>Résumé public <small>Facultatif. Ce texte sera visible de tous sur GitHub : sans pseudo, e-mail ni donnée personnelle.</small>
+                <textarea name="publicSummary" maxlength="1000"></textarea></label>
+            <div class="sp-diag">
+                <label class="sp-check"><input type="checkbox" name="sendDiagnostics" value="true" /> Joindre ces informations techniques</label>
+                <code>@Model.Diagnostics</code>
+            </div>
+        }
+        <div><button class="sp-btn gold" type="submit">Envoyer le ticket</button></div>
+    </form>
+</div>

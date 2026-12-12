@@ -35,3 +35,7 @@ test('bundle complet, paramètres Alertmanager privés et désactivation sans fi
     assert.ok(!existsSync(join(dir,'monitoring/alertmanager/config.yml')));
   } finally {rmSync(dir,{recursive:true,force:true});}
 });
+test('support GitHub : facultatif, clé PEM sur une seule ligne',()=>{
+  assert.doesNotMatch(configuration(valid),/SUPPORT_/);
+  assert.match(configuration({...valid,SUPPORT_GITHUB_PRIVATE_KEY:'-----BEGIN-----\r\nabc\n-----END-----\n'}),/SUPPORT_GITHUB_PRIVATE_KEY='-----BEGIN-----\\nabc\\n-----END-----'/);
+});

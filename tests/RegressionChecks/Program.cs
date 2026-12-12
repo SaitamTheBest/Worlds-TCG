@@ -189,6 +189,7 @@ await AbilityRuleChecks.RunAsync(Check, context);
 await CamouflageChecks.RunAsync(Check);
 await CombatEventChecks.RunAsync(Check);
 await LatestReleaseChecks.RunAsync(Check);
+await SupportChecks.RunAsync(Check);
 HemicycleChecks.Run(Check);
 await GeographyChecks.RunAsync(Check);
 await PartyRuleChecks.RunAsync(Check);

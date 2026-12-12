@@ -146,7 +146,23 @@ builder.Services.AddRateLimiter(o =>
     o.AddPolicy("password-recovery", context => RateLimitPartition.GetFixedWindowLimiter(
         context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(15), QueueLimit = 0 }));
+    // Support, par joueur ; réglable via RateLimiting:SupportTicketsPerHour / SupportRepliesPerHour.
+    string Player(HttpContext c) => c.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? Ip(c);
+    o.AddPolicy("support-create", c => Window(Player(c), "SupportTicketsPerHour", 5, TimeSpan.FromHours(1)));
+    o.AddPolicy("support-reply", c => Window(Player(c), "SupportRepliesPerHour", 30, TimeSpan.FromHours(1)));
 });
+builder.Services.Configure<SupportGitHubOptions>(builder.Configuration.GetSection("Support:GitHub"));
+builder.Services.AddHttpClient(GitHubSupportClient.ClientName, c => {
+    c.Timeout = TimeSpan.FromSeconds(15);
+    c.DefaultRequestHeaders.UserAgent.ParseAdd("Worlds-TCG-Support/1.0");
+    c.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
+    c.DefaultRequestHeaders.Add("X-GitHub-Api-Version", "2022-11-28");
+});
+builder.Services.AddSingleton<IGitHubSupportClient, GitHubSupportClient>();
+builder.Services.AddScoped<SupportService>();
+builder.Services.AddScoped<SupportWebhookProcessor>();
+builder.Services.AddScoped<SupportSyncRunner>();
+builder.Services.AddHostedService<SupportSyncWorker>();
 builder.Services.AddSingleton<HubRateLimit>();
 builder.Services.AddSignalR(options => options.AddFilter<HubRateLimit>());
 builder.Services.AddScoped<MarketService>();
@@ -306,6 +322,7 @@ app.Use(async (context, next) =>
     var publicRoutes = new[] 
     { 
         "/health",
+        "/api/webhooks",          // authentifié par signature HMAC, pas par cookie
         "/auth",                  // Page d'authentification
         "/lib",                   // Librairies
         "/css",                   // Styles

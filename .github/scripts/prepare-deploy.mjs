@@ -40,6 +40,13 @@ export function valuesFor(env) {
     values.GRAFANA_ADMIN_USER = env.GRAFANA_ADMIN_USER || 'admin';
     if (!/^[a-zA-Z0-9_.-]{1,64}$/.test(values.GRAFANA_ADMIN_USER)) throw new Error('GRAFANA_ADMIN_USER invalide');
   }
+  // Support GitHub : facultatif. La clé PEM multiligne devient une ligne (l'application relit les "\n").
+  for (const key of ['SUPPORT_GITHUB_APP_ID','SUPPORT_GITHUB_INSTALLATION_ID','SUPPORT_GITHUB_PRIVATE_KEY','SUPPORT_GITHUB_WEBHOOK_SECRET','SUPPORT_GITHUB_PROJECT_ID','SUPPORT_GITHUB_PROJECT_TOKEN']) {
+    const value = (env[key] || '').trim().replace(/\r?\n/g, key === 'SUPPORT_GITHUB_PRIVATE_KEY' ? '\\n' : '\n');
+    if (!value) continue;
+    if (/[\r\n\0]/.test(value)) throw new Error(`Paramètre invalide : ${key}`);
+    values[key] = value;
+  }
   return values;
 }
 export function configuration(env) {
