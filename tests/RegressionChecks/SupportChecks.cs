@@ -9,12 +9,20 @@ public static class SupportChecks
 {
     sealed class Handler : HttpMessageHandler
     {
-        public int TokenCalls, IssueCalls; public HttpStatusCode IssueStatus = HttpStatusCode.Created;
+        public int TokenCalls, IssueCalls, StatusWrites; public HttpStatusCode IssueStatus = HttpStatusCode.Created;
+        public string ItemStatus = "null";
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage r, CancellationToken ct)
         {
             var path = r.RequestUri!.AbsolutePath;
             string json; var status = HttpStatusCode.OK;
-            if (path.EndsWith("/access_tokens")) { TokenCalls++; status = HttpStatusCode.Created; json = """{"token":"inst-token","expires_at":"2099-01-01T00:00:00Z"}"""; }
+            if (path.EndsWith("/graphql"))
+            {
+                var query = r.Content!.ReadAsStringAsync(ct).Result;
+                if (query.Contains("addProjectV2ItemById")) json = """{"data":{"addProjectV2ItemById":{"item":{"id":"IT","fieldValueByName":""" + ItemStatus + "}}}}";
+                else if (query.Contains("updateProjectV2ItemFieldValue")) { StatusWrites++; json = """{"data":{}}"""; }
+                else json = """{"data":{"node":{"field":{"id":"F","options":[{"id":"a","name":"Nouveau"}]}}}}""";
+            }
+            else if (path.EndsWith("/access_tokens")) { TokenCalls++; status = HttpStatusCode.Created; json = """{"token":"inst-token","expires_at":"2099-01-01T00:00:00Z"}"""; }
             else if (path.EndsWith("/issues")) { IssueCalls++; status = IssueStatus; json = """{"number":7,"node_id":"I_x","state":"open","labels":[{"name":"needs-triage"}]}"""; }
             else json = """{"id":99}""";
             return Task.FromResult(new HttpResponseMessage(status) { Content = new StringContent(json, Encoding.UTF8, "application/json") });
@@ -74,5 +82,12 @@ public static class SupportChecks
         handler.IssueStatus = HttpStatusCode.UnprocessableEntity;
         var permanent = false; try { await client.CreateIssueAsync("t", "b", [], default); } catch (GitHubPermanentException) { permanent = true; }
         check(transient && permanent, "Support : 5xx réessayable, 422 définitif");
+
+        opts.Value.ProjectId = "P"; opts.Value.ProjectToken = "t";
+        var added = await client.AddToProjectAsync("I_x", default);
+        check(added?.Status == "Nouveau" && handler.StatusWrites == 1, "Support : nouvel item du Project mis à « Nouveau »");
+        handler.ItemStatus = """{"name":"En cours"}""";
+        added = await client.AddToProjectAsync("I_x", default);
+        check(added?.Status == "En cours" && handler.StatusWrites == 1, "Support : statut existant jamais écrasé");
     }
 }

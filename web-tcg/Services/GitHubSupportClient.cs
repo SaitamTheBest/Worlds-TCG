@@ -175,9 +175,30 @@ public sealed class GitHubSupportClient(IHttpClientFactory http, IOptions<Suppor
     public async Task<(string ItemId, string? Status)?> AddToProjectAsync(string issueNodeId, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(o.ProjectToken) || string.IsNullOrWhiteSpace(o.ProjectId)) return null;
-        using var doc = await GraphQlAsync("mutation($p:ID!,$c:ID!){addProjectV2ItemById(input:{projectId:$p,contentId:$c}){item{id}}}",
+        using var doc = await GraphQlAsync("mutation($p:ID!,$c:ID!){addProjectV2ItemById(input:{projectId:$p,contentId:$c}){item{id fieldValueByName(name:\"Status\"){... on ProjectV2ItemFieldSingleSelectValue{name}}}}}",
             new { p = o.ProjectId, c = issueNodeId }, ct);
-        return (doc.RootElement.GetProperty("data").GetProperty("addProjectV2ItemById").GetProperty("item").GetProperty("id").GetString()!, null);
+        var item = doc.RootElement.GetProperty("data").GetProperty("addProjectV2ItemById").GetProperty("item");
+        var itemId = item.GetProperty("id").GetString()!;
+        // Un item déjà avancé (reprise après échec, workflow natif) garde son statut.
+        if (item.TryGetProperty("fieldValueByName", out var v) && v.ValueKind == JsonValueKind.Object)
+            return (itemId, v.GetProperty("name").GetString());
+        return (itemId, await SetNewStatusAsync(itemId, ct));
+    }
+
+    private async Task<string?> SetNewStatusAsync(string itemId, CancellationToken ct)
+    {
+        using var doc = await GraphQlAsync("query($p:ID!){node(id:$p){... on ProjectV2{field(name:\"Status\"){... on ProjectV2SingleSelectField{id options{id name}}}}}}",
+            new { p = o.ProjectId }, ct);
+        var field = doc.RootElement.GetProperty("data").GetProperty("node").GetProperty("field");
+        foreach (var option in field.GetProperty("options").EnumerateArray())
+        {
+            var name = option.GetProperty("name").GetString();
+            if (SupportRules.Normalize(name) != "nouveau") continue;
+            using var _ = await GraphQlAsync("mutation($p:ID!,$i:ID!,$f:ID!,$o:String!){updateProjectV2ItemFieldValue(input:{projectId:$p,itemId:$i,fieldId:$f,value:{singleSelectOptionId:$o}}){projectV2Item{id}}}",
+                new { p = o.ProjectId, i = itemId, f = field.GetProperty("id").GetString(), o = option.GetProperty("id").GetString() }, ct);
+            return name;
+        }
+        return null; // option « Nouveau » renommée : l'item reste sans statut
     }
 
     public async Task<string?> GetProjectStatusAsync(string issueNodeId, CancellationToken ct)
