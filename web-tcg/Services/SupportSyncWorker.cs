@@ -104,7 +104,7 @@ public sealed class SupportSyncRunner(ApplicationDbContext db, IGitHubSupportCli
     private async Task AddToProjectAsync(GitHubIssueLink link, CancellationToken ct)
     {
         if (link.ProjectItemId != null) return;
-        if (await github.AddToProjectAsync(link.IssueNodeId, ct) is { } added) { link.ProjectItemId = added.ItemId; await db.SaveChangesAsync(ct); }
+        if (await github.AddToProjectAsync(link.IssueNodeId, ct) is { } added) { link.ProjectItemId = added.ItemId; link.ProjectStatus = added.Status; await db.SaveChangesAsync(ct); }
     }
 
     private async Task<bool> AddCommentAsync(SupportSyncOutbox item, CancellationToken ct)
