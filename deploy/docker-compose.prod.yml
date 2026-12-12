@@ -39,6 +39,16 @@ services:
       Email__EnableSsl: 'false'
       Email__FromAddress: ${MAIL_FROM:?}
       Email__FromName: ${MAIL_FROM_NAME:-Worlds TCG}
+      # Support GitHub : vide = les tickets restent en attente de synchronisation.
+      Support__GitHub__AppId: ${SUPPORT_GITHUB_APP_ID:-}
+      Support__GitHub__InstallationId: ${SUPPORT_GITHUB_INSTALLATION_ID:-}
+      Support__GitHub__PrivateKey: ${SUPPORT_GITHUB_PRIVATE_KEY:-}
+      Support__GitHub__WebhookSecret: ${SUPPORT_GITHUB_WEBHOOK_SECRET:-}
+      Support__GitHub__Owner: ${SUPPORT_GITHUB_OWNER:-SaitamTheBest}
+      Support__GitHub__Repository: ${SUPPORT_GITHUB_REPOSITORY:-Worlds-TCG}
+      Support__GitHub__ProjectId: ${SUPPORT_GITHUB_PROJECT_ID:-}
+      Support__GitHub__ProjectToken: ${SUPPORT_GITHUB_PROJECT_TOKEN:-}
+      Support__GitHub__Maintainers__0: ${SUPPORT_GITHUB_MAINTAINER:-SaitamTheBest}
     volumes: [uploads_data:/app/wwwroot/uploads, protection_keys:/keys]
     networks: [default, proxy, data]
     depends_on:
