@@ -17,7 +17,7 @@ jobs:
       contents: write
       pull-requests: read
     steps:
-      - uses: release-drafter/release-drafter@v7
+      - uses: release-drafter/release-drafter@v8
 
   label:
     # Le jeton d'un fork est en lecture seule : on n'étiquette que les branches du dépôt.
@@ -27,4 +27,4 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      - uses: release-drafter/release-drafter/autolabeler@v7
+      - uses: release-drafter/release-drafter/autolabeler@v8
