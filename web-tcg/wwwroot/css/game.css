@@ -375,7 +375,7 @@ body:has(#gamePage) .worlds-footer { display: none; }
 }
 
 /* Grand écran : la hauteur va aux emplacements (bandeau sur deux lignes, identités dans les coins). */
-@media (min-width: 1100px) and (min-height: 600px) {
+@media (min-width: 900px) and (min-height: 600px) {
     .game-board { display: flex; flex-direction: column; }
     .game-player-zone { position: relative; }
     .game-opponent-zone { flex: 1 1 0; grid-template-rows: minmax(0,1fr); }
@@ -500,7 +500,7 @@ body:has(#gamePage) { background: #060504; }
 .game-result-dialog[open] > :nth-child(n+4) { animation-delay: .3s; }
 @keyframes gameResultIn { from { opacity: 0; translate: 0 18px; scale: 1.06; } }
 
-@media (min-width: 1100px) and (min-height: 600px) {
+@media (min-width: 900px) and (min-height: 600px) {
     .game-opponent-zone { grid-template-rows: 30px minmax(0,1fr); padding-top: 0; }
     .game-player-header { left: 14px; }
     .game-opponent-zone .game-player-header { top: 10px; }
@@ -520,7 +520,7 @@ body:has(#gamePage) { background: #060504; }
 }
 
 /* Sous le format bureau, les dos adverses ont leur propre rangée : sinon ils prenaient la place des emplacements. */
-@media (max-width: 1099px), (max-height: 599px) {
+@media (max-width: 899px), (max-height: 599px) {
     .game-opponent-zone { grid-template-rows: auto 34px minmax(0,1fr); }
     .game-self-zone { grid-template-rows: minmax(0,1fr) var(--hand-height) auto; }
     .game-player-avatar { width: 28px; height: 28px; }
@@ -549,7 +549,7 @@ body:has(#gamePage) { background: #060504; }
 .game-money-projection[hidden] { display: none; }
 
 @media (min-width: 900px) and (min-height: 600px) {
-    .game-page { grid-template-columns: 290px minmax(0,1fr); }
+    .game-page { grid-template-columns: clamp(200px,19vw,290px) minmax(0,1fr); }
     .game-loupe { display: block; grid-column: 1; grid-row: 1; min-height: 0; padding: 14px 12px; overflow-y: auto; background: #0c0a06; border-right: 1px solid #c99d3d44; z-index: 3; }
     .game-board { grid-column: 2; grid-row: 1; }
     .game-loupe-idle { margin: 0; padding: 14px; border: 1px dashed #c99d3d44; border-radius: 8px; color: #c9c2ae; font-size: .85rem; line-height: 1.5; }
@@ -557,7 +557,7 @@ body:has(#gamePage) { background: #060504; }
 }
 
 /* La main rejoint l'échelle du plateau : cartes lisibles sans survol. */
-@media (min-width: 1100px) and (min-height: 600px) { .game-page { --hand-height: clamp(130px,26dvh,270px); } }
+@media (min-width: 900px) and (min-height: 600px) { .game-page { --hand-height: clamp(130px,26dvh,270px); } }
 
 /* Plancher de lecture : 12 px, contraste suffisant sur fond sombre. */
 .game-deck span, .game-graveyard span, .game-turn-indicator span, .game-player-identity span,
@@ -636,3 +636,13 @@ body:has(#gamePage) { background: #060504; }
 .game-character-slot.is-landing::before { animation: gameSlotLanding .8s var(--hud-ease,ease-out); }
 @keyframes gameSlotLanding { 0% { scale: 1; opacity: 1; filter: brightness(2.4); } 100% { scale: 1.9 1.6; opacity: .75; filter: none; } }
 @media (prefers-reduced-motion: reduce) { .game-character-slot.is-landing::before { animation: none; } }
+/* Largeurs intermédiaires : les libellés des piles cèdent la place pour que le bandeau tienne sur une ligne. */
+@media (min-width: 900px) and (max-width: 1259px) { .game-deck span, .game-graveyard span { display: none; } .game-deck, .game-graveyard { padding-right: 8px; } .game-center { column-gap: 14px; } }
+
+/* Finitions : bandeau « Épuisée » discret, absent sur les cartes minuscules (le sablier suffit). */
+.game-board-row .game-card.is-exhausted:not(.is-ready):not(.is-targetable)::after { top: 14%; padding: 1px 0; background: #0b0905c4; font-size: .75rem; }
+@media (max-width: 650px) { .game-board-row .game-card.is-exhausted:not(.is-ready):not(.is-targetable)::after { content: none; } }
+/* Loupe au repos : un cadre de carte vide plutôt qu'un petit encart perdu dans une colonne noire. */
+@media (min-width: 900px) and (min-height: 600px) {
+    .game-loupe-idle { display: grid; place-items: center; text-align: center; aspect-ratio: 63/88; padding: 22px; border: 1px dashed #c99d3d66; border-radius: 12px; background: radial-gradient(ellipse at 50% 40%, #f4c4300d, transparent 70%); color: #d8d1bd; }
+}
