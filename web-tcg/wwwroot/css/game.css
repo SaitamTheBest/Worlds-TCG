@@ -631,3 +631,8 @@ body:has(#gamePage) { background: #060504; }
 .game-board::after { box-shadow: inset 0 0 0 5px #0b0907, inset 0 0 0 6px #c99d3d40, inset 0 0 170px #000f, inset 0 0 40px #000; }
 .game-opponent-zone .game-board-row .game-card:not(:hover):not(.is-selected) { box-shadow: 0 2px 0 #6d5220, 0 5px 0 #2c2010, 0 0 0 2px #ff7a5ccc, 0 10px 34px #ff4d3a66; }
 .game-self-zone .game-board-row .game-card:not(:hover):not(.is-selected) { box-shadow: 0 2px 0 #6d5220, 0 5px 0 #2c2010, 0 0 0 2px #ffd36bcc, 0 10px 34px #ffb02e55; }
+
+/* Invocation : la lampe du socle s'embrase quand la carte se pose. */
+.game-character-slot.is-landing::before { animation: gameSlotLanding .8s var(--hud-ease,ease-out); }
+@keyframes gameSlotLanding { 0% { scale: 1; opacity: 1; filter: brightness(2.4); } 100% { scale: 1.9 1.6; opacity: .75; filter: none; } }
+@media (prefers-reduced-motion: reduce) { .game-character-slot.is-landing::before { animation: none; } }
