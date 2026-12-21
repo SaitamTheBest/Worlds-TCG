@@ -21,6 +21,17 @@
      data-match-id="@Model.MatchId">
 
     <div id="gameStatNotifications" class="game-stat-notifications" role="log" aria-live="polite" aria-label="Gains et pertes de statistiques"></div>
+    <aside class="game-loupe" aria-label="Loupe : carte inspectée">
+        <p class="game-loupe-idle">Survolez une carte pour la lire en entier : texte, effets et coût.</p>
+        <div id="gameCardFocus" class="game-card-focus" hidden>
+            <div id="gameCardFocusVisual"></div>
+            <div class="game-card-focus-details">
+                <p id="gameCardFocusStatus"></p>
+                <p id="gameCardFocusAction" class="game-loupe-action"></p>
+                <dl id="gameCardFocusAbilities"></dl>
+            </div>
+        </div>
+    </aside>
     <section class="game-board">
 
         <div class="game-player-zone game-opponent-zone">
@@ -138,6 +149,7 @@
                 <div class="game-money">
                         <i data-lucide="coins"></i>
                         <strong id="selfMoney">0</strong>
+                        <span id="selfMoneyProjection" class="game-money-projection" hidden></span>
                     </div>
                 <div class="game-deck-zone">
 
@@ -350,13 +362,6 @@
     </div>
 </dialog>
 <aside id="gameRevealedCards" class="game-revealed-cards" role="status" aria-live="polite" hidden></aside>
-<aside id="gameCardFocus" class="game-card-focus" aria-label="Carte agrandie" hidden>
-    <div id="gameCardFocusVisual"></div>
-    <div class="game-card-focus-details">
-        <p id="gameCardFocusStatus"></p>
-        <dl id="gameCardFocusAbilities"></dl>
-    </div>
-</aside>
 <div id="gameEffectTooltip" class="game-effect-tooltip" role="tooltip" popover="manual" hidden>
     <strong id="gameEffectTooltipTitle"></strong>
     <p id="gameEffectTooltipDescription"></p>

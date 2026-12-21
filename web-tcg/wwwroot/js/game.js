@@ -489,6 +489,7 @@
         renderGameplayGuide(state, previous);
         if (!state.isMyTurn || !state.me.hand.some(card => card.instanceId === selectedHandCardId))
             selectedHandCardId = null;
+        project();
 
         el.activePlayer.textContent =
             state.isMyTurn ? "Vous" : state.opponent.displayName;
@@ -766,6 +767,7 @@
             const refusal = handPlayRefusal(card);
             if (refusal) { showStatus(refusal, true); return; }
             handDrag = { cardId: card.instanceId, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, node, ghost: null, slot: null };
+            project();
             publishPreview(card.instanceId);
             node.setPointerCapture?.(event.pointerId);
         });
@@ -827,6 +829,7 @@
     function endHandDrag() {
         if (!handDrag) return;
         const drag = handDrag; handDrag = null;
+        project();
         publishPreview();
         drag.ghost?.remove(); drag.node.classList.remove("is-dragging");
         if (drag.node.hasPointerCapture?.(drag.pointerId)) drag.node.releasePointerCapture(drag.pointerId);
@@ -1207,7 +1210,19 @@
     });
 
     // Inspection : l'état exact de la carte, tel que le serveur l'a envoyé.
-    window.worldsGame = { card: id => latestState && visibleCard(id), effects: cardEffects, battle };
+    // Énergie restante affichée à côté du compteur : carte survolée, sinon carte choisie dans la main.
+    let hoverCost = null;
+    function project(cost) {
+        if (cost !== undefined) hoverCost = cost;
+        const chosen = latestState?.me.hand.find(card => card.instanceId === (handDrag?.cardId ?? selectedHandCardId));
+        const cost2 = hoverCost ?? chosen?.usageCost ?? null, out = document.getElementById("selfMoneyProjection");
+        if (!out || !latestState) return;
+        const show = cost2 !== null && cost2 > 0 && latestState.isMyTurn && !gameFinished;
+        out.hidden = !show;
+        if (show) { out.textContent = `→ ${latestState.me.money - cost2}`; out.classList.toggle("is-short", cost2 > latestState.me.money); }
+    }
+    window.worldsGame = { card: id => latestState && visibleCard(id), effects: cardEffects, battle, project,
+        handCard: id => latestState?.me.hand.find(card => card.instanceId === id), refusal: handPlayRefusal };
     window.addEventListener("pagehide", () => battle?.flush());
     document.addEventListener?.("pointerdown", () => battle?.unlock(), { once: true });
     const settings = document.getElementById("gameSettings");

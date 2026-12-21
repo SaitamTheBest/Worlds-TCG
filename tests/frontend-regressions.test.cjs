@@ -865,12 +865,11 @@ function gameFocus() {
     const target={closest:selector=>selector==='.game-card[data-instance-id]'?card:null};
     return {popup,card,target,elements,docEvents,windowEvents,get hydrated(){return hydrated;},events:elements.get('gamePage').listeners,flush(){for(const [id,fn]of timers){timers.delete(id);fn();}},mutate(){observer();},setDialog(value){dialogOpen=value;}};
 }
-test('jeu : focus agrandi au survol et au clavier, position dans la fenêtre, sans sélection',()=>{
+test('jeu : loupe fixe au survol et au clavier, sans sélection',()=>{
     const app=gameFocus();app.events.pointerover({target:app.target,type:'pointerover',pointerType:'mouse',buttons:0});
     assert.equal(app.popup.hidden,true);app.flush();assert.equal(app.popup.hidden,false);
     assert.equal(app.elements.get('gameCardFocusVisual').children[0].dataset.cardComponent,'42');
     assert.equal(app.elements.get('gameCardFocusStatus').textContent,'30/40');
-    assert.equal(app.popup.style.left,'444px');assert.equal(app.popup.style.top,'312px');
     app.events.pointerout({relatedTarget:app.card});assert.equal(app.popup.hidden,false);
     app.events.pointerout({relatedTarget:null});assert.equal(app.popup.hidden,true);
     app.events.focusin({target:app.target,type:'focusin'});app.flush();assert.equal(app.popup.hidden,false);

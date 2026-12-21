@@ -10,6 +10,7 @@
         window.clearTimeout(timer);
         source = null;
         popup.hidden = true;
+        window.worldsGame?.project?.(null);
     }
     function show(card) {
         if (!card.isConnected || document.querySelector('dialog[open]')) return hide();
@@ -25,13 +26,21 @@
             card.querySelector('.game-card-states')?.getAttribute('aria-label')].filter(Boolean).join(' · ');
         status.hidden = !status.textContent;
         describe(card.dataset.instanceId);
+        outcome(card.dataset.instanceId);
+        // La loupe est ancrée dans sa colonne : elle ne suit pas la carte et ne couvre jamais le plateau.
         popup.hidden = false;
-        const rect = card.getBoundingClientRect();
-        const width = popup.offsetWidth, height = popup.offsetHeight;
-        // Du côté opposé à la carte quand la place le permet : elle ne masque pas ce qu'on regarde.
-        const left = rect.left + (rect.width || 0) / 2 > window.innerWidth / 2 ? rect.left - width - 16 : rect.right + 16;
-        popup.style.left = `${Math.max(8, Math.min(left, window.innerWidth - width - 8))}px`;
-        popup.style.top = `${Math.max(8, Math.min(rect.top, window.innerHeight - height - 8))}px`;
+    }
+    // Avant/après d'une carte de la main : énergie restante, ou raison du refus.
+    function outcome(id) {
+        const line = document.getElementById('gameCardFocusAction');
+        if (!line) return;
+        const game = window.worldsGame, card = game?.handCard?.(id);
+        line.className = 'game-loupe-action';
+        game?.project?.(card ? card.usageCost : null);
+        if (!card) { line.textContent = ''; return; }
+        const refusal = game.refusal(card);
+        line.classList.toggle('is-blocked', !!refusal);
+        line.textContent = refusal || (card.type === 2 ? 'Glissez-la sur un emplacement libre, ou cliquez puis choisissez l’emplacement.' : 'Cliquez pour la jouer.');
     }
     function describe(id) {
         const list = document.getElementById('gameCardFocusAbilities');
