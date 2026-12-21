@@ -579,3 +579,55 @@ body:has(#gamePage) { background: #060504; }
 .game-card-focus { min-width: 0; }
 .game-card-focus .tcg-card { --card-width: 100%; width: 100%; max-width: 100%; }
 .game-loupe { overflow-x: hidden; }
+
+/* =========================================================
+   DIRECTION ARTISTIQUE : la chambre d'arène éclairée par le tour.
+   Deux foyers de lumière (cramoisi côté adversaire, or côté joueur) :
+   celui dont c'est le tour s'embrase, l'autre retombe dans l'ombre.
+   Tout est dégradé fixe ; seules l'opacité et la translation bougent.
+   ========================================================= */
+.game-player-zone { position: relative; }
+.game-player-zone::before { content: ""; position: absolute; inset: -4% -2%; z-index: -1; pointer-events: none; opacity: .3; transition: opacity .8s var(--hud-ease,ease); }
+.game-opponent-zone::before { background: radial-gradient(ellipse 52% 90% at 50% 0%, #ff5a3ca0, #b8321f44 48%, transparent 72%); }
+.game-self-zone::before { background: radial-gradient(ellipse 52% 90% at 50% 100%, #ffc83aa0, #b8861f44 48%, transparent 72%); }
+.game-page:not(.is-my-turn) .game-opponent-zone::before, .is-my-turn .game-self-zone::before { opacity: 1; }
+
+/* Poussière de braise qui monte lentement dans les faisceaux. */
+.game-board::before { content: ""; position: absolute; inset: -60px 0; z-index: -1; pointer-events: none; opacity: .9;
+    background: radial-gradient(circle, #ffd98a 0 1px, transparent 1.5px) 0 0 / 97px 131px, radial-gradient(circle, #ffb36a 0 1.2px, transparent 1.8px) 41px 67px / 163px 211px, radial-gradient(circle, #fff1cf 0 .8px, transparent 1.3px) 17px 23px / 59px 83px;
+    -webkit-mask: radial-gradient(ellipse 70% 60% at 50% 50%, #000, transparent); mask: radial-gradient(ellipse 70% 60% at 50% 50%, #000, transparent);
+    animation: gameEmbers 46s linear infinite; }
+@keyframes gameEmbers { to { translate: 0 -211px; } }
+
+/* Socles : une lampe au sol sous chaque emplacement. */
+.game-character-slot, .game-location-slot { position: relative; }
+.game-character-slot::before, .game-location-slot::before { content: ""; position: absolute; left: 6%; right: 6%; bottom: -12px; height: 24px; border-radius: 50%; pointer-events: none; opacity: .75; transition: opacity .5s;
+    background: radial-gradient(ellipse at 50% 50%, #ffd36bff 0, #ffd36b66 45%, transparent 72%); }
+.game-opponent-zone .game-character-slot::before, .game-opponent-zone .game-location-slot::before { background: radial-gradient(ellipse at 50% 50%, #ff7a5cff 0, #ff7a5c66 45%, transparent 72%); }
+.game-self-zone .game-character-slot:has(.is-ready)::before { opacity: 1; animation: gameLampPulse 2.4s ease-in-out infinite; }
+@keyframes gameLampPulse { 50% { opacity: .45; } }
+
+/* Lumière de bord : le camp se lit sur les cartes elles-mêmes. */
+.game-opponent-zone .game-board-row .game-card:not(:hover):not(.is-selected) { box-shadow: 0 2px 0 #6d5220, 0 5px 0 #2c2010, 0 0 0 1px #ff7a5c77, 0 12px 26px #ff4d3a33; }
+.game-self-zone .game-board-row .game-card:not(:hover):not(.is-selected) { box-shadow: 0 2px 0 #6d5220, 0 5px 0 #2c2010, 0 0 0 1px #ffd36b77, 0 12px 26px #ffb02e2e; }
+
+/* Tribune : rails de laiton éclairés, qui s'allument au tour du joueur. */
+.game-center { position: relative; }
+.game-center::before, .game-center::after { content: ""; position: absolute; left: 0; right: 0; height: 2px; pointer-events: none; background: linear-gradient(90deg, transparent, #c99d3d 20% 80%, transparent); opacity: .5; transition: opacity .6s, filter .6s; }
+.game-center::before { top: -1px; } .game-center::after { bottom: -1px; }
+.is-my-turn .game-center::before, .is-my-turn .game-center::after { opacity: 1; filter: drop-shadow(0 0 6px #f4c430); }
+
+/* Loupe : une vitrine, pas un panneau. */
+.game-loupe { background: radial-gradient(ellipse 120% 60% at 50% 0%, #3a2c0f66, transparent 70%), #0a0806; }
+.game-card-focus .tcg-card { box-shadow: 0 0 0 1px #c99d3d, 0 18px 44px #000d, 0 0 38px #f4c43022; }
+
+@media (prefers-reduced-motion: reduce) {
+    .game-board::before { animation: none; }
+    .game-self-zone .game-character-slot:has(.is-ready)::before { animation: none; }
+    .game-player-zone::before, .game-center::before, .game-center::after { transition: none; }
+}
+@media (max-width: 899px) { .game-board::before { display: none; } }
+/* Vignette de scène : le noir autour des foyers les fait ressortir. */
+.game-board::after { box-shadow: inset 0 0 0 5px #0b0907, inset 0 0 0 6px #c99d3d40, inset 0 0 170px #000f, inset 0 0 40px #000; }
+.game-opponent-zone .game-board-row .game-card:not(:hover):not(.is-selected) { box-shadow: 0 2px 0 #6d5220, 0 5px 0 #2c2010, 0 0 0 2px #ff7a5ccc, 0 10px 34px #ff4d3a66; }
+.game-self-zone .game-board-row .game-card:not(:hover):not(.is-selected) { box-shadow: 0 2px 0 #6d5220, 0 5px 0 #2c2010, 0 0 0 2px #ffd36bcc, 0 10px 34px #ffb02e55; }
