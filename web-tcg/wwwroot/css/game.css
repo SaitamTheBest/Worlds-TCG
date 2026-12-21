@@ -42,17 +42,6 @@ body:has(#gamePage) .worlds-footer { display: none; }
 .game-hand > .game-card:first-child { margin-left: 0; }
 .game-hand > .game-card:hover, .game-hand > .game-card.is-selected { z-index: 80; transform: translateY(-6px); }
 .game-card { position: relative; width: 100%; height: 100%; aspect-ratio: 63/88; border-radius: 8px; cursor: pointer; }
-.game-card-focus { position: fixed; z-index: 1300; width: 340px; padding: 9px; border: 1px solid #f4c43088; border-radius: 14px; background: #101113; box-shadow: 0 18px 55px #000b; pointer-events: none; }
-.game-card-focus[hidden] { display: none; }
-.game-card-focus-mount { width: 320px; min-height: 447px; }
-.game-card-focus > p { margin: 7px 0 0; font-size: .75rem; color: #f4c430; }
-@media (max-width: 640px), (max-height: 600px) {
-    .game-card-focus { width: 260px; }
-    .game-card-focus-mount { zoom: .75; }
-}
-@media (max-width: 640px) {
-    .game-card-focus-mount { width: 280px; min-height: 391px; zoom: .8571428571; }
-}
 .game-card-visual { width: 100%; height: 100%; pointer-events: none; }
 .game-card-visual .tcg-card { --card-width: 100%; width: 100%; height: 100%; box-shadow: none; }
 .game-card-visual .tcg-card:hover { transform: none; }
@@ -386,7 +375,7 @@ body:has(#gamePage) .worlds-footer { display: none; }
 }
 
 /* Grand écran : la hauteur va aux emplacements (bandeau sur deux lignes, identités dans les coins). */
-@media (min-width: 1100px) and (min-height: 600px) {
+@media (min-width: 900px) and (min-height: 600px) {
     .game-board { display: flex; flex-direction: column; }
     .game-player-zone { position: relative; }
     .game-opponent-zone { flex: 1 1 0; grid-template-rows: minmax(0,1fr); }
@@ -502,16 +491,6 @@ body:has(#gamePage) { background: #060504; }
 .game-stat-float { animation-fill-mode: both; font: 900 1.7rem var(--hud-display, sans-serif); }
 .game-turn-announcement { top: 44%; }
 
-/* Inspection : carte entière et texte des capacités */
-.game-card-focus { display: flex; flex-direction: column; gap: 0; width: 340px; max-height: calc(100dvh - 16px); overflow: hidden; border-radius: 6px; z-index: 2150; }
-.game-card-focus-mount { width: 320px; min-height: 0; aspect-ratio: 63/88; }
-.game-card-focus-details { padding: 6px 2px 0; }
-.game-card-focus-details p { margin: 0 0 6px; font-size: .8rem; color: #f4c430; }
-.game-card-focus-details dl { margin: 0; font-size: .76rem; line-height: 1.4; }
-.game-card-focus-details dt { color: #ffe294; font-weight: 700; margin-top: 6px; }
-.game-card-focus-details dd { margin: 0; color: #cfc8b8; }
-@media (max-height: 860px) { .game-card-focus { width: 270px; } .game-card-focus-mount { width: 250px; zoom: 1; } }
-
 /* Victoire et défaite */
 .game-result-dialog { background: linear-gradient(180deg,#1b2231,#0c0f16); }
 .game-result-dialog.is-victory { background: linear-gradient(180deg,#3d2f0c,#120e06); }
@@ -521,7 +500,7 @@ body:has(#gamePage) { background: #060504; }
 .game-result-dialog[open] > :nth-child(n+4) { animation-delay: .3s; }
 @keyframes gameResultIn { from { opacity: 0; translate: 0 18px; scale: 1.06; } }
 
-@media (min-width: 1100px) and (min-height: 600px) {
+@media (min-width: 900px) and (min-height: 600px) {
     .game-opponent-zone { grid-template-rows: 30px minmax(0,1fr); padding-top: 0; }
     .game-player-header { left: 14px; }
     .game-opponent-zone .game-player-header { top: 10px; }
@@ -541,7 +520,7 @@ body:has(#gamePage) { background: #060504; }
 }
 
 /* Sous le format bureau, les dos adverses ont leur propre rangée : sinon ils prenaient la place des emplacements. */
-@media (max-width: 1099px), (max-height: 599px) {
+@media (max-width: 899px), (max-height: 599px) {
     .game-opponent-zone { grid-template-rows: auto 34px minmax(0,1fr); }
     .game-self-zone { grid-template-rows: minmax(0,1fr) var(--hand-height) auto; }
     .game-player-avatar { width: 28px; height: 28px; }
@@ -549,4 +528,121 @@ body:has(#gamePage) { background: #060504; }
 @media (max-height: 500px) {
     .game-opponent-hand { display: none; }
     .game-opponent-zone { grid-template-rows: auto minmax(0,1fr); }
+}
+
+/* =========================================================
+   LISIBILITÉ : loupe fixe, main à l'échelle du plateau, textes lisibles.
+   ========================================================= */
+.game-loupe { display: none; }
+.game-card-focus[hidden] { display: none; }
+.game-card-focus-mount { width: 100%; aspect-ratio: 63/88; }
+.game-card-focus-details { padding: 10px 2px 0; }
+.game-card-focus-details > p:empty { display: none; }
+.game-card-focus-details p { margin: 0 0 8px; font-size: .85rem; color: #f4c430; }
+.game-card-focus-details dl { margin: 0; font-size: .85rem; line-height: 1.45; }
+.game-card-focus-details dt { color: #ffe294; font-weight: 700; margin-top: 8px; }
+.game-card-focus-details dd { margin: 0; color: #e0d9c8; }
+.game-loupe-action { padding: 7px 9px; border: 1px solid #f4c43055; border-radius: 6px; background: #f4c4300f; color: #ffe9b0 !important; }
+.game-loupe-action.is-blocked { border-color: #ff8c80; background: #351818; color: #ffe0dc !important; }
+.game-money-projection { color: #a9f0c9; font: 800 .95rem var(--hud-display); font-variant-numeric: tabular-nums; }
+.game-money-projection.is-short { color: #ff9c8f; }
+.game-money-projection[hidden] { display: none; }
+
+@media (min-width: 900px) and (min-height: 600px) {
+    .game-page { grid-template-columns: clamp(200px,19vw,290px) minmax(0,1fr); }
+    .game-loupe { display: block; grid-column: 1; grid-row: 1; min-height: 0; padding: 14px 12px; overflow-y: auto; background: #0c0a06; border-right: 1px solid #c99d3d44; z-index: 3; }
+    .game-board { grid-column: 2; grid-row: 1; }
+    .game-loupe-idle { margin: 0; padding: 14px; border: 1px dashed #c99d3d44; border-radius: 8px; color: #c9c2ae; font-size: .85rem; line-height: 1.5; }
+    .game-loupe:has(.game-card-focus:not([hidden])) .game-loupe-idle { display: none; }
+}
+
+/* La main rejoint l'échelle du plateau : cartes lisibles sans survol. */
+@media (min-width: 900px) and (min-height: 600px) { .game-page { --hand-height: clamp(130px,26dvh,270px); } }
+
+/* Plancher de lecture : 12 px, contraste suffisant sur fond sombre. */
+.game-deck span, .game-graveyard span, .game-turn-indicator span, .game-player-identity span,
+.game-location-slot, .game-character-slot, .game-leader-slot::before { font-size: .75rem; }
+.game-counter-owner, .game-player-counters { font-size: .8rem; }
+.game-turn-indicator span, .game-player-identity span, .game-deck, .game-graveyard { color: #c9c2ae; }
+.game-character-slot, .game-location-slot { color: #d8d1bd; }
+.game-money::after { content: "énergie"; font-size: .75rem; color: #d9bd67; font-weight: 600; }
+.game-deck, .game-graveyard { position: relative; padding-left: 30px; }
+.game-deck::before, .game-graveyard::before { content: ""; position: absolute; left: 6px; top: 50%; width: 14px; height: 20px; translate: 0 -50%; border: 1px solid #c99d3d; border-radius: 2px; background: repeating-linear-gradient(45deg,#3a1613 0 2px,#2b1210 2px 4px); box-shadow: 2px -2px 0 -1px #6d5220, 4px -4px 0 -2px #4a381a; }
+.game-graveyard::before { filter: grayscale(.9) brightness(.8); }
+.game-deck svg, .game-graveyard svg { display: none; }
+
+/* Épuisement lisible sur la carte, pas seulement par le sablier. */
+.game-board-row .game-card.is-exhausted:not(.is-ready):not(.is-targetable)::after { content: "Épuisée"; position: absolute; z-index: 67; left: 0; right: 0; top: 46%; padding: 3px 0; text-align: center; background: #0b0905e8; border-block: 1px solid #c99d3d; color: #ffe9b0; font: 800 .75rem var(--hud-display); letter-spacing: .06em; text-transform: uppercase; pointer-events: none; }
+
+/* Mon tour : l'action principale se voit. */
+.is-my-turn .game-end-turn-button:not(:disabled) { box-shadow: inset 0 1px #fff9,0 3px 0 #715315,0 0 0 3px #f4c43044,0 8px 22px #f4c43055; }
+.game-card-focus { min-width: 0; }
+.game-card-focus .tcg-card { --card-width: 100%; width: 100%; max-width: 100%; }
+.game-loupe { overflow-x: hidden; }
+
+/* =========================================================
+   DIRECTION ARTISTIQUE : la chambre d'arène éclairée par le tour.
+   Deux foyers de lumière (cramoisi côté adversaire, or côté joueur) :
+   celui dont c'est le tour s'embrase, l'autre retombe dans l'ombre.
+   Tout est dégradé fixe ; seules l'opacité et la translation bougent.
+   ========================================================= */
+.game-player-zone { position: relative; }
+.game-player-zone::before { content: ""; position: absolute; inset: -4% -2%; z-index: -1; pointer-events: none; opacity: .3; transition: opacity .8s var(--hud-ease,ease); }
+.game-opponent-zone::before { background: radial-gradient(ellipse 52% 90% at 50% 0%, #ff5a3ca0, #b8321f44 48%, transparent 72%); }
+.game-self-zone::before { background: radial-gradient(ellipse 52% 90% at 50% 100%, #ffc83aa0, #b8861f44 48%, transparent 72%); }
+.game-page:not(.is-my-turn) .game-opponent-zone::before, .is-my-turn .game-self-zone::before { opacity: 1; }
+
+/* Poussière de braise qui monte lentement dans les faisceaux. */
+.game-board::before { content: ""; position: absolute; inset: -60px 0; z-index: -1; pointer-events: none; opacity: .9;
+    background: radial-gradient(circle, #ffd98a 0 1px, transparent 1.5px) 0 0 / 97px 131px, radial-gradient(circle, #ffb36a 0 1.2px, transparent 1.8px) 41px 67px / 163px 211px, radial-gradient(circle, #fff1cf 0 .8px, transparent 1.3px) 17px 23px / 59px 83px;
+    -webkit-mask: radial-gradient(ellipse 70% 60% at 50% 50%, #000, transparent); mask: radial-gradient(ellipse 70% 60% at 50% 50%, #000, transparent);
+    animation: gameEmbers 46s linear infinite; }
+@keyframes gameEmbers { to { translate: 0 -211px; } }
+
+/* Socles : une lampe au sol sous chaque emplacement. */
+.game-character-slot, .game-location-slot { position: relative; }
+.game-character-slot::before, .game-location-slot::before { content: ""; position: absolute; left: 6%; right: 6%; bottom: -12px; height: 24px; border-radius: 50%; pointer-events: none; opacity: .75; transition: opacity .5s;
+    background: radial-gradient(ellipse at 50% 50%, #ffd36bff 0, #ffd36b66 45%, transparent 72%); }
+.game-opponent-zone .game-character-slot::before, .game-opponent-zone .game-location-slot::before { background: radial-gradient(ellipse at 50% 50%, #ff7a5cff 0, #ff7a5c66 45%, transparent 72%); }
+.game-self-zone .game-character-slot:has(.is-ready)::before { opacity: 1; animation: gameLampPulse 2.4s ease-in-out infinite; }
+@keyframes gameLampPulse { 50% { opacity: .45; } }
+
+/* Lumière de bord : le camp se lit sur les cartes elles-mêmes. */
+.game-opponent-zone .game-board-row .game-card:not(:hover):not(.is-selected) { box-shadow: 0 2px 0 #6d5220, 0 5px 0 #2c2010, 0 0 0 1px #ff7a5c77, 0 12px 26px #ff4d3a33; }
+.game-self-zone .game-board-row .game-card:not(:hover):not(.is-selected) { box-shadow: 0 2px 0 #6d5220, 0 5px 0 #2c2010, 0 0 0 1px #ffd36b77, 0 12px 26px #ffb02e2e; }
+
+/* Tribune : rails de laiton éclairés, qui s'allument au tour du joueur. */
+.game-center { position: relative; }
+.game-center::before, .game-center::after { content: ""; position: absolute; left: 0; right: 0; height: 2px; pointer-events: none; background: linear-gradient(90deg, transparent, #c99d3d 20% 80%, transparent); opacity: .5; transition: opacity .6s, filter .6s; }
+.game-center::before { top: -1px; } .game-center::after { bottom: -1px; }
+.is-my-turn .game-center::before, .is-my-turn .game-center::after { opacity: 1; filter: drop-shadow(0 0 6px #f4c430); }
+
+/* Loupe : une vitrine, pas un panneau. */
+.game-loupe { background: radial-gradient(ellipse 120% 60% at 50% 0%, #3a2c0f66, transparent 70%), #0a0806; }
+.game-card-focus .tcg-card { box-shadow: 0 0 0 1px #c99d3d, 0 18px 44px #000d, 0 0 38px #f4c43022; }
+
+@media (prefers-reduced-motion: reduce) {
+    .game-board::before { animation: none; }
+    .game-self-zone .game-character-slot:has(.is-ready)::before { animation: none; }
+    .game-player-zone::before, .game-center::before, .game-center::after { transition: none; }
+}
+@media (max-width: 899px) { .game-board::before { display: none; } }
+/* Vignette de scène : le noir autour des foyers les fait ressortir. */
+.game-board::after { box-shadow: inset 0 0 0 5px #0b0907, inset 0 0 0 6px #c99d3d40, inset 0 0 170px #000f, inset 0 0 40px #000; }
+.game-opponent-zone .game-board-row .game-card:not(:hover):not(.is-selected) { box-shadow: 0 2px 0 #6d5220, 0 5px 0 #2c2010, 0 0 0 2px #ff7a5ccc, 0 10px 34px #ff4d3a66; }
+.game-self-zone .game-board-row .game-card:not(:hover):not(.is-selected) { box-shadow: 0 2px 0 #6d5220, 0 5px 0 #2c2010, 0 0 0 2px #ffd36bcc, 0 10px 34px #ffb02e55; }
+
+/* Invocation : la lampe du socle s'embrase quand la carte se pose. */
+.game-character-slot.is-landing::before { animation: gameSlotLanding .8s var(--hud-ease,ease-out); }
+@keyframes gameSlotLanding { 0% { scale: 1; opacity: 1; filter: brightness(2.4); } 100% { scale: 1.9 1.6; opacity: .75; filter: none; } }
+@media (prefers-reduced-motion: reduce) { .game-character-slot.is-landing::before { animation: none; } }
+/* Largeurs intermédiaires : les libellés des piles cèdent la place pour que le bandeau tienne sur une ligne. */
+@media (min-width: 900px) and (max-width: 1259px) { .game-deck span, .game-graveyard span { display: none; } .game-deck, .game-graveyard { padding-right: 8px; } .game-center { column-gap: 14px; } }
+
+/* Finitions : bandeau « Épuisée » discret, absent sur les cartes minuscules (le sablier suffit). */
+.game-board-row .game-card.is-exhausted:not(.is-ready):not(.is-targetable)::after { top: 14%; padding: 1px 0; background: #0b0905c4; font-size: .75rem; }
+@media (max-width: 650px) { .game-board-row .game-card.is-exhausted:not(.is-ready):not(.is-targetable)::after { content: none; } }
+/* Loupe au repos : un cadre de carte vide plutôt qu'un petit encart perdu dans une colonne noire. */
+@media (min-width: 900px) and (min-height: 600px) {
+    .game-loupe-idle { display: grid; place-items: center; text-align: center; aspect-ratio: 63/88; padding: 22px; border: 1px dashed #c99d3d66; border-radius: 12px; background: radial-gradient(ellipse at 50% 40%, #f4c4300d, transparent 70%); color: #d8d1bd; }
 }

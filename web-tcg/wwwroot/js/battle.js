@@ -146,10 +146,12 @@
             return copy;
         }
 
-        function shake(power) {
+        /** Secousse d'impact ; avec un point, le plateau « encaisse » aussi par un léger zoom centré sur le coup. */
+        function shake(power, point) {
             if (!board || reduced() || !settings.shake || !power) return;
             const p = power * settings.intensity;
-            gsap.fromTo(board, { x: p, y: -p * .6 }, { x: 0, y: 0, duration: .4, ease: 'elastic.out(1.4,.25)', clearProps: 'transform' });
+            const punch = point && power >= 6 ? { scale: 1 + Math.min(.022, power * .0017), transformOrigin: `${point.x - board.getBoundingClientRect().left}px ${point.y - board.getBoundingClientRect().top}px` } : {};
+            gsap.fromTo(board, { x: p, y: -p * .6, ...punch }, { x: 0, y: 0, scale: 1, duration: .4, ease: 'elastic.out(1.4,.25)', clearProps: 'transform,transformOrigin' });
         }
 
         function label(point, text, kind = 'info') {
@@ -218,7 +220,7 @@
             ring(p.x, p.y, '#ffd9a0', p.w * 1.1 * spec.size, 12 * spec.size);
             if (kind === 'heavy' || kind === 'decisive') ring(p.x, p.y + p.h * .35, '#c99a3c', p.w * 2.2 * spec.size, 16, .6, .38, -.05);
             burst(p.x, p.y, '#ffb35c', spec.sparks, spec.size);
-            shake(spec.shake);
+            shake(spec.shake, p);
             target.settleHp?.();
             if (reduced()) return;
             gsap.timeline()
@@ -238,10 +240,12 @@
             tl.call(() => sound('charge', { rate: kind === 'light' ? 1.35 : kind === 'decisive' ? .75 : 1 }), null, 0)
                 .to(flyer, { x: -ux * 34 * spec.size, y: -uy * 34 * spec.size, scale: 1.14, rotation: -ux * 9, rotationX: uy * 14, transformPerspective: 700, duration: spec.windup, ease: 'power2.out' })
                 .call(() => sound('lunge'))
+                .set(flyer, { filter: 'brightness(1.3) blur(1.6px)' })
                 .to(flyer, {
                     x: ux * reach, y: uy * reach, scale: 1.06, rotation: ux * 7, duration: spec.dash, ease: TUNING.ease,
                     onUpdate() { if (level().glow) { const c = center(flyer); burst(c.x, c.y, '#ffd27a', 1, .15, 0); } }
                 })
+                .set(flyer, { clearProps: 'filter' })
                 .call(() => wound(target, event, kind, { x: ux, y: uy }))
                 .to(flyer, { scaleX: 1.12, scaleY: .94, duration: .035 })
                 .to({}, { duration: spec.hold })
@@ -411,7 +415,14 @@
                 })
                 .to(flyer, { scaleX: 1.07, scaleY: .94, duration: .05 })
                 .to(flyer, { scaleX: 1, scaleY: 1, duration: .16, ease: 'back.out(3)' });
-            return tl.finished.then(() => { flyer.remove(); node.style.visibility = ''; });
+            return tl.finished.then(() => {
+                flyer.remove(); node.style.visibility = '';
+                // L'invocation s'allume au contact et la lampe du socle répond.
+                const live = find(node.dataset.instanceId) || node, slot = live.closest('.game-character-slot');
+                slot?.classList.remove('is-landing'); void slot?.offsetWidth; slot?.classList.add('is-landing');
+                window.setTimeout(() => slot?.classList.remove('is-landing'), 800);
+                gsap.fromTo(live.querySelector('.game-card-visual') || live, { filter: 'brightness(2.2) saturate(1.4)' }, { filter: 'brightness(1) saturate(1)', duration: .45, ease: 'power2.out', clearProps: 'filter' });
+            });
         }
 
         function draw(node, from, order) {
@@ -449,7 +460,7 @@
                     if (deck) draw(node, deck.getBoundingClientRect(), drawn++);
                 } else if (before && !reduced()) {
                     const box = rect(node), dx = source.left - box.left, dy = source.top - box.top;
-                    if (Math.abs(dx) + Math.abs(dy) > 3) gsap.fromTo(node, { x: dx, y: dy }, { x: 0, y: 0, duration: .3, ease: 'power2.out', clearProps: 'transform' });
+                    if (Math.abs(dx) + Math.abs(dy) > 3) gsap.fromTo(node, { x: dx, y: dy, rotation: Math.max(-7, Math.min(7, dx * .06)) }, { x: 0, y: 0, rotation: 0, duration: .38 / settings.speed, ease: 'back.out(1.25)', clearProps: 'transform' });
                 }
             });
 
