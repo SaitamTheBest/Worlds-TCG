@@ -166,7 +166,7 @@ services:
       postgres-monitor-init: {condition: service_completed_successfully}
   blackbox:
     <<: *monitor
-    image: prom/blackbox-exporter:v0.29.1
+    image: prom/blackbox-exporter:v0.30.0
     mem_limit: 32m
     cpus: 0.2
     command: [--config.file=/etc/blackbox/config.yml]
