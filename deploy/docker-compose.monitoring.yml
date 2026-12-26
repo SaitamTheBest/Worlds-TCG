@@ -54,7 +54,7 @@ services:
       retries: 18
   prometheus:
     <<: *monitor
-    image: prom/prometheus:v3.16.0
+    image: prom/prometheus:v3.17.0
     mem_limit: 320m
     cpus: 0.5
     command: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.path=/prometheus, --storage.tsdb.retention.time=7d, --storage.tsdb.retention.size=1GB, --query.max-concurrency=4, --query.max-samples=1000000]
